@@ -351,10 +351,14 @@ export class LobbyScreen {
     this.pollHandle = null;
   }
 
-  /** Cancela la propia busqueda: la sala se cierra y se vuelve al menu (si acaba de llegar un rival, se queda y empieza). */
+  /**
+   * Cancela la propia busqueda: la sala se cierra y se vuelve al menu (si acaba de llegar un rival, se
+   * queda y empieza). Si se ha salido mientras se cerraba, lo dice la conexion (`match`), no `entry`:
+   * cada respuesta del vestibulo la rehace, y una puede llegar antes que la del cierre.
+   */
   private async cancelSearch(): Promise<void> {
-    const entry = this.entry;
-    if (!entry || !(await this.screens.cancelSearch(entry)) || this.entry !== entry) return;
+    const { entry, match } = this;
+    if (!entry || !match || !(await this.screens.cancelSearch(entry)) || this.match !== match) return;
     this.leave();
     this.screens.error = null;
     this.screens.toMenu();
