@@ -7,7 +7,8 @@
 // La sala de A no tiene reloj: no sale el reloj del turno. Despues, «Buscar rival»: C busca por turnos
 // y espera en su sala, D busca y se queda su asiento (los dos ven «¡Rival encontrado!» mientras carga;
 // la partida empieza en los dos, juega primero D y los dos ven su reloj de un dia contar), y E busca en
-// vivo y cancela (la sala se cierra).
+// vivo y cancela con el servidor lento en contestar (vuelve al menu y la sala se cierra). Quien acaba
+// cierra su navegador.
 //
 //   npm run online
 //   ILOGIC_SERVER_URL=https://ilogic-servidor.<cuenta>.workers.dev npm run online   # contra el publicado
@@ -38,6 +39,18 @@ const TURN_MS = 60000;
 const ROUNDS = 2;
 /** Lo que tarda «¡Rival encontrado!» en entrar (sus animaciones), para capturarlo quieto. */
 const INTRO_SETTLE_MS = 900;
+/**
+ * Lo que puede esperar una captura a que la pagina pinte: mientras monta la escena 3D (sin GPU y con
+ * la maquina cargada) no pinta, y los 30 s de Playwright se quedan cortos. Es para mirar, no comprueba
+ * nada: si la pagina se queda colgada, lo dice la espera siguiente.
+ */
+const SHOT_MS = 90000;
+/**
+ * Lo que tarda el servidor en contestar cuando E cancela: mas que lo que tarda el vestibulo en volver
+ * a preguntar quien hay en la sala (3 s), para que esa respuesta llegue siempre antes que la del cierre
+ * (como con la maquina cargada o un servidor lejano) y cancelar tenga que aguantarlo.
+ */
+const SLOW_CLOSE_MS = 4000;
 
 const failures = [];
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -158,8 +171,14 @@ async function menuAction(page, name, ...args) {
 /** Una captura de como se ve ahora esa pagina. */
 async function shot(page, name) {
   mkdirSync(OUT, { recursive: true });
-  await page.screenshot({ path: `${OUT}online-${name}.png` });
+  await page.screenshot({ path: `${OUT}online-${name}.png`, timeout: SHOT_MS });
 }
+
+/**
+ * Quien ya ha acabado cierra su navegador: sus escenas 3D siguen dibujando sin GPU y le quitan tiempo
+ * a los que juegan despues.
+ */
+const closePlayers = (...pages) => Promise.all(pages.map((page) => page.context().close()));
 
 const menuState = (page) => page.evaluate(async () => (await import('/src/hud/store.ts')).ui.get());
 
@@ -446,6 +465,7 @@ async function playOnline(browser, gameUrl, server) {
   check((await until(b, endOutcome, null, 'el final en B')) === 'won', 'B ve que ha ganado');
   await Promise.all([shot(a, 'a-final'), shot(b, 'b-final')]);
   await checkMyRooms(a, gameUrl, lobby.code, 'ended', 'mis-partidas-acabada');
+  await closePlayers(a, b);
 }
 
 /** «Buscar rival»: C espera por turnos y D llega (la partida empieza, y juega primero D); E busca en vivo y cancela. */
@@ -491,6 +511,7 @@ async function searchRivals(browser, gameUrl, server) {
   await sameMatch(c, d, 'al emparejar', comparableInFog);
   await shot(d, 'd-emparejado');
   await checkTurnClocks(d, c);
+  await closePlayers(c, d);
 
   const e = await openPlayer(browser, 'E', gameUrl, server);
   await openOnline(e, 'E');
@@ -500,12 +521,20 @@ async function searchRivals(browser, gameUrl, server) {
   const live = await until(e, searchingLobby, null, 'el vestibulo de la busqueda en vivo de E');
   check(live.code !== daily.code && live.searching !== daily.searching, `E busca en vivo en su propia sala («${live.searching}»)`);
   await shot(e, 'buscando-en-vivo');
+  await slowDownClose(e);
   await menuAction(e, 'onlinePick', 'cancelSearch');
   await until(e, isOnlineMenu, null, 'que E vuelva al menu al cancelar');
   check((await fetch(`${server}/rooms/${live.code}`)).status === 404, 'al cancelar, la sala de E se cierra en el servidor');
   const rooms = (await menuState(e)).online.rooms;
   check(!rooms.some((room) => room.code === live.code), 'y sale de «Mis partidas» de E');
 }
+
+/** El cierre de una sala que pide esta pagina tarda `SLOW_CLOSE_MS` en llegar al servidor. */
+const slowDownClose = (page) =>
+  page.route('**/rooms/*/close', async (route) => {
+    await sleep(SLOW_CLOSE_MS);
+    await route.continue();
+  });
 
 /**
  * Por turnos, el reloj (un dia) sale y cuenta en las dos pantallas: en la de quien juega, azul con el
