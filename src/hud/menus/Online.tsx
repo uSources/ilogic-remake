@@ -364,18 +364,18 @@ function LobbyEntry({
 
 /** Dar un asiento libre a la IA: una entrada por asiento, con el equipo debajo si hay mas de uno. */
 function HandToAiEntries({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
-  const free = lobby.seats.filter((seat) => seat.handToAiId !== null);
+  const free = lobby.seats.flatMap((seat) => (seat.handToAiId === null ? [] : [{ seat, id: seat.handToAiId }]));
   return (
     <>
-      {free.map((seat) => (
+      {free.map(({ seat, id }) => (
         <TextEntry
           key={seat.seat}
-          sel={online.focus === seat.handToAiId}
+          sel={online.focus === id}
           title={lobby.handToAiLabel}
           note={free.length > 1 ? seat.team : undefined}
           dimmed={online.busy}
-          onHover={hover(seat.handToAiId!)}
-          onPick={pick(seat.handToAiId!)}
+          onHover={hover(id)}
+          onPick={pick(id)}
         />
       ))}
     </>
