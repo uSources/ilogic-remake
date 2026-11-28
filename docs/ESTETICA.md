@@ -267,9 +267,12 @@ y estado: `docs/PLAN-INTERFAZ.md`.
 - **Letras**: Fredoka (redonda, para títulos, botones y cifras) y Nunito (texto). La letra píxel de
   2013 queda para el logo.
 - **Iconos**: los de píxel que ya hay, nítidos (`image-rendering: pixelated`), dentro de las fichas.
-- **Retratos de unidades**: no son dibujos, son el propio modelo 3D renderizado en tres cuartos y pasado a
-  pixel art de 64x64 (`npm run retratos` y `tools/art/retratos_pixel.py`). Así la ficha y el tablero
-  muestran lo mismo; si cambia un modelo, hay que volver a renderizarlo.
+- **Retratos de unidades**: no son dibujos, son el propio modelo 3D renderizado y pasado a pixel art de
+  64x64 (`npm run retratos` y `tools/art/retratos_pixel.py`). Así la ficha y el tablero muestran lo
+  mismo; si cambia un modelo, hay que volver a renderizarlo. Desde el 28-11-2026 (elegido con el usuario
+  entre los dibujos de 2013 y cinco ángulos): **en tres cuartos desde arriba**, como se ven en el
+  tablero, y **algo más vivos** que el render (más luz, contraste y color, sin quemar los blancos).
+  Los dibujos de 2013 gustaban, pero cada unidad nueva pediría dibujarla a mano además del modelo.
 - **Las esquinas, en texto** (estilo C desde el 26-11-2026; antes, cuatro fichas crema). Nada de
   bandejas ni de líneas de ayuda: lo demás sale junto a lo que se toca y cuando hace falta (fichas,
   rueda, compra), y lo de vez en cuando va en la pausa (ver amenaza, ver órdenes) o en la rueda

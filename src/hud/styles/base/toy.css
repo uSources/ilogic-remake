@@ -45,7 +45,7 @@
   font-weight: 700;
   font-size: 28px;
   line-height: 1;
-  color: #f5c04a;
+  color: var(--menu-gold);
   text-shadow: 0 3px 0 var(--ink);
 }
 /* Azul contra rojo sobre el fondo de la tarjeta de «Nueva partida» (home.css, `.card-art`). */

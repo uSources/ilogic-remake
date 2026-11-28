@@ -18,7 +18,7 @@
 }
 .opt-tab.on {
   background: var(--blue-btn);
-  color: #fff;
+  color: var(--hi);
   box-shadow: inset 0 -3px 0 var(--blue-lo);
 }
 .opt-tabs-keys {

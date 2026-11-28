@@ -10,7 +10,12 @@
   padding: 60px 80px 28px;
   overflow-y: auto;
   pointer-events: auto;
-  background: linear-gradient(90deg, rgba(18, 21, 28, 0.93) 0%, rgba(18, 21, 28, 0.72) 42%, rgba(18, 21, 28, 0.1) 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--veil-ink) 93%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 72%, transparent) 42%,
+    color-mix(in srgb, var(--veil-ink) 10%, transparent) 75%
+  );
 }
 .end-main {
   min-height: 100%;
@@ -40,7 +45,7 @@
   font-size: clamp(56px, 9vw, 104px);
   line-height: 1.05;
   color: var(--menu-title);
-  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.75);
+  text-shadow: 0 6px 0 color-mix(in srgb, var(--shadow-ink) 75%, transparent);
 }
 .endscreen.won .end-title {
   color: var(--menu-gold);
@@ -115,7 +120,7 @@
   gap: 10px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: rgba(14, 17, 24, 0.6);
+  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
   animation: endIn 0.5s ease-out 0.2s both;
 }
 .end-chart-title {
@@ -131,7 +136,7 @@
   height: 110px;
 }
 .end-chart .chart .grid {
-  stroke: rgba(255, 247, 232, 0.12);
+  stroke: color-mix(in srgb, var(--panel) 12%, transparent);
   stroke-width: 1;
 }
 .end-chart .chart path {
@@ -182,7 +187,7 @@
   padding: 10px 20px;
   border: 0;
   border-radius: 999px;
-  background: rgba(14, 17, 24, 0.72);
+  background: color-mix(in srgb, var(--menu-ink) 72%, transparent);
   font-family: var(--display);
   font-weight: 700;
   font-size: 20px;
@@ -200,7 +205,7 @@
     flex-direction: column;
     justify-content: flex-start;
     padding: 24px 16px 16px;
-    background: rgba(18, 21, 28, 0.82);
+    background: color-mix(in srgb, var(--veil-ink) 82%, transparent);
   }
   .end-main {
     min-height: auto;

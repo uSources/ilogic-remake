@@ -44,7 +44,7 @@
 .ci-divider {
   align-self: stretch;
   width: 2px;
-  background: rgba(255, 247, 232, 0.2);
+  background: color-mix(in srgb, var(--panel) 20%, transparent);
 }
 .ci-unit {
   display: flex;
@@ -55,7 +55,7 @@
   width: 56px;
   height: 56px;
   flex: none;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--shadow-ink) 50%, transparent));
 }
 .ci-life {
   display: flex;
@@ -72,16 +72,16 @@
 .ci-pips i {
   width: 8px;
   height: 10px;
-  background: rgba(255, 247, 232, 0.2);
+  background: color-mix(in srgb, var(--panel) 20%, transparent);
 }
 .ci-pips.high i.on {
-  background: #4fd36a;
+  background: var(--life-high);
 }
 .ci-pips.mid i.on {
-  background: #ffd447;
+  background: var(--life-mid);
 }
 .ci-pips.low i.on {
-  background: #ff4d45;
+  background: var(--life-low);
 }
 /* Lo que da la casilla (defensa, paso, ingresos, captura) y los datos de la unidad con Alt: chapas
    oscuras con su icono y su cifra. */
@@ -96,7 +96,7 @@
   gap: 4px;
   padding: 1px 8px 1px 2px;
   border-radius: 999px;
-  background: rgba(14, 17, 24, 0.55);
+  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
   font-size: 14px;
   font-weight: 800;
   color: var(--menu-gold);

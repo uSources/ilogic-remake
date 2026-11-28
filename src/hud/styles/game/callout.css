@@ -58,7 +58,7 @@
   border-radius: 16px;
   background: color-mix(in srgb, var(--menu-ink) 86%, transparent);
   backdrop-filter: blur(8px);
-  box-shadow: 0 10px 28px color-mix(in srgb, #000 35%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow-ink) 35%, transparent);
   color: var(--panel);
   pointer-events: auto;
   animation: callout-open 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.07s both;
@@ -67,7 +67,7 @@
 .callout.enemy {
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--red-btn) 55%, transparent),
-    0 10px 28px color-mix(in srgb, #000 35%, transparent);
+    0 10px 28px color-mix(in srgb, var(--shadow-ink) 35%, transparent);
 }
 /* La esquina pegada al tallo, casi recta, y desde ella se abre. */
 .callout.right.above {

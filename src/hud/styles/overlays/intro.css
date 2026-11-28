@@ -9,7 +9,7 @@
   gap: 28px;
   padding: 24px;
   box-sizing: border-box;
-  background: linear-gradient(90deg, #1d3a6e 0 50%, #6e1f1d 50% 100%);
+  background: linear-gradient(90deg, var(--blue-deep) 0 50%, var(--red-deep) 50% 100%);
   pointer-events: auto;
 }
 .match-intro .intro-title {
@@ -18,7 +18,7 @@
   font-weight: 700;
   font-size: clamp(32px, 6vw, 52px);
   color: var(--panel);
-  text-shadow: 0 4px 0 #000;
+  text-shadow: 0 4px 0 var(--shadow-ink);
   text-align: center;
   animation: intro-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -35,7 +35,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 6px 0 #000;
+  box-shadow: 0 6px 0 var(--shadow-ink);
   border-top-width: 14px;
   animation: intro-in-left 0.5s ease-out both;
 }
@@ -76,12 +76,12 @@
   color: var(--blue-lo);
 }
 .match-intro .intro-tag.red {
-  background: #ffe1de;
+  background: var(--red-pale);
   color: var(--red-lo);
 }
 .match-intro .intro-vs {
   font-size: clamp(36px, 6vw, 64px);
-  text-shadow: 0 4px 0 #000;
+  text-shadow: 0 4px 0 var(--shadow-ink);
   animation: intro-pop 0.4s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .match-intro .intro-chips {
@@ -107,11 +107,11 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: #e8dff5;
+  color: var(--menu-tab);
   font-weight: 700;
 }
 .match-intro .intro-loading .label {
-  color: #e8dff5;
+  color: var(--menu-tab);
 }
 .match-intro .intro-loading .bar {
   width: 100%;
@@ -119,13 +119,13 @@
   padding: 2px;
   box-sizing: border-box;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
+  background: color-mix(in srgb, var(--shadow-ink) 45%, transparent);
 }
 .match-intro .intro-loading .bar span {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #f5c04a;
+  background: var(--menu-gold);
   transition: width 0.2s ease-out;
 }
 /* En un movil de pie, una tarjeta encima de otra. */
@@ -135,7 +135,7 @@
     gap: 8px;
   }
   .match-intro {
-    background: linear-gradient(180deg, #1d3a6e 0 50%, #6e1f1d 50% 100%);
+    background: linear-gradient(180deg, var(--blue-deep) 0 50%, var(--red-deep) 50% 100%);
     gap: 18px;
   }
   .match-intro .intro-card {
