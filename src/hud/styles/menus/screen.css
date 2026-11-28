@@ -39,7 +39,7 @@
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .menu-screen-title {
   margin: 0;
@@ -48,7 +48,7 @@
   font-size: 60px;
   line-height: 1;
   color: var(--panel);
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 4px 0 var(--menu-drop-strong);
 }
 .menu-screen-main .menu-hint {
   margin-top: auto;

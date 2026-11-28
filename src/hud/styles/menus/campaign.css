@@ -154,7 +154,7 @@
   font-weight: 700;
   font-size: 28px;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   cursor: pointer;
 }
 .campaign-play-arrow {

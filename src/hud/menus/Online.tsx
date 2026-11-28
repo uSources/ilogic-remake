@@ -13,6 +13,7 @@ import { imgUrl } from '../../assets';
 import { t } from '../../settings';
 import type { ArmyPaint } from '../common/Army';
 import { Btn } from '../common/buttons';
+import { ConnectionPill, type ConnectionState } from '../common/ConnectionPill';
 import { ChoiceEntry } from './ChoiceEntry';
 import { MenuScreen } from './MenuScreen';
 import { TextEntry } from './TextEntry';
@@ -50,10 +51,7 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICON_PATHS; size?: numbe
 }
 
 /** Como esta la conexion: el color del punto y lo que dice. */
-interface Connection {
-  state: 'online' | 'offline' | 'connecting' | 'reconnecting' | 'closed';
-  text: string;
-}
+type Connection = { state: ConnectionState; text: string };
 
 /** Lo que ha fallado (un enlace que no se ha podido copiar sale aqui para copiarlo a mano). */
 function Problem({ online }: { online: OnlineVM }) {
@@ -161,15 +159,10 @@ function RoomsCard({ online }: { online: OnlineVM }) {
   );
 }
 
-/** La pastilla de la conexion: el punto de su color y lo que dice (sin nada que decir, no sale). */
-function ConnectionPill({ connection }: { connection: Connection | null }) {
-  if (!connection) return null;
-  return (
-    <span class={`on-conn ${connection.state}`} role="status">
-      <i aria-hidden="true" />
-      <span class="on-conn-text">{connection.text}</span>
-    </span>
-  );
+/** La conexion del menu, si hay algo que decir de ella. */
+function MenuConnection({ online }: { online: OnlineVM }) {
+  const connection = menuConnection(online);
+  return connection && <ConnectionPill state={connection.state} text={connection.text} />;
 }
 
 /**
@@ -179,7 +172,7 @@ function ConnectionPill({ connection }: { connection: Connection | null }) {
 function OnlineMenu({ online }: { online: OnlineVM }) {
   const side = (
     <div class="on-side">
-      <ConnectionPill connection={menuConnection(online)} />
+      <MenuConnection online={online} />
       <RoomsCard online={online} />
     </div>
   );
@@ -337,12 +330,12 @@ function SeatLine({ seat }: { seat: OnlineSeatVM }) {
 }
 
 /** La ficha de los equipos, uno debajo de otro y, si son dos, con «VS» en medio. */
-function SeatsCard({ lobby }: { lobby: OnlineLobbyVM }) {
-  const isDuel = lobby.seats.length === 2;
+function SeatsCard({ seats }: { seats: readonly OnlineSeatVM[] }) {
+  const isDuel = seats.length === 2;
   return (
     <section class="menu-card on-seats-card" aria-label={t('onlineTeams')}>
       <span class="menu-card-kicker">{t('onlineTeams')}</span>
-      {lobby.seats.map((seat, index) => (
+      {seats.map((seat, index) => (
         <Fragment key={seat.seat}>
           {isDuel && index === 1 && <span class="on-vs">VS</span>}
           <SeatLine seat={seat} />
@@ -392,12 +385,12 @@ function HandToAiEntries({ online, lobby }: { online: OnlineVM; lobby: OnlineLob
 /** Lo que dice la sala debajo de la lista: cuando empieza (o que se esta conectando). */
 const lobbyNote = (online: OnlineVM, lobby: OnlineLobbyVM): string => (online.busy ? t('onlineConnecting') : lobby.note);
 
-/** A la derecha del vestibulo: la conexion y los equipos. */
-function LobbySide({ lobby }: { lobby: OnlineLobbyVM }) {
+/** A la derecha del vestibulo: la conexion y los equipos (los de la sala, o los que se enseñan buscando rival). */
+function LobbySide({ lobby, seats = lobby.seats }: { lobby: OnlineLobbyVM; seats?: readonly OnlineSeatVM[] }) {
   return (
     <div class="on-side">
-      <ConnectionPill connection={{ state: lobby.linkState, text: lobby.connection }} />
-      <SeatsCard lobby={lobby} />
+      <ConnectionPill state={lobby.linkState} text={lobby.connection} />
+      <SeatsCard seats={seats} />
     </div>
   );
 }
@@ -453,44 +446,34 @@ function Elapsed({ since }: { since: number }) {
   );
 }
 
-/** Buscando rival, a la derecha: tu ejercito contra un «?» que late. */
-function DuelCard() {
-  return (
-    <section class="menu-card on-duel-card-c" aria-label={t('onlineSearchingTitle')}>
-      <div class="on-seat own in">
-        <span class="on-seat-avatar">
-          <img class="px-icon" src={imgUrl('b_Tank')} alt="" />
-        </span>
-        <span class="on-seat-text">
-          <span class="on-seat-who">{t('onlineYou')}</span>
-          <span class="on-seat-team">
-            {t('onlineArmyBlue')} · {t('onlineReady')}
-          </span>
-        </span>
-      </div>
-      <span class="on-vs">VS</span>
-      <div class="on-seat rival out">
-        <span class="on-seat-avatar on-q">?</span>
-        <span class="on-seat-text">
-          <span class="on-seat-who">{t('onlineRivalComingTitle')}</span>
-          <span class="on-seat-team">{t('onlineRivalComingNote')}</span>
-        </span>
-      </div>
-    </section>
-  );
-}
+/** Buscando rival, a la derecha: tu ejercito, listo, contra quien llegue (un «?» que late). */
+const searchDuel = (): OnlineSeatVM[] => [
+  {
+    seat: 0,
+    isYou: true,
+    presence: 'in',
+    who: t('onlineYou'),
+    team: `${t('onlineArmyBlue')} · ${t('onlineReady')}`,
+    status: null,
+    handToAiId: null,
+  },
+  {
+    seat: 1,
+    isYou: false,
+    presence: 'out',
+    who: t('onlineRivalComingTitle'),
+    team: t('onlineRivalComingNote'),
+    status: null,
+    handToAiId: null,
+  },
+];
 
 /**
  * Buscando rival, como Escaramuza: el ritmo que se busca (con su punto que late), «Buscando rival…» y
  * desde cuando; jugar contra la IA mientras, cancelar la busqueda o salir. A la derecha, tu contra «?».
  */
 function Searching({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
-  const card = (
-    <div class="on-side">
-      <ConnectionPill connection={{ state: lobby.linkState, text: lobby.connection }} />
-      <DuelCard />
-    </div>
-  );
+  const card = <LobbySide lobby={lobby} seats={searchDuel()} />;
   return (
     <MenuScreen
       cls="on-lobby on-searching"

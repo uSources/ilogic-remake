@@ -1,0 +1,56 @@
+/* La pastilla de la conexion (common/ConnectionPill.tsx): oscura y translucida, con su punto verde
+   (conectado), dorado que late (conectando) o rojo (sin conexion). En En línea y en la partida. */
+.conn-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
+  backdrop-filter: blur(6px);
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--panel);
+}
+.conn-pill i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--menu-good);
+}
+.conn-pill.connecting i,
+.conn-pill.reconnecting i {
+  background: var(--menu-gold);
+  animation: conn-pulse 1.6s ease-in-out infinite;
+}
+.conn-pill.offline i,
+.conn-pill.closed i {
+  background: var(--menu-danger);
+}
+/* En la partida, bajo la barra de arriba y en medio (topbar.css). */
+.conn-pill.netline {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px 6px 12px;
+  pointer-events: none;
+  z-index: 5;
+}
+@keyframes conn-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn-pill i {
+    animation: none;
+  }
+}

@@ -51,7 +51,7 @@ html.reduce-motion #game.menu-stage canvas {
   font-weight: 700;
   font-size: 18px;
   color: var(--menu-tab);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
   cursor: pointer;
 }
 .home-tab.current {

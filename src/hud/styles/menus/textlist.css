@@ -44,7 +44,7 @@
   font-size: var(--entry-size);
   line-height: 1;
   color: var(--menu-title);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   transition: font-size 0.1s ease-out;
 }
 .text-entry.sel .text-entry-title {
@@ -55,13 +55,13 @@
 .text-entry-key {
   font-size: 13px;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .text-entry-note {
   font-size: 15px;
   font-weight: 700;
   color: var(--menu-note);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .text-entry.sel .text-entry-note {
   color: var(--menu-gold);

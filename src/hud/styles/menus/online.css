@@ -1,44 +1,14 @@
 /* Jugar en línea, como Escaramuza (MenuScreen.tsx, screen.css): a la izquierda la lista de texto y a
    la derecha, en su ficha oscura, «Mis partidas» (el menu) o los equipos (la sala, buscando rival),
    bajo la pastilla de la conexion. Crear sala usa las piezas de Escaramuza (newgame.css). */
-.on-conn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
-  backdrop-filter: blur(6px);
-  color: var(--panel);
-  font-size: 14px;
-  font-weight: 700;
-}
-.on-conn.none {
-  visibility: hidden;
-}
-.on-conn i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--green);
-}
-.on-conn.connecting i,
-.on-conn.reconnecting i {
-  background: var(--menu-gold);
-  animation: on-pulse 1.6s ease-in-out infinite;
-}
-.on-conn.offline i,
-.on-conn.closed i {
-  background: var(--red-soft);
-}
-/* Lo que ha fallado: una pastilla roja bajo la barra */
+/* Lo que ha fallado: una pastilla roja oscura encima de la lista */
 .on-problem {
   margin: 0;
   width: auto;
   padding: 8px 16px;
   border-radius: 999px;
-  background: #ffe1de;
-  color: var(--red-lo);
+  background: color-mix(in srgb, var(--menu-danger) 18%, var(--menu-ink));
+  color: var(--menu-danger);
   font-weight: 800;
   font-size: 15px;
   text-align: center;
@@ -74,7 +44,7 @@
   font-size: 15px;
   font-weight: 800;
   color: var(--menu-title);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .on-join-row {
   display: flex;
@@ -144,7 +114,7 @@
   background: var(--red);
   font-size: 12px;
   font-weight: 800;
-  color: #fff;
+  color: var(--hi);
 }
 .on-rooms {
   display: flex;
@@ -265,7 +235,7 @@
     width: 100%;
     align-items: stretch;
   }
-  .on-side .on-conn {
+  .on-side .conn-pill {
     align-self: flex-start;
   }
   .on-join {
@@ -307,7 +277,7 @@
   font-weight: 600;
   font-size: 18px;
   color: var(--menu-title);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 /* Buscando rival: el punto del ritmo, que late, delante de lo pequeño de arriba, y desde cuando. */
 .on-searching .menu-screen-kicker::before {
@@ -327,8 +297,7 @@
   color: var(--menu-title);
 }
 /* Los equipos, uno debajo de otro con «VS» en medio si son dos */
-.on-seats-card,
-.on-duel-card-c {
+.on-seats-card {
   width: 100%;
   gap: 14px;
 }
@@ -429,42 +398,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .on-seat-avatar.on-q,
-  .on-searching .menu-screen-kicker::before,
-  .on-conn i {
+  .on-searching .menu-screen-kicker::before {
     animation: none;
   }
-}
-
-/* En la partida: la conexion y a quien se espera, en la pastilla oscura de la conexion, bajo la barra de arriba (topbar.css). */
-.netline {
-  position: absolute;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 12px;
-  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
-  backdrop-filter: blur(6px);
-  border-radius: 999px;
-  color: var(--panel);
-  font-family: var(--body);
-  font-weight: 700;
-  font-size: 14px;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 5;
-}
-.netline i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--green);
-}
-.netline.reconnecting i {
-  background: var(--menu-gold);
-}
-.netline.offline i {
-  background: var(--menu-danger);
 }

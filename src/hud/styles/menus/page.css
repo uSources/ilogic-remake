@@ -31,7 +31,7 @@
   font-weight: 700;
   font-size: 28px;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
 }
 .page-close {
   margin-left: auto;
@@ -45,7 +45,7 @@
   font-weight: 700;
   font-size: 18px;
   color: var(--menu-tab);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
   cursor: pointer;
 }
 .page-close:hover,

@@ -45,7 +45,7 @@
   font-weight: 700;
   font-size: 52px;
   line-height: 1;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 4px 0 var(--menu-drop-strong);
 }
 .buy-funds {
   display: flex;
@@ -61,7 +61,7 @@
   font-size: 26px;
   line-height: 1.1;
   color: var(--menu-gold);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 3px 0 var(--menu-drop);
 }
 /* Con las dos clases: textlist.css va antes, pero asi no depende del orden. Si no caben, la lista
    corre por dentro, sin barra (la señalada se lleva a la vista: Btn, scrollTo). */
@@ -106,7 +106,7 @@
   font-weight: 700;
   font-size: 20px;
   color: var(--menu-title);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
 }
 .buy-entry.sel .buy-price {
   font-size: 24px;

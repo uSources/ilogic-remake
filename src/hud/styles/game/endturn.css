@@ -38,7 +38,7 @@
   font-size: 30px;
   line-height: 1;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -73,7 +73,7 @@
   font-size: 13px;
   font-weight: 800;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }
