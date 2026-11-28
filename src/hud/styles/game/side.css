@@ -42,7 +42,7 @@
   position: absolute;
   box-shadow:
     0 0 0 2px var(--hi),
-    0 0 0 3px var(--vignette);
+    0 0 0 3px var(--deep-ink);
   pointer-events: none;
 }
 @media (max-height: 640px) {

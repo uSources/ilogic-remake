@@ -66,9 +66,9 @@
   --menu-step: #232838;
   /* El negro de las sombras duras y de los oscurecidos. */
   --shadow-ink: #000;
-  /* Lo que tapa el juego detras de un dialogo (la ayuda) y la viñeta de la pausa. */
+  /* Lo que tapa el juego detras de un dialogo (la ayuda) y una tinta azul muy honda (la viñeta de la pausa, el borde del minimapa). */
   --scrim: #05080c;
-  --vignette: #0b1220;
+  --deep-ink: #0b1220;
   /* La vida de una unidad, por tramos: alta, media y baja. */
   --life-high: #4fd36a;
   --life-mid: #ffd447;

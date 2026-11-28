@@ -149,8 +149,8 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse at 50% 45%,
-    color-mix(in srgb, var(--vignette) 25%, transparent) 0%,
-    color-mix(in srgb, var(--vignette) 60%, transparent) 55%,
+    color-mix(in srgb, var(--deep-ink) 25%, transparent) 0%,
+    color-mix(in srgb, var(--deep-ink) 60%, transparent) 55%,
     color-mix(in srgb, var(--scrim) 92%, transparent) 100%
   );
 }

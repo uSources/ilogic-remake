@@ -124,7 +124,7 @@
 }
 .buy-entry.disabled .text-entry-title,
 .buy-entry.disabled .buy-price {
-  color: var(--menu-off, var(--menu-off));
+  color: var(--menu-off);
 }
 .buy-entry.disabled .text-entry-note {
   color: var(--menu-danger);
