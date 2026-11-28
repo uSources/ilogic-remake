@@ -140,10 +140,15 @@ añadió lo de los tableros que faltaba:
   minimapa. En el móvil, la lista es una hoja abajo.
 - Sustituye al abanico (`BuyFan.tsx` y `fanAround`, quitados; `IDEAS.md`, «Descartado»).
 
-### Fase 6. Cambio de turno (tablero 11)
-Una franja oscura en el centro con «Día 12», «Turno de Rojo» y «Rojo está pensando…», que late.
-Falta decidir con capturas si sustituye a la banderola (el cartel del día, en 3D) o va además de
-ella.
+### Fase 6. Cambio de turno (tablero 11) (hecha; decidido con el usuario el 28-11-2026)
+- Una franja oscura cruza la pantalla con «Día 12», de quién es el turno en grande con el punto de su
+  color y, en el turno de otro, «El enemigo está pensando…», que late (`TurnBanner` en
+  `overlays/Notices.tsx`; lo que dice, `ui/models/turnBanner.ts`, con tests). Los bandos no tienen
+  nombre de color en el juego: dice «Tu turno», «Turno aliado» o «Turno enemigo», como arriba.
+- Sustituye a la banderola de tela (no era 3D: era un cartel de la interfaz), elegido con capturas.
+  También sale al final, con «¡Victoria!» o «Derrota».
+- Entra y se va en 1,8 s, también en el turno enemigo: quedarse todo su turno tapaba lo que hace
+  (`docs/IDEAS.md`, «Descartado»). El turno de otro se anuncia con su `turnStart`.
 
 Las fases 3 a 6 cambian piezas que el plan de la interfaz 2 («mesa de juego»,
 `docs/PLAN-INTERFAZ-2.md`) puso sobre el tablero. Al hacerlas, se apunta en `docs/ESTETICA.md` lo

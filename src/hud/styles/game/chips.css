@@ -1,5 +1,4 @@
-/* Lo que hay bajo el cursor, abajo a la izquierda (game/TileTip.tsx; lienzo «Todo en estilo C»,
-   «Partida: tu turno»): el sitio y la unidad en dos columnas de texto sobre la sombra de abajo
+/* Lo que hay bajo el cursor, abajo a la izquierda (game/TileTip.tsx): el sitio y la unidad en dos columnas de texto sobre la sombra de abajo
    (endturn.css), sin ficha; una raya entre las dos. Con Alt, la unidad crece con el resto. */
 .cursor-info {
   position: absolute;
@@ -127,7 +126,7 @@
 .tt-abilities b {
   color: var(--menu-gold);
 }
-/* La unidad elegida (game/ChosenUnit.tsx; lienzo «Todo en estilo C», tablero 8), en el sitio de lo de
+/* La unidad elegida (game/ChosenUnit.tsx), en el sitio de lo de
    bajo el cursor: retrato grande, nombre, su vida con lo que mueve, alcanza y ve, y en dorado lo que
    sabe hacer. */
 .chosen-unit {

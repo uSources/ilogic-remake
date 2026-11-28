@@ -53,7 +53,7 @@
   --menu-danger: #ff8a83;
   --menu-own: #7fb2ff;
   --menu-good: #6fdc8c;
-  /* La tinta de las fichas oscuras del estilo C (la pausa, «Cómo va», el bocadillo): se mezcla con transparencia. */
+  /* La tinta de las fichas oscuras (la pausa, «Cómo va», el bocadillo): se mezcla con transparencia. */
   --menu-ink: #0e1118;
   /* Lo que ya no esta (la vida que le faltaba a una unidad), apenas marcado sobre la ficha oscura. */
   --menu-empty: rgba(255, 247, 232, 0.15);

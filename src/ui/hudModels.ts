@@ -14,5 +14,6 @@ export { minimapVM } from './models/minimap';
 export { buildingShare, standingVM } from './models/standing';
 export { abilitiesVM, abilityVM, captureHintText, chosenUnitVM, tileVM, unitStatChips, unitStatsText } from './models/tile';
 export { unitCatalog } from './models/unitCatalog';
+export { endBanner, turnBanner } from './models/turnBanner';
 export { clockText, HURRY_SECONDS, secondsLeftOf, turnClockVM, type ClockedTurn } from './models/turnClock';
 export { weatherEffectsText, weatherVM } from './models/weather';

@@ -1,5 +1,6 @@
 import type { UIActions } from './actions';
 import { initialState, type UIState } from './state';
+import type { TurnBannerVM } from './vm/notices';
 
 /**
  * Estado de la interfaz (HTML) compartido con la partida 3D y el menu.
@@ -42,7 +43,7 @@ export type {
 } from './vm/menus';
 export type { MinimapVM } from './vm/minimap';
 export type { NotesVM } from './vm/notes';
-export type { HandoffVM } from './vm/notices';
+export type { HandoffVM, TurnBannerVM } from './vm/notices';
 export type { AbilityVM, BuildingVM, ChosenStatVM, ChosenUnitVM, TileVM, UnitVM } from './vm/tile';
 export type { BreakdownLineVM, DayInfoVM, EconomyVM, TurnClockMood, TurnClockVM, WeatherVM } from './vm/topBar';
 
@@ -123,6 +124,6 @@ export function showToast(text: string): void {
   ui.set({ toast: { text, id: nextNoticeId() } });
 }
 
-export function showBanner(small: string, big: string, tone: 'blue' | 'red', weather: string | null = null): void {
-  ui.set({ banner: { small, big, tone, weather, id: nextNoticeId() } });
+export function showBanner(banner: TurnBannerVM): void {
+  ui.set({ banner: { ...banner, id: nextNoticeId() } });
 }

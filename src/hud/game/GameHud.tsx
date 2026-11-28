@@ -45,7 +45,7 @@ const showsSelection = (s: UIState) => !!s.selection && !s.busy;
 const isPaused = (s: UIState) => s.menu?.kind === 'game';
 /**
  * La unidad elegida (sola), abajo a la izquierda: sustituye a lo de bajo el cursor, tambien con su
- * bocadillo abierto o la prevision encima (lienzo «Todo en estilo C», tablero 8).
+ * bocadillo abierto o la prevision encima.
  */
 const showsChosen = (s: UIState) => canAct(s) && !!s.chosen && !isPaused(s);
 /** La ficha de la casilla señalada: en tu turno y sin otra cosa encima (menu, prevision de combate, lo elegido). */

@@ -89,7 +89,7 @@ function ForecastDetails({ forecast }: { forecast: ForecastVM }) {
 }
 
 /**
- * Una cifra de la prevision que sube de su casilla (lienzo «Lo que sale de las casillas», B): el
+ * Una cifra de la prevision que sube de su casilla: el
  * numero en grande, en su color, y si puede caer la calavera con su %; debajo, una linea pequeña.
  * Encima de la unidad o, con `below`, a sus pies.
  */
@@ -135,7 +135,7 @@ function ForecastCard({ forecast }: { forecast: ForecastVM }) {
 }
 
 /**
- * Prevision de combate (docs/PLAN-ESTILO-C.md): las cifras suben de cada casilla, sin ficha. Sobre el
+ * Prevision de combate: las cifras suben de cada casilla, sin ficha. Sobre el
  * enemigo, el daño esperado en grande con la vida que le quedaria, y la calavera y el % si puede
  * caer (en dorado si es lo probable); a los pies de tu unidad, lo que te devuelve, en rojo si puede
  * caer (si no contraataca, no sale). Con Alt, el detalle en su bocadillo.

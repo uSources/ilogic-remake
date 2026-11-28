@@ -343,9 +343,13 @@ y estado: `docs/PLAN-INTERFAZ.md`.
     destruirlo), con la calavera y el % si puede caer, y la vida que le quedaría. A los pies de tu
     unidad, «↩ −10», en rojo si puede caer. Con Alt, el detalle sale en el bocadillo con tallo rojo
     del enemigo. Antes eran chapas de plástico crema (`Badge`).
-  - El cartel del día, una **banderola de tela** en el color del bando colgada de una barra de
-    madera, con cola de golondrina: cae, se balancea y vuelve a subir. Dice «Día 4» en grande, «Tu
-    turno» debajo y, si el clima cambia, su icono grande en una ficha.
+  - El cambio de turno y el final, una **franja oscura que cruza la pantalla** (estilo C, lienzo «Todo
+    en estilo C», tablero 11; 28-11-2026, elegida con capturas frente a la banderola de tela). Bordes
+    finos del color del bando que se apagan hacia los lados; encima, «Día 4» pequeño en oro; en
+    grande, el punto del bando y «Tu turno», «Turno enemigo» o «¡Victoria!» (con el icono del clima
+    si ha cambiado); debajo, en el turno de otro, «El enemigo está pensando…», que late. Entra, se
+    queda un momento y se va (1,8 s): no tapa lo que hace el enemigo, que sigue diciendo la barra
+    de arriba.
   - Lo que sube del tablero (el daño, lo que cobra cada edificio, la captura),
     **chapas de crema** con el número en su color y borde de tinta, como las del HUD.
   - La compra, una **lista de texto a la derecha** (estilo C, lienzo «Todo en estilo C», tablero 10;

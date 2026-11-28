@@ -25,109 +25,118 @@
     opacity: 0;
   }
 }
-/* El cartel del dia, de tu turno o del final (overlays/Notices.tsx): una banderola de tela en el color
-   del bando, colgada de una barra de tinta, que cae desde arriba, se balancea y vuelve a subir. */
-.banner {
+/* El cartel del cambio de turno y del final (overlays/Notices.tsx, `TurnBanner`): una franja oscura que cruza la pantalla, con bordes del color del bando que se
+   apagan hacia los lados. Entra, se queda un momento y se va (no tapa lo que hace el enemigo). */
+.turn-banner {
+  --edge: var(--blue-btn);
+  --edge-soft: rgba(61, 139, 255, 0.35);
   position: absolute;
-  left: 50%;
-  /* Cuelga por debajo de la barra de arriba (el dia y el clima siguen a la vista). */
-  top: 76px;
-  translate: -50% 0;
+  left: 0;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: 50% 0;
+  justify-content: center;
+  padding: 34px 16px;
+  background: linear-gradient(90deg, transparent 0%, var(--night-veil) 18%, var(--night-veil) 82%, transparent 100%);
   pointer-events: none;
-  animation: banner 2.2s ease-out forwards;
+  animation: turn-banner 1.8s ease-out forwards;
 }
-.banner-rod {
-  width: 236px;
-  height: 14px;
-  border: var(--outline) solid var(--ink);
-  border-radius: 999px;
-  background: #8a5a35;
-  box-shadow: 0 3px 0 var(--ink);
-  z-index: 1;
+.turn-banner.red {
+  --edge: var(--red);
+  --edge-soft: rgba(239, 75, 67, 0.35);
 }
-.banner-cloth {
-  --cloth: var(--blue-btn);
+.turn-banner::before,
+.turn-banner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, var(--edge) 30%, var(--edge) 70%, transparent 100%);
+}
+.turn-banner::before {
+  top: 0;
+}
+.turn-banner::after {
+  bottom: 0;
+}
+.turn-banner-text {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  width: 196px;
-  margin-top: -4px;
-  padding: 20px 16px 46px;
-  border: var(--outline) solid var(--ink);
-  border-top: none;
-  background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(0, 0, 0, 0.07) 22px 24px), var(--cloth);
-  color: #fff;
-  /* Cola de golondrina: la tela acaba en dos puntas. */
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
-  filter: drop-shadow(0 4px 0 var(--ink));
+  gap: 8px;
+  animation: turn-banner-text 0.5s ease-out both;
 }
-.banner.red .banner-cloth {
-  --cloth: var(--red-btn);
-}
-.banner .b {
+.turn-banner-day {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: 1px;
-  text-shadow: 0 3px 0 var(--ink);
-}
-.banner .s {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 15px;
+  font-size: 18px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  opacity: 0.92;
+  color: var(--menu-gold);
 }
-.banner-weather {
+.turn-banner-title {
+  display: flex;
+  align-items: center;
+  gap: min(18px, 3vw);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(36px, 9.5vw, 76px);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--panel);
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.7);
+}
+.turn-banner-dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--edge);
+  box-shadow: 0 0 0 5px var(--edge-soft);
+}
+.turn-banner-weather {
   width: 56px;
   height: 56px;
-  margin: 4px 0;
-  padding: 4px;
-  border: var(--outline) solid var(--ink);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
 }
-@keyframes banner {
+.turn-banner-note {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--menu-title);
+  animation: turn-banner-thinking 1.4s ease-in-out infinite;
+}
+@keyframes turn-banner {
   0% {
-    transform: translateY(-160%) rotate(0deg);
+    opacity: 0;
   }
-  16% {
-    transform: translateY(0) rotate(4deg);
-  }
-  26% {
-    transform: rotate(-3deg);
-  }
-  36% {
-    transform: rotate(1.5deg);
-  }
-  46%,
+  12%,
   80% {
-    transform: none;
+    opacity: 1;
   }
   100% {
-    transform: translateY(-160%);
+    opacity: 0;
     visibility: hidden;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .banner {
-    animation-name: banner-fade;
-  }
-}
-@keyframes banner-fade {
-  0%,
-  100% {
+@keyframes turn-banner-text {
+  from {
+    transform: translateX(-40px);
     opacity: 0;
   }
-  10%,
-  85% {
+}
+@keyframes turn-banner-thinking {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
     opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn-banner-text,
+  .turn-banner-note {
+    animation: none;
   }
 }

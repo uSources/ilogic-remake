@@ -189,7 +189,7 @@ function unitVM(textures: GameImages, s: GameState, unit: Unit, viewer: TeamId):
 }
 
 /**
- * La ficha de la unidad elegida (lienzo «Todo en estilo C», tablero 8): la unidad como en lo de bajo
+ * La ficha de la unidad elegida: la unidad como en lo de bajo
  * el cursor, lo que mueve, alcanza y ve en texto, y lo que sabe hacer. Sin municion ni combustible:
  * el juego no los tiene.
  */

@@ -2,7 +2,7 @@
  * Lo que se puede hacer con lo elegido, repartido como lo enseña la interfaz limpia
  * (docs/PLAN-INTERFAZ.md): al lado de la unidad, en su bocadillo, atacar (con cuantos hay a tiro) y
  * lo que no se hace ya con un clic en el tablero (capturar si ya esta encima, bajar carga, reparar),
- * y capturar apagado con el porque si no puede (lienzo «Todo en estilo C», tablero 8); lo demas, poco
+ * y capturar apagado con el porque si no puede; lo demas, poco
  * frecuente, en la **rueda** (clic derecho o mantener pulsado): esperar, ordenes, escuadras, deshacer
  * y disolver. Tocar un enemigo sigue atacando, e ir, subir y unirse son tocar la casilla
  * (clickIntent.ts). Lo que vale lo dice el nucleo (`availableActions` para una unidad,

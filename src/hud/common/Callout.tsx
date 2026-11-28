@@ -29,7 +29,7 @@ const samePlace = (a: CalloutPlacement, b: CalloutPlacement): boolean =>
   a.stem.height === b.stem.height;
 
 /**
- * El bocadillo con tallo (lienzo «Lo que sale de las casillas», A): un tallo sube de lo alto de la
+ * El bocadillo con tallo: un tallo sube de lo alto de la
  * casilla y en su punta se abre una ficha oscura, hacia el lado que quepa (placement.ts,
  * `placeCallout`). Se mide en cada pintado (su tamaño cambia); hasta entonces, fuera de la vista.
  * Siempre se ve de que casilla sale, aunque la ficha se aparte para no tapar.

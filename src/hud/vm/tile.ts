@@ -38,7 +38,7 @@ export interface ChosenStatVM {
 }
 
 /**
- * La unidad elegida, abajo a la izquierda (lienzo «Todo en estilo C», tablero 8): la unidad, lo que
+ * La unidad elegida, abajo a la izquierda: la unidad, lo que
  * mueve, alcanza y ve, y lo que sabe hacer (capturar, sus habilidades; vacio si nada especial).
  */
 export interface ChosenUnitVM {

@@ -64,7 +64,7 @@ function BuyHead({ building, funds }: { building?: string; funds?: string }) {
 }
 
 /**
- * La compra en una fabrica propia (lienzo «Todo en estilo C», tablero 10): a la derecha, sobre el
+ * La compra en una fabrica propia: a la derecha, sobre el
  * tablero oscurecido por ese lado, el nombre del edificio y lo que tienes; debajo, la lista de lo que
  * fabrica, y al pie, de que va la señalada y con cuanto te quedas. Flechas, Enter y Esc, como la pausa
  * (systems/turn/buyKeys.ts); tocar el tablero la cierra.

@@ -14,8 +14,7 @@ function Stat({ stat }: { stat: ChosenStatVM }) {
 }
 
 /**
- * La unidad elegida, abajo a la izquierda (lienzo «Todo en estilo C», tablero 8; decidido con el
- * usuario el 26-11-2026): retrato, nombre, su vida con lo que mueve, alcanza y ve, y en dorado lo que
+ * La unidad elegida, abajo a la izquierda: retrato, nombre, su vida con lo que mueve, alcanza y ve, y en dorado lo que
  * sabe hacer. Mientras esta elegida sustituye a lo de bajo el cursor, tambien con su bocadillo abierto.
  * Con Alt, ademas, su escuadra y su orden, su carga y sus habilidades explicadas.
  */

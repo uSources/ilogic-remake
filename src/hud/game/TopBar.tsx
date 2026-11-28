@@ -137,7 +137,7 @@ export function EndTurn({ s }: { s: UIState }) {
 }
 
 /**
- * Barra de arriba, como el menu clasico (lienzo «Todo en estilo C», «Partida: tu turno»): texto sobre
+ * Barra de arriba, como el menu clasico: texto sobre
  * una sombra que baja del borde, sin fichas. A la izquierda, el turno, el dia, el clima y el dinero; a
  * la derecha, el enemigo y la pausa.
  */

@@ -1,6 +1,5 @@
 /** Turnos, dias, fin del turno, guardar, salir y avisos de la partida. */
 export const turn = {
-  yourTurn: 'TU TURNO',
   handoffTitle: 'Cambio de jugador',
   handoffTeam: 'Le toca al equipo',
   handoffHint: 'Pasa el dispositivo. Que nadie más mire la pantalla hasta pulsar el botón.',
@@ -41,6 +40,8 @@ export const turn = {
   turnTitleOwn: 'Tu turno',
   turnTitleAlly: 'Turno aliado',
   turnTitleEnemy: 'Turno enemigo',
+  allyThinking: 'Tu aliado está pensando…',
+  enemyThinking: 'El enemigo está pensando…',
   dayTitle: 'Día',
   perDay: 'al día',
   unitsCount: '{n} unidades',

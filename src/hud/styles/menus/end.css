@@ -1,5 +1,4 @@
-/* Final de la partida (EndScreen.tsx), como el menu clasico de Inicio (lienzo «Todo en estilo C»,
-   «Victoria»): sobre el tablero, oscuro a la izquierda, lo jugado, el resultado en grande, sus cifras y
+/* Final de la partida (EndScreen.tsx), como el menu clasico de Inicio: sobre el tablero, oscuro a la izquierda, lo jugado, el resultado en grande, sus cifras y
    la lista de que hacer; a la derecha, la grafica de los ejercitos en su ficha oscura. */
 .endscreen {
   position: absolute;
