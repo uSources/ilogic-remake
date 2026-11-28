@@ -19,3 +19,20 @@ export interface HandoffVM {
   /** El equipo al que le toca, como se enseña (su numero contando desde 1). */
   team: number;
 }
+
+/**
+ * El cartel que cruza la pantalla al cambiar el turno o acabar la partida (overlays/Notices.tsx,
+ * `TurnBanner`; tablero 11 del lienzo «Todo en estilo C»).
+ */
+export interface TurnBannerVM {
+  /** Lo pequeño de arriba, en oro: «Día 4». */
+  eyebrow: string;
+  /** Lo grande: «Tu turno», «Turno enemigo», «¡Victoria!». */
+  title: string;
+  /** Debajo, si lo hay: «El enemigo está pensando…». */
+  note: string | null;
+  /** El color de los bordes y del punto: azul (lo tuyo y lo aliado) o rojo (lo enemigo, la derrota). */
+  tone: 'blue' | 'red';
+  /** El clima de hoy, si ha cambiado: su icono, junto a lo grande. */
+  weather: string | null;
+}

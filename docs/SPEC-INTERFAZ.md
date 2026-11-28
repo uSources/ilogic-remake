@@ -589,6 +589,6 @@ el propio tablero (`docs/PLAN-INTERFAZ-2.md`; cómo se ve, `docs/ESTETICA.md`, �
 | — | Al señalar una unidad tuya, una flecha roja desde cada enemigo que podría atacarla |
 | Panel de compra | Lista de texto a la derecha: retrato, nombre y precio; lo que no llega, apagado y con lo que falta; al pie, de qué va la señalada y con cuánto te quedas |
 | Botón «Fin del turno» | Abajo a la derecha; con unidades sin mover, estas saltan y pide otra pulsación |
-| Cambio de día instantáneo | Una banderola cae con el día y el clima; «+1000» sobre cada edificio que cobra |
+| Cambio de día instantáneo | Una franja oscura cruza la pantalla con el día, de quién es el turno y el clima; «+1000» sobre cada edificio que cobra |
 
 El detalle (la tarjeta de la casilla o de la previsión) sigue con Alt o con una pulsación larga.

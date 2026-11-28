@@ -205,6 +205,14 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
 
 ## Descartado (y por qué)
 
+- **La banderola de tela del cambio de turno** (interfaz 2, «caja de juguete»; quitada el
+  28-11-2026). Caía de una barra de madera con el día y «Tu turno», en el color del bando. Era lo
+  último de plástico y tela en la partida, con todo lo demás ya en estilo C. La sustituye la franja
+  oscura del tablero 11, que además anuncia el turno del enemigo. Se comparó con capturas: la franja
+  sola y la franja solo en el turno enemigo (con la banderola en el tuyo).
+- **Una franja que se queda todo el turno del enemigo** (como dibuja el tablero 11, el mismo día).
+  Tapa el centro del tablero, justo donde se ven sus movimientos y ataques. Entra y se va; lo que
+  queda a la vista es «Turno enemigo» en la barra de arriba.
 - **Corona de texto para lo que sale de una casilla** (B del lienzo «Lo que sale de las casillas»,
   26-11-2026). Las opciones saltaban en arco por encima de la casilla. Gustaba, pero con 5 o 6 opciones
   y textos largos («Orden: defender allí») el arco se abre mucho, y con el teclado moverse por un arco

@@ -41,7 +41,8 @@ import { showBanner, showToast, ui, type MenuItemVM, type StandingVM } from '../
 import { buyItem } from './buyItems';
 import { optionItems, targetItems } from './menuItems';
 import { fmtNum, nameOf, settings, t } from '../../../settings';
-import { buyBlockedText } from '../../../ui/hudModels';
+import { buyBlockedText, endBanner, turnBanner } from '../../../ui/hudModels';
+import { sideOf } from '../../../ui/sides';
 import { buildingTypeOf, unitTypeOf } from '../../../core/gameContent';
 import { teamState } from '../../../core/teams';
 import { endSound, selectSound } from '../sound/soundCues';
@@ -194,14 +195,24 @@ export class TurnControls {
     this.isRunning = false;
     if (stop.kind === 'over') return this.finish(stop.result.winners.some((team) => team === this.host.viewer));
     this.isBusy = false;
-    showBanner(t('yourTurn'), `${t('day')} ${this.s.day}`, 'blue', this.weatherIfChanged());
+    showBanner(turnBanner('own', this.s.day, this.weatherIfChanged()));
     this.host.sounds.play('turn_start');
     this.host.refresh();
   }
 
   private async showOthers(events: GameEvent[]): Promise<void> {
+    this.announceOthersTurn(events);
     await this.host.events.play(events);
     this.host.refresh();
+  }
+
+  /** Al empezar el turno de otro equipo, el cartel con de quien es (el propio lo enseña runUntilInput). */
+  private announceOthersTurn(events: readonly GameEvent[]): void {
+    for (const event of events) {
+      if (event.kind === 'turnStart' && event.actor !== this.host.viewer) {
+        showBanner(turnBanner(sideOf(this.s, this.host.viewer, event.actor), event.day));
+      }
+    }
   }
 
   endTurn(): void {
@@ -245,7 +256,7 @@ export class TurnControls {
 
   private finish(won: boolean): void {
     this.isBusy = true;
-    showBanner(`${t('day')} ${this.s.day}`, t(won ? 'victory' : 'defeat'), won ? 'blue' : 'red');
+    showBanner(endBanner(won, this.s.day));
     this.host.sounds.play(endSound(won));
     this.host.refresh();
     this.host.onOver();

@@ -7,7 +7,7 @@ import type { SelectionVM } from './vm/army';
 import type { CampaignItemVM, HomeVM, MenuVM, NetVM, OnlineVM, OptionsVM, SetupVM, StandingVM } from './vm/menus';
 import type { MinimapVM } from './vm/minimap';
 import type { NotesVM } from './vm/notes';
-import type { HandoffVM, MatchIntroVM } from './vm/notices';
+import type { HandoffVM, MatchIntroVM, TurnBannerVM } from './vm/notices';
 import type { ChosenUnitVM, TileVM } from './vm/tile';
 import type { DayInfoVM, EconomyVM, TurnClockVM, WeatherVM } from './vm/topBar';
 
@@ -74,7 +74,7 @@ export interface UIState {
   rename: { id: number; name: string; max: number } | null;
   toast: { text: string; id: number } | null;
   /** El cartel que cae: lo grande («Día 4»), lo pequeño («Tu turno»), su color y el clima si ha cambiado (su id). */
-  banner: { small: string; big: string; tone: 'blue' | 'red'; weather: string | null; id: number } | null;
+  banner: (TurnBannerVM & { id: number }) | null;
   end: {
     /** Como ha acabado para quien mira. */
     outcome: EndOutcome;
