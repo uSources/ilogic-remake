@@ -4,7 +4,7 @@ Entrada: tools/art/retratos/3d/<lado>_<Unidad>.png (los hace tools/art/retratos3
 Salida, en public/assets/img/retrato/:
   b_<Unidad>.png  la propia (azul), r_<Unidad>.png  la enemiga (roja),
   i_<Unidad>.png  la propia ya ha actuado (gris).
-Se quita el fondo magenta, se recorta a la unidad, se reduce a 64 pixeles y se cuantiza a una paleta
+Se quita el fondo magenta, se recorta a la unidad, se reduce a 64 pixeles, se aviva el color y se cuantiza a una paleta
 pequena sin difuminar, con borde duro (alfa 0 o 255). No llama a ningun servicio.
 
     python3 tools/art/retratos_pixel.py
@@ -16,7 +16,7 @@ import glob
 import os
 
 import numpy as np
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "retratos", "3d")
@@ -26,6 +26,11 @@ COLORS = 40  # colores de la paleta de cada retrato
 MAGENTA = np.array([255, 0, 255])
 OUTLINE = (20, 16, 28, 255)  # contorno: casi negro, con un tinte morado (como los sprites de antes)
 KEY_TOLERANCE = 90  # distancia (suma de canales) para considerar el fondo magenta
+# El render sale oscuro y apagado al lado de los dibujos de antes: algo mas de luz, contraste y color,
+# sin quemar los blancos (los cristales y las gafas siguen con detalle). Elegido con el usuario.
+BRIGHTNESS = 1.2
+CONTRAST = 1.15
+SATURATION = 1.15
 
 
 def cut_out(render: Image.Image) -> Image.Image:
@@ -47,6 +52,17 @@ def fit(unit: Image.Image) -> Image.Image:
     canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     canvas.paste(small, ((SIZE - small.width) // 2, (SIZE - small.height) // 2))
     return canvas
+
+
+def vivid(art: Image.Image) -> Image.Image:
+    """Mas luz, contraste y color (BRIGHTNESS, CONTRAST, SATURATION), sin tocar la silueta."""
+    alpha = art.getchannel("A")
+    rgb = ImageEnhance.Brightness(art.convert("RGB")).enhance(BRIGHTNESS)
+    rgb = ImageEnhance.Contrast(rgb).enhance(CONTRAST)
+    rgb = ImageEnhance.Color(rgb).enhance(SATURATION)
+    out = rgb.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def pixelate(art: Image.Image) -> Image.Image:
@@ -76,7 +92,7 @@ def grey(art: Image.Image) -> Image.Image:
 
 
 def portrait(render_path: str) -> Image.Image:
-    return pixelate(fit(cut_out(Image.open(render_path))))
+    return pixelate(vivid(fit(cut_out(Image.open(render_path)))))
 
 
 def main() -> None:
