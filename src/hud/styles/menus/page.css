@@ -24,7 +24,7 @@
   width: 140px;
   height: 56px;
   flex: none;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--shadow-ink) 50%, transparent));
 }
 .page-title {
   font-family: var(--display);
@@ -280,7 +280,7 @@
 .options-page .opt-tabs {
   align-self: flex-start;
   padding: 6px;
-  background: rgba(0, 0, 0, 0.25);
+  background: color-mix(in srgb, var(--shadow-ink) 25%, transparent);
   border-radius: 16px;
 }
 .options-page .opt-tab {
@@ -296,7 +296,7 @@
 .options-page .opt-tab.on {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 4px 0 #000;
+  box-shadow: 0 4px 0 var(--shadow-ink);
 }
 .options-page .opt-tabs-keys {
   margin: 0 6px 0 10px;

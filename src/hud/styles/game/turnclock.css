@@ -72,16 +72,16 @@
 
 /* El turno de otro: no es su momento (se puede mirar el mapa y abrir la pausa). */
 .turnclock.waiting {
-  --tc-track: #4a3f63;
+  --tc-track: var(--clock-track);
   background: var(--ink);
   color: var(--panel);
-  box-shadow: 0 4px 0 #000;
+  box-shadow: 0 4px 0 var(--shadow-ink);
 }
 .turnclock.waiting.side-enemy {
   --tc-fill: var(--red);
 }
 .turnclock.waiting.side-enemy .tc-caption {
-  color: #ffb0ab;
+  color: var(--red-light);
 }
 .turnclock.waiting.side-ally .tc-caption {
   color: var(--blue-hi);

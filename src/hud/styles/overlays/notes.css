@@ -37,10 +37,10 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 8px 12px;
-  background: #dff5e4;
+  background: var(--good-soft);
   border: 3px solid var(--ink);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 -3px 0 #b9e3c4;
+  box-shadow: inset 0 -3px 0 var(--good-soft-lo);
 }
 .notes-update b {
   color: var(--gold);
@@ -114,7 +114,7 @@
 .nv-tag {
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(255, 247, 232, 0.12);
+  background: color-mix(in srgb, var(--panel) 12%, transparent);
   font-family: var(--display);
   font-size: 10px;
   color: var(--menu-tab);
@@ -178,7 +178,7 @@
   font-family: var(--display);
   font-size: 13px;
   background: var(--ink);
-  color: #ffd76a;
+  color: var(--gold-light);
   border-radius: 6px;
   padding: 1px 4px;
 }
@@ -230,7 +230,7 @@
     padding: 6px 12px;
     border: 0;
     border-radius: 999px;
-    background: rgba(255, 247, 232, 0.08);
+    background: color-mix(in srgb, var(--panel) 8%, transparent);
     color: var(--menu-title);
   }
   .notes-ver.sel {

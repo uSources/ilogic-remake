@@ -19,9 +19,9 @@
   max-width: min(360px, calc(100vw - 32px));
   padding: 16px 18px;
   border-radius: 18px;
-  background: rgba(14, 17, 24, 0.88);
+  background: color-mix(in srgb, var(--menu-ink) 88%, transparent);
   backdrop-filter: blur(8px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow-ink) 35%, transparent);
   font-family: var(--body);
   font-size: 14px;
   font-weight: 700;
@@ -81,12 +81,12 @@
 .breakdown .row.total {
   margin-top: 4px;
   padding-top: 4px;
-  border-top: 1px solid rgba(255, 247, 232, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--panel) 14%, transparent);
 }
 .breakdown .row.net {
   margin-top: 12px;
   padding-top: 8px;
-  border-top: 2px solid rgba(255, 247, 232, 0.3);
+  border-top: 2px solid color-mix(in srgb, var(--panel) 30%, transparent);
   font-family: var(--display);
   font-size: 16px;
 }

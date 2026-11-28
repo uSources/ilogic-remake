@@ -5,7 +5,12 @@
 .buy-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(270deg, rgba(18, 21, 28, 0.94) 0%, rgba(18, 21, 28, 0.8) 38%, rgba(18, 21, 28, 0) 66%);
+  background: linear-gradient(
+    270deg,
+    color-mix(in srgb, var(--veil-ink) 94%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 80%, transparent) 38%,
+    color-mix(in srgb, var(--veil-ink) 0%, transparent) 66%
+  );
   pointer-events: none;
   animation: buy-shade-in 0.16s ease-out both;
 }
@@ -87,7 +92,7 @@
   flex: none;
   width: 40px;
   height: 40px;
-  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--shadow-ink) 50%, transparent));
 }
 .buy-entry.sel .buy-portrait {
   width: 48px;
@@ -119,7 +124,7 @@
 }
 .buy-entry.disabled .text-entry-title,
 .buy-entry.disabled .buy-price {
-  color: var(--menu-off, #8a82a0);
+  color: var(--menu-off, var(--menu-off));
 }
 .buy-entry.disabled .text-entry-note {
   color: var(--menu-danger);
@@ -131,7 +136,7 @@
   flex-direction: column;
   gap: 6px;
   padding-top: 14px;
-  border-top: 2px solid rgba(255, 247, 232, 0.14);
+  border-top: 2px solid color-mix(in srgb, var(--panel) 14%, transparent);
 }
 .buy-about-name {
   font-family: var(--display);
@@ -198,7 +203,12 @@
 /* En el movil, una hoja abajo a lo ancho, con el tablero oscurecido desde abajo. */
 @media (max-width: 720px) {
   .buy-shade {
-    background: linear-gradient(0deg, rgba(18, 21, 28, 0.94) 0%, rgba(18, 21, 28, 0.85) 55%, rgba(18, 21, 28, 0) 85%);
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--veil-ink) 94%, transparent) 0%,
+      color-mix(in srgb, var(--veil-ink) 85%, transparent) 55%,
+      color-mix(in srgb, var(--veil-ink) 0%, transparent) 85%
+    );
   }
   .buy-list {
     top: auto;

@@ -43,7 +43,7 @@
   left: 0;
   bottom: 0;
   height: 4px;
-  background: var(--blue, #3aa8ff);
+  background: var(--blue);
 }
 .picked-grid .more {
   align-self: center;

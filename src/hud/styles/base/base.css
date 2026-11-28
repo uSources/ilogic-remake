@@ -45,7 +45,7 @@
   --sel: #d6e6ff;
   /* Inicio, sobre la noche y el tablero 3D que gira: textos claros y un oro mas vivo que --gold. */
   --night: #171b24;
-  --night-veil: rgba(18, 21, 28, 0.92);
+  --night-veil: color-mix(in srgb, var(--veil-ink) 92%, transparent);
   --menu-gold: #f5c04a;
   --menu-title: #d6cbe3;
   --menu-note: #b8aecb;
@@ -60,12 +60,37 @@
   /* La sombra dura del texto claro sobre el tablero (titulos, notas): mas o menos fuerte. */
   --menu-drop: rgba(0, 0, 0, 0.6);
   --menu-drop-strong: rgba(0, 0, 0, 0.7);
+  /* El color del velo que oscurece el tablero detras de los menus (--night-veil y --page-veil lo mezclan con transparencia). */
+  --veil-ink: #12151c;
+  /* Lo apagado sobre la ficha oscura: el circulo de una mision cerrada. */
+  --menu-step: #232838;
+  /* El negro de las sombras duras y de los oscurecidos. */
+  --shadow-ink: #000;
+  /* Lo que tapa el juego detras de un dialogo (la ayuda) y la viñeta de la pausa. */
+  --scrim: #05080c;
+  --vignette: #0b1220;
+  /* La vida de una unidad, por tramos: alta, media y baja. */
+  --life-high: #4fd36a;
+  --life-mid: #ffd447;
+  --life-low: #ff4d45;
+  /* El azul y el rojo hondos de «¡Rival encontrado!» (cada bando, media pantalla). */
+  --blue-deep: #1d3a6e;
+  --red-deep: #6e1f1d;
+  /* Oro claro (lo que se gana, lo nuevo), verde suave de «Nuevo», rojos claros de un aviso y la chapa amarilla de «te toca». */
+  --gold-light: #ffd76a;
+  --good-soft: #dff5e4;
+  --good-soft-lo: #b9e3c4;
+  --red-pale: #ffe1de;
+  --red-light: #ffb0ab;
+  --alert: #ffd23f;
+  /* El carril del reloj del turno por la red (lo que ya ha pasado). */
+  --clock-track: #4a3f63;
   /* Lo que no se puede ahora (una entrada apagada): el titulo en gris y el porque debajo, algo mas claro. */
   --menu-off: #8a82a0;
   --menu-off-note: #9a91ad;
   /* Paginas del menu (Novedades, Aprender, Opciones): la noche casi tapa el tablero; fichas crema con
      sombra negra, su etiqueta en ocre y el texto de leer un poco mas suave que la tinta. */
-  --page-veil: rgba(18, 21, 28, 0.9);
+  --page-veil: color-mix(in srgb, var(--veil-ink) 90%, transparent);
   --card-shadow: 0 6px 0 #000;
   --eyebrow: #8a5a00;
   --reading: #3b3352;

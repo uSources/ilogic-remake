@@ -20,7 +20,7 @@
   --dot: 40px;
   /* La flecha (28) y su hueco (16) van antes del punto. */
   --dot-left: 44px;
-  --path: rgba(255, 247, 232, 0.16);
+  --path: color-mix(in srgb, var(--panel) 16%, transparent);
   position: relative;
 }
 .cp-step .text-entry-text {
@@ -54,8 +54,8 @@
   color: var(--panel);
 }
 .cp-step.locked .cp-dot {
-  border: 2px solid rgba(255, 247, 232, 0.2);
-  background: #232838;
+  border: 2px solid color-mix(in srgb, var(--panel) 20%, transparent);
+  background: var(--menu-step);
   color: var(--menu-off);
 }
 .cp-step.current {

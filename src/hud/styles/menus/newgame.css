@@ -42,7 +42,7 @@
 }
 .seg button.on {
   background: var(--blue-btn);
-  color: #fff;
+  color: var(--hi);
   box-shadow: inset 0 -3px 0 var(--blue-lo);
 }
 .px-btn.start {
@@ -72,7 +72,7 @@
   flex-direction: column;
   margin: 2px 0 4px 44px;
   padding-left: 16px;
-  border-left: 3px solid rgba(255, 247, 232, 0.14);
+  border-left: 3px solid color-mix(in srgb, var(--panel) 14%, transparent);
 }
 .setup-custom .text-entry {
   gap: 10px;
@@ -121,9 +121,9 @@
   height: 40px;
   box-sizing: border-box;
   padding: 0 12px;
-  border: 2px solid rgba(255, 247, 232, 0.2);
+  border: 2px solid color-mix(in srgb, var(--panel) 20%, transparent);
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.35);
+  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
   color: var(--panel);
   font-family: var(--display);
   font-weight: 700;

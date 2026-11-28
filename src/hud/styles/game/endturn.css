@@ -17,7 +17,11 @@
   right: 0;
   bottom: 0;
   height: 200px;
-  background: linear-gradient(0deg, rgba(18, 21, 28, 0.8) 0%, rgba(18, 21, 28, 0) 100%);
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--veil-ink) 80%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 0%, transparent) 100%
+  );
   pointer-events: none;
 }
 .end-dock {
