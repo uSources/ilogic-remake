@@ -11,6 +11,7 @@ export const online: Translation<typeof ES> = {
   onlineCreate: 'Create game',
   onlineJoin: 'Join a game',
   onlineJoinHint: 'Code or link',
+  onlineLobbyHint: '↑ ↓ to choose · Enter to confirm · Esc to leave',
   onlineMenuHint: '↑ ↓ to choose · Enter to go in · Esc to go back',
   onlineJoinGo: 'Join',
   onlineBadCode: "That isn't a room code",

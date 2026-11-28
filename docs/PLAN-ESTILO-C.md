@@ -150,15 +150,17 @@ añadió lo de los tableros que faltaba:
 - Entra y se va en 1,8 s, también en el turno enemigo: quedarse todo su turno tapaba lo que hace
   (`docs/IDEAS.md`, «Descartado»). El turno de otro se anuncia con su `turnStart`.
 
-### Fase 7. En línea (tablero 5, «En línea»)
+### Fase 7. En línea (tablero 5, «En línea») (hecha)
 - Hecho (28-11-2026): el menú, como el lienzo y con la forma de Escaramuza (`MenuScreen`): la lista
   «Buscar rival» (en vivo), «Por turnos» y «Crear sala», el código que te han pasado y «Atrás»; a la
   derecha, la conexión y «Mis partidas» en su ficha oscura. Cada ritmo es una entrada que busca
   directamente (antes, un botón y un enlace que cambiaba el ritmo). «Atrás» va en la lista, como en
   Escaramuza, en vez del «◂ Jugar» de arriba del lienzo.
-- Queda: crear partida, la sala, buscando rival y la línea de la conexión en la partida. El lienzo
-  no las dibuja en este estilo (las de la página «Jugar en línea» son del diseño anterior): se
-  deciden con capturas.
+- Crear sala, la sala y buscando rival: el lienzo no las dibuja en este estilo (las de la página
+  «Jugar en línea» son del diseño anterior). Decidido con el usuario (28-11-2026): como Escaramuza,
+  la lista a la izquierda y la ficha a la derecha (el mapa; los equipos). Las reglas de crear sala
+  son una fila más (◂ Normal ▸), como el modo de Escaramuza. La línea de la conexión en la partida,
+  en la pastilla oscura.
 
 Las fases 3 a 6 cambian piezas que el plan de la interfaz 2 («mesa de juego»,
 `docs/PLAN-INTERFAZ-2.md`) puso sobre el tablero. Al hacerlas, se apunta en `docs/ESTETICA.md` lo

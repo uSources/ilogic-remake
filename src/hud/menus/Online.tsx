@@ -11,7 +11,7 @@ import { Fragment } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { imgUrl } from '../../assets';
 import { t } from '../../settings';
-import { Army, Versus, type ArmyPaint } from '../common/Army';
+import type { ArmyPaint } from '../common/Army';
 import { Btn } from '../common/buttons';
 import { ChoiceEntry } from './ChoiceEntry';
 import { MenuScreen } from './MenuScreen';
@@ -27,7 +27,6 @@ const pick = (id: string) => () => ui.actions.onlinePick(id);
 
 /** Iconos de trazo (los de la barra y las filas), del color del texto. */
 const ICON_PATHS = {
-  back: 'M15 18l-6-6 6-6',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7',
 };
@@ -54,40 +53,6 @@ function Icon({ name, size = 18 }: { name: keyof typeof ICON_PATHS; size?: numbe
 interface Connection {
   state: 'online' | 'offline' | 'connecting' | 'reconnecting' | 'closed';
   text: string;
-}
-
-/** La barra de arriba: volver (con su tecla), el titulo y la conexion (en el movil, solo su punto). */
-function TopBar({
-  backId,
-  backLabel,
-  title,
-  connection,
-  focus,
-}: {
-  backId: string;
-  backLabel: string;
-  title: string;
-  connection: Connection | null;
-  focus: string;
-}) {
-  return (
-    <div class="on-topbar">
-      <Btn sel={focus === backId} cls="on-back" sound="ui_back" label={backLabel} onHover={hover(backId)} onPick={pick(backId)}>
-        <Icon name="back" />
-        <span class="on-back-label">{backLabel}</span>
-        <span class="key">Esc</span>
-      </Btn>
-      <h1 class="on-title">{title}</h1>
-      <span class={`on-conn ${connection?.state ?? 'none'}`} role="status">
-        {connection && (
-          <>
-            <i aria-hidden="true" />
-            <span class="on-conn-text">{connection.text}</span>
-          </>
-        )}
-      </span>
-    </div>
-  );
 }
 
 /** Lo que ha fallado (un enlace que no se ha podido copiar sale aqui para copiarlo a mano). */
@@ -333,7 +298,7 @@ function CreateRoom({ online }: { online: OnlineVM }) {
 
 // --- La sala y buscando rival ----------------------------------------------------------------------
 
-/** El codigo de la sala en teclas, una por letra: se lee y se dicta sin confundirse. */
+/** El codigo de la sala, una letra en cada tecla: se lee y se dicta sin confundirse. */
 function CodeKeys({ code }: { code: string }) {
   return (
     <span class="code-keys" role="img" aria-label={code}>
@@ -341,27 +306,6 @@ function CodeKeys({ code }: { code: string }) {
         <kbd key={`${index}${letter}`}>{letter}</kbd>
       ))}
     </span>
-  );
-}
-
-/** Invitar: el codigo en teclas y, al lado, compartir (o copiar) el enlace y copiar el codigo. */
-function Invite({ lobby, focus }: { lobby: OnlineLobbyVM; focus: string }) {
-  const linkId = lobby.canShare ? 'share' : 'copy';
-  return (
-    <div class="px on-invite">
-      <div class="on-invite-code">
-        <span class="label">{t('onlineInvite')}</span>
-        <CodeKeys code={lobby.code} />
-      </div>
-      <div class="on-invite-btns">
-        <Btn sel={focus === linkId} cls="px-btn on-big" onHover={hover(linkId)} onPick={pick(linkId)}>
-          {lobby.canShare ? t('onlineShare') : t('onlineCopy')}
-        </Btn>
-        <Btn sel={focus === 'copyCode'} cls="px-btn plain" onHover={hover('copyCode')} onPick={pick('copyCode')}>
-          {t('onlineCopyCode')}
-        </Btn>
-      </div>
-    </div>
   );
 }
 
@@ -378,52 +322,116 @@ function SeatAvatar({ seat }: { seat: OnlineSeatVM }) {
   );
 }
 
-/** Un equipo: su color a la izquierda, su tanque, quien lo juega, de quien es y si esta dentro; si se puede, darselo a la IA. */
-function SeatCard({ seat, focus, aiLabel }: { seat: OnlineSeatVM; focus: string; aiLabel: string }) {
-  const id = seat.handToAiId;
+/** Un equipo, en una linea de la ficha: su tanque (o el «?»), quien lo juega, de quien es y si esta dentro. */
+function SeatLine({ seat }: { seat: OnlineSeatVM }) {
   return (
     <div class={`on-seat ${seat.isYou ? 'own' : 'rival'} ${seat.presence}`}>
       <SeatAvatar seat={seat} />
       <span class="on-seat-text">
         <span class="on-seat-who">{seat.who}</span>
         <span class="on-seat-team">{seat.team}</span>
-        {seat.status && <span class="on-seat-tag">{seat.status}</span>}
-        {id && (
-          <Btn sel={focus === id} cls="link on-seat-ai" onHover={hover(id)} onPick={pick(id)}>
-            {aiLabel}
-          </Btn>
-        )}
       </span>
+      {seat.status && <span class="on-seat-tag">{seat.status}</span>}
     </div>
   );
 }
 
-/** Los equipos frente a frente; si son dos, con «VS» en medio. */
-function Seats({ lobby, focus }: { lobby: OnlineLobbyVM; focus: string }) {
+/** La ficha de los equipos, uno debajo de otro y, si son dos, con «VS» en medio. */
+function SeatsCard({ lobby }: { lobby: OnlineLobbyVM }) {
   const isDuel = lobby.seats.length === 2;
   return (
-    <div class="on-seats">
+    <section class="menu-card on-seats-card" aria-label={t('onlineTeams')}>
+      <span class="menu-card-kicker">{t('onlineTeams')}</span>
       {lobby.seats.map((seat, index) => (
         <Fragment key={seat.seat}>
-          {isDuel && index === 1 && <Versus />}
-          <SeatCard seat={seat} focus={focus} aiLabel={lobby.handToAiLabel} />
+          {isDuel && index === 1 && <span class="on-vs">VS</span>}
+          <SeatLine seat={seat} />
         </Fragment>
       ))}
+    </section>
+  );
+}
+
+/** Una entrada de la lista del vestibulo (sin nota: lo que hace ya lo dice su nombre). */
+function LobbyEntry({
+  id,
+  title,
+  online,
+  keyHint,
+  sound,
+}: {
+  id: string;
+  title: string;
+  online: OnlineVM;
+  keyHint?: string;
+  sound?: 'ui_back';
+}) {
+  return <TextEntry sel={online.focus === id} title={title} keyHint={keyHint} sound={sound} onHover={hover(id)} onPick={pick(id)} />;
+}
+
+/** Dar un asiento libre a la IA: una entrada por asiento, con el equipo debajo si hay mas de uno. */
+function HandToAiEntries({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
+  const free = lobby.seats.filter((seat) => seat.handToAiId !== null);
+  return (
+    <>
+      {free.map((seat) => (
+        <TextEntry
+          key={seat.seat}
+          sel={online.focus === seat.handToAiId}
+          title={lobby.handToAiLabel}
+          note={free.length > 1 ? seat.team : undefined}
+          dimmed={online.busy}
+          onHover={hover(seat.handToAiId!)}
+          onPick={pick(seat.handToAiId!)}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Lo que dice la sala debajo de la lista: cuando empieza (o que se esta conectando). */
+const lobbyNote = (online: OnlineVM, lobby: OnlineLobbyVM): string => (online.busy ? t('onlineConnecting') : lobby.note);
+
+/** A la derecha del vestibulo: la conexion y los equipos. */
+function LobbySide({ lobby }: { lobby: OnlineLobbyVM }) {
+  return (
+    <div class="on-side">
+      <ConnectionPill connection={{ state: lobby.linkState, text: lobby.connection }} />
+      <SeatsCard lobby={lobby} />
     </div>
   );
 }
 
-/** La sala: la barra (salir, el titulo y la conexion), invitar, los equipos y cuando empieza. */
+/**
+ * La sala, como Escaramuza: a la izquierda, el codigo para invitar en teclas, compartir o copiar el
+ * enlace, copiar el codigo, dar a la IA los asientos libres y «Salir de la sala», con cuando empieza
+ * debajo; a la derecha, la conexion y los equipos.
+ */
 function Room({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
-  const connection = { state: lobby.linkState, text: lobby.connection };
+  const linkId = lobby.canShare ? 'share' : 'copy';
   return (
-    <div class="on-screen on-room-screen" role="dialog" aria-label={t('online')}>
-      <TopBar backId="leave" backLabel={t('onlineLeaveRoom')} title={lobby.title} connection={connection} focus={online.focus} />
+    <MenuScreen
+      cls="on-lobby"
+      kicker={`${t('onlineRoom')} ${lobby.code}`}
+      title={lobby.title}
+      hint={t('onlineLobbyHint')}
+      card={<LobbySide lobby={lobby} />}
+    >
       <Problem online={online} />
-      {lobby.canInvite && <Invite lobby={lobby} focus={online.focus} />}
-      <Seats lobby={lobby} focus={online.focus} />
-      <p class="on-room-note">{online.busy ? t('onlineConnecting') : lobby.note}</p>
-    </div>
+      {lobby.canInvite && (
+        <div class="on-invite">
+          <span class="menu-card-kicker">{t('onlineInvite')}</span>
+          <CodeKeys code={lobby.code} />
+        </div>
+      )}
+      <nav class="text-list on-menu-list" aria-label={lobby.title}>
+        {lobby.canInvite && <LobbyEntry id={linkId} title={lobby.canShare ? t('onlineShare') : t('onlineCopy')} online={online} />}
+        {lobby.canInvite && <LobbyEntry id="copyCode" title={t('onlineCopyCode')} online={online} />}
+        <HandToAiEntries online={online} lobby={lobby} />
+        <LobbyEntry id="leave" title={t('onlineLeaveRoom')} keyHint="Esc" sound="ui_back" online={online} />
+      </nav>
+      <p class="on-lobby-note">{lobbyNote(online, lobby)}</p>
+    </MenuScreen>
   );
 }
 
@@ -445,55 +453,61 @@ function Elapsed({ since }: { since: number }) {
   );
 }
 
-/** Buscando rival: el ritmo que se busca, desde cuando, tu ejercito contra un «?» y jugar contra la IA, cancelar o salir. */
-function Searching({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
-  const { focus } = online;
-  const aiId = lobby.seats.find((seat) => seat.handToAiId !== null)?.handToAiId ?? null;
+/** Buscando rival, a la derecha: tu ejercito contra un «?» que late. */
+function DuelCard() {
   return (
-    <div class="on-screen on-searching-screen" role="dialog" aria-label={t('onlineSearchingTitle')}>
-      <Problem online={online} />
-      <div class="on-search-head">
-        <span class="on-search-pace">
-          <i aria-hidden="true" />
-          {lobby.searching}
+    <section class="menu-card on-duel-card-c" aria-label={t('onlineSearchingTitle')}>
+      <div class="on-seat own in">
+        <span class="on-seat-avatar">
+          <img class="px-icon" src={imgUrl('b_Tank')} alt="" />
         </span>
-        <h1 class="on-title big">{t('onlineSearchingTitle')}</h1>
-        {lobby.searchingSince !== null && <Elapsed since={lobby.searchingSince} />}
-      </div>
-      <div class="on-duel">
-        <div class="px on-duel-card own">
-          <Army paint="b" />
-          <span class="on-duel-text">
-            <span class="on-duel-name">{t('onlineYou')}</span>
-            <span class="on-duel-tag">
-              {t('onlineArmyBlue')} · {t('onlineReady')}
-            </span>
+        <span class="on-seat-text">
+          <span class="on-seat-who">{t('onlineYou')}</span>
+          <span class="on-seat-team">
+            {t('onlineArmyBlue')} · {t('onlineReady')}
           </span>
-        </div>
-        <Versus />
-        <div class="on-duel-card coming">
-          <span class="on-q">?</span>
-          <span class="on-duel-text">
-            <span class="on-duel-name">{t('onlineRivalComingTitle')}</span>
-            <span class="on-duel-note">{t('onlineRivalComingNote')}</span>
-          </span>
-        </div>
+        </span>
       </div>
-      <div class="on-search-btns">
-        {aiId && (
-          <Btn sel={focus === aiId} cls="px-btn on-big" disabled={online.busy} onHover={hover(aiId)} onPick={pick(aiId)}>
-            {lobby.handToAiLabel}
-          </Btn>
-        )}
-        <Btn sel={focus === 'cancelSearch'} cls="px-btn plain on-big" onHover={hover('cancelSearch')} onPick={pick('cancelSearch')}>
-          {t('onlineCancelSearch')}
-        </Btn>
-        <Btn sel={focus === 'leave'} cls="px-btn plain on-big" sound="ui_back" onHover={hover('leave')} onPick={pick('leave')}>
-          {t('onlineLeave')} <span class="key">Esc</span>
-        </Btn>
+      <span class="on-vs">VS</span>
+      <div class="on-seat rival out">
+        <span class="on-seat-avatar on-q">?</span>
+        <span class="on-seat-text">
+          <span class="on-seat-who">{t('onlineRivalComingTitle')}</span>
+          <span class="on-seat-team">{t('onlineRivalComingNote')}</span>
+        </span>
       </div>
-      <p class="on-search-note">{online.busy ? t('onlineConnecting') : lobby.note}</p>
+    </section>
+  );
+}
+
+/**
+ * Buscando rival, como Escaramuza: el ritmo que se busca (con su punto que late), «Buscando rival…» y
+ * desde cuando; jugar contra la IA mientras, cancelar la busqueda o salir. A la derecha, tu contra «?».
+ */
+function Searching({ online, lobby }: { online: OnlineVM; lobby: OnlineLobbyVM }) {
+  const card = (
+    <div class="on-side">
+      <ConnectionPill connection={{ state: lobby.linkState, text: lobby.connection }} />
+      <DuelCard />
     </div>
+  );
+  return (
+    <MenuScreen
+      cls="on-lobby on-searching"
+      kicker={lobby.searching ?? ''}
+      title={t('onlineSearchingTitle')}
+      hint={t('onlineLobbyHint')}
+      card={card}
+    >
+      <Problem online={online} />
+      {lobby.searchingSince !== null && <Elapsed since={lobby.searchingSince} />}
+      <nav class="text-list on-menu-list" aria-label={t('onlineSearchingTitle')}>
+        <HandToAiEntries online={online} lobby={lobby} />
+        <LobbyEntry id="cancelSearch" title={t('onlineCancelSearch')} online={online} />
+        <LobbyEntry id="leave" title={t('onlineLeave')} keyHint="Esc" sound="ui_back" online={online} />
+      </nav>
+      <p class="on-lobby-note">{lobbyNote(online, lobby)}</p>
+    </MenuScreen>
   );
 }
 

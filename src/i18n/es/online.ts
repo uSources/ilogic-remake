@@ -9,6 +9,7 @@ export const online = {
   onlineCreate: 'Crear partida',
   onlineJoin: 'Unirse a una partida',
   onlineJoinHint: 'Código o enlace',
+  onlineLobbyHint: '↑ ↓ para elegir · Enter para aceptar · Esc para salir',
   onlineMenuHint: '↑ ↓ para elegir · Enter para entrar · Esc para volver',
   onlineJoinGo: 'Entrar',
   onlineBadCode: 'Eso no es un código de sala',

@@ -187,16 +187,17 @@ export class LobbyScreen {
   }
 
   /**
-   * Las filas del foco. En la sala: salir (arriba a la izquierda), compartir o copiar el enlace y,
-   * debajo, copiar el codigo (mientras se espera a quien se invita) y dar a la IA cada asiento que se
-   * pueda. Buscando rival, los botones de abajo en una fila: jugar contra la IA, cancelar y salir.
+   * Las filas del foco, de arriba abajo como la lista. En la sala: compartir o copiar el enlace y
+   * copiar el codigo (mientras se espera a quien se invita), dar a la IA cada asiento que se pueda y
+   * salir. Buscando rival: jugar contra la IA, cancelar y salir.
    */
   rows(): string[][] {
     const lobby = this.vm();
     const handToAi = (lobby?.seats ?? []).map((seat) => seat.handToAiId).filter((id): id is string => id !== null);
-    if (lobby?.searching) return [[...handToAi, 'cancelSearch', 'leave']];
+    const aiRows = handToAi.map((id) => [id]);
+    if (lobby?.searching) return [...aiRows, ['cancelSearch'], ['leave']];
     const invite = lobby?.canInvite ? [[lobby.canShare ? 'share' : 'copy'], ['copyCode']] : [];
-    return [['leave'], ...invite, ...handToAi.map((id) => [id])];
+    return [...invite, ...aiRows, ['leave']];
   }
 
   /** Lo que se ha pulsado, si es de esta pantalla (copiar, compartir, a la IA, cancelar la busqueda): true si se ha atendido. */
