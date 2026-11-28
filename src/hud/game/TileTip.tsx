@@ -4,7 +4,7 @@ import type { TileVM } from '../vm/tile';
 import { GroundPart, UnitPart } from './TileParts';
 
 /**
- * Lo que hay bajo el cursor, abajo a la izquierda (lienzo «Todo en estilo C», «Partida: tu turno»):
+ * Lo que hay bajo el cursor, abajo a la izquierda:
  * el sitio con lo que da y, si hay, la unidad con su vida. Va fijo en su esquina, asi que sale en
  * cuanto se señala una casilla y no tapa nada. Con Alt pulsado, la unidad crece con el resto (de quien
  * es, sus datos, carga, habilidades).

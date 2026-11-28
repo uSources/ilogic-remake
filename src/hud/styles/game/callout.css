@@ -1,4 +1,4 @@
-/* El bocadillo con tallo (common/Callout.tsx; lienzo «Lo que sale de las casillas», A): un tallo
+/* El bocadillo con tallo (common/Callout.tsx): un tallo
    dorado sube de lo alto de la casilla (rojo si sale de un enemigo) y en su punta se abre una ficha
    oscura translucida, con la esquina pegada al tallo casi recta. Sale en un cuarto de segundo: el
    tallo crece, la ficha se abre desde su punta con un rebote corto (lo que gusto de la B) y las

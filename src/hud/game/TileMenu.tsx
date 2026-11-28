@@ -24,7 +24,7 @@ function TileMenuEntry({ item, index, isSelected }: { item: MenuItemVM; index: n
 }
 
 /**
- * Lo que sale de la casilla de lo elegido (lienzo «Lo que sale de las casillas», A): las fichas de la
+ * Lo que sale de la casilla de lo elegido: las fichas de la
  * unidad, su rueda (clic derecho) y elegir una casilla, en el bocadillo con tallo y en texto, como
  * la pausa. Encima, de quien es (la unidad o el grupo); la señalada, en grande con la flecha (Intro
  * la elige). Tocar fuera o Esc lo cierra.

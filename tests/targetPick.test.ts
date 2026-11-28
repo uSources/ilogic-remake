@@ -4,7 +4,7 @@ import { moveRange } from '@core/rules';
 import { pointAt, pointedTarget, startPick, stepPick, targetEntries } from '../src/view3d/systems/turn/targetPick';
 import { blankState, ENEMY, PLAYER, unitTypeNamed } from './helpers';
 
-/** Elegir a quien atacar tras «Atacar» en el bocadillo de la unidad (tablero 9 del lienzo «Todo en estilo C»). */
+/** Elegir a quien atacar tras «Atacar» en el bocadillo de la unidad. */
 
 const SOLDIER = unitTypeNamed('Soldier');
 

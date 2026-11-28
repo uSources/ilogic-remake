@@ -1,5 +1,5 @@
 /**
- * La compra en una fabrica propia (lienzo «Todo en estilo C», tablero 10): lo que dice la lista de cada
+ * La compra en una fabrica propia: lo que dice la lista de cada
  * unidad que fabrica. Su retrato, su nombre y su precio; si no te llega, apagada y con lo que falta; y,
  * la señalada, de que va y con cuanto dinero te quedas.
  */

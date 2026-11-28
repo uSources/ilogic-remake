@@ -1,5 +1,5 @@
 /* Pausa (Pause.tsx), como el menu clasico de Inicio: el tablero desenfocado detras, oscuro a la
-   izquierda, donde va la lista; «Cómo va» arriba a la derecha (lienzo «Todo en estilo C», «Pausa»). */
+   izquierda, donde va la lista; «Cómo va» arriba a la derecha. */
 .veil.pause-veil {
   align-items: flex-start;
   justify-content: space-between;

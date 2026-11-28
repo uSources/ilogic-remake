@@ -32,7 +32,7 @@ export function Toast({ toast }: { toast: NonNullable<UIState['toast']> }) {
 }
 
 /**
- * El cartel del cambio de turno y del final (tablero 11 del lienzo «Todo en estilo C»): una franja
+ * El cartel del cambio de turno y del final: una franja
  * oscura cruza la pantalla con el dia en oro, de quien es el turno en grande con el punto de su color
  * (y el clima, si ha cambiado) y, en el turno de otro, que esta pensando. Entra, se queda un momento y
  * se va: no tapa lo que hace el enemigo (lo sigue diciendo la barra de arriba).

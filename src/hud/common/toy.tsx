@@ -1,7 +1,7 @@
 /**
  * Las piezas de la interfaz "caja de juguete" (docs/ESTETICA.md, "Interfaz") que quedan: la pastilla
- * (el reloj del turno por la red) y la calavera de pixel. Lo demas de la partida va ya en estilo C
- * (docs/PLAN-ESTILO-C.md). Estilo en styles/base/toy.css.
+ * (el reloj del turno por la red) y la calavera de pixel. Lo demas de la partida va ya en fichas
+ * oscuras de texto. Estilo en styles/base/toy.css.
  */
 import type { ComponentChildren, HTMLAttributes } from 'preact';
 

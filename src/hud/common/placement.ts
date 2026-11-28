@@ -100,7 +100,7 @@ function coversAny(card: Placement, box: Size, avoid: readonly Anchor[]): boolea
 }
 
 /**
- * Donde va un bocadillo con tallo (lienzo «Lo que sale de las casillas», A): el tallo sube de lo alto
+ * Donde va un bocadillo con tallo: el tallo sube de lo alto
  * de la casilla y el bocadillo se abre en su punta, a la derecha si cabe y si no a la izquierda. Si
  * arriba no cabe (ni tapando la barra de arriba), va debajo y el tallo baja. Si asi tapa algo de
  * `avoid` (los enemigos a tiro), va al primero de los otros sitios donde no lo tape: antes los que

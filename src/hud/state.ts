@@ -73,7 +73,7 @@ export interface UIState {
   /** La escuadra que se esta renombrando (null = ninguna). */
   rename: { id: number; name: string; max: number } | null;
   toast: { text: string; id: number } | null;
-  /** El cartel que cae: lo grande («Día 4»), lo pequeño («Tu turno»), su color y el clima si ha cambiado (su id). */
+  /** El cartel que cruza la pantalla al cambiar el turno o acabar la partida (con su id, para volver a empezar). */
   banner: (TurnBannerVM & { id: number }) | null;
   end: {
     /** Como ha acabado para quien mira. */

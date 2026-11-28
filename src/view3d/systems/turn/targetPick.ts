@@ -1,6 +1,5 @@
 /**
- * Elegir a quien atacar, tras «Atacar» en el bocadillo de la unidad (lienzo «Todo en estilo C»,
- * tablero 9; decidido con el usuario el 26-11-2026): los enemigos a tiro en el orden en que se pasa
+ * Elegir a quien atacar, tras «Atacar» en el bocadillo de la unidad: los enemigos a tiro en el orden en que se pasa
  * por ellos, cual esta señalado (su prevision sube sobre el) y lo que sale en el bocadillo. Con el
  * raton se señala pasando por encima y se ataca tocandolo; con el teclado, ← → pasan de uno a otro,
  * Intro ataca y Esc vuelve. Puro: lo cumple el turno (turnControls.ts).

@@ -22,7 +22,7 @@ export interface HandoffVM {
 
 /**
  * El cartel que cruza la pantalla al cambiar el turno o acabar la partida (overlays/Notices.tsx,
- * `TurnBanner`; tablero 11 del lienzo «Todo en estilo C»).
+ * `TurnBanner`).
  */
 export interface TurnBannerVM {
   /** Lo pequeño de arriba, en oro: «Día 4». */

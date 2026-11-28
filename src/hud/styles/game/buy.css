@@ -1,4 +1,4 @@
-/* La compra en una fabrica (game/BuyList.tsx; lienzo «Todo en estilo C», tablero 10): a la derecha,
+/* La compra en una fabrica (game/BuyList.tsx): a la derecha,
    sobre el tablero oscurecido por ese lado y sin marco, como la pausa a la izquierda. Cada unidad es
    una entrada del menu de texto (textlist.css) con su retrato delante y su precio al final; la
    señalada crece. Al pie, de que va la señalada y con cuanto te quedas. */

@@ -51,7 +51,7 @@ function optionNote(s: GameState, unit: Unit, { option, blocked, targets }: Unit
   return option === 'capture' ? captureHintText(s, unit) : undefined;
 }
 
-/** Cada entrada del bocadillo de elegir a quien atacar: su texto y su tecla (Intro, ← →, Esc; como el tablero 9). */
+/** Cada entrada del bocadillo de elegir a quien atacar: su texto y su tecla (Intro, ← →, Esc). */
 const TARGET_LOOKS: { readonly [Entry in TargetEntry]: { label: TextKey; keys: readonly string[] } } = {
   attack: { label: 'attack', keys: ['Enter'] },
   nextTarget: { label: 'otherTarget', keys: ['ArrowLeft', 'ArrowRight'] },

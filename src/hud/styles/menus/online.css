@@ -1,5 +1,4 @@
-/* Jugar en línea: el menu, la sala y buscando rival, como el lienzo de diseño «Ilogic · Rediseño de
-   Jugar en línea»: una barra arriba y fichas sueltas sobre el fondo, como Inicio (home.css). Crear
+/* Jugar en línea: el menu, la sala y buscando rival: una barra arriba y fichas sueltas sobre el fondo, como Inicio (home.css). Crear
    sala es el panel de «Nueva partida» (newgame.css). En el movil, una tarjeta encima de otra. */
 .on-screen {
   position: absolute;
@@ -784,7 +783,7 @@
   }
 }
 
-/* --- El movil (el lienzo, 390 de ancho): una cosa encima de otra --- */
+/* --- El movil (390 de ancho): una cosa encima de otra --- */
 @media (max-width: 720px) {
   .on-screen {
     gap: 14px;

@@ -267,7 +267,7 @@ describe('KeyRouter con la pausa de verdad', () => {
     expect(sounds).toEqual(['ui_move', 'ui_move', 'ui_move', 'ui_select']);
   });
 
-  it('salen las del lienzo, en su orden: terminar el turno no esta (su boton y su tecla ya estan en la partida)', () => {
+  it('salen en su orden: terminar el turno no esta (su boton y su tecla ya estan en la partida)', () => {
     const { press, pause, asked } = pausedMatch();
     expect(shownPause(pause).items.map((item) => item.id)).toEqual(['resume', 'threat', 'options', 'help', 'quit', 'surrender']);
     press('KeyE');

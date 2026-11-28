@@ -25,8 +25,7 @@
     opacity: 0;
   }
 }
-/* El cartel del cambio de turno y del final (overlays/Notices.tsx, `TurnBanner`; tablero 11 del lienzo
-   «Todo en estilo C»): una franja oscura que cruza la pantalla, con bordes del color del bando que se
+/* El cartel del cambio de turno y del final (overlays/Notices.tsx, `TurnBanner`): una franja oscura que cruza la pantalla, con bordes del color del bando que se
    apagan hacia los lados. Entra, se queda un momento y se va (no tapa lo que hace el enemigo). */
 .turn-banner {
   --edge: var(--blue-btn);

@@ -1,5 +1,5 @@
 /* Desglose al pasar por encima del dia, el clima o el dinero (o al tocarlos): la ficha oscura
-   translucida del estilo C (como «Cómo va» en la pausa), con las etiquetas en mayusculas pequeñas y
+   translucida (como «Cómo va» en la pausa), con las etiquetas en mayusculas pequeñas y
    las cifras en su color. El dia, el clima y el dinero (topbar.css) van en position: relative para
    su panel. */
 .has-tip {

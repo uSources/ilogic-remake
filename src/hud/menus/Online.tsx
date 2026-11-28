@@ -1,7 +1,7 @@
 /**
  * El HTML de «Jugar en línea» (Preact): dibuja `OnlineVM` tal como lo publica OnlineScreen
  * (src/menu/online/) y le devuelve lo que se toca por `ui.actions` (onlineHover, onlinePick,
- * onlineSet, onlineText). Como el lienzo de diseño «Ilogic · Rediseño de Jugar en línea»: el menu es
+ * onlineSet, onlineText). El menu es
  * una barra arriba (volver, el titulo y la conexion) y tres tarjetas lado a lado, «Buscar rival»
  * (azul contra rojo), «Con amigos» (un enlace) y «Mis partidas»; la sala, el codigo en teclas y una
  * ficha por equipo frente a frente; buscando rival, «Tú» contra un «?» que late. Crear sala es un
