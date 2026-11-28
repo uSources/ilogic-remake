@@ -247,27 +247,29 @@ export interface OnlineLobbyVM {
 /** «Buscar rival»: lo que se buscara con el ritmo elegido y el enlace para buscar con el otro. */
 export interface OnlineSearchVM {
   pace: string;
-  /** «1 contra 1, en vivo». */
+  /** El foco de su entrada (`search-live`, `search-daily`): elegirla busca rival con ese ritmo. */
+  id: string;
+  /** «Buscar rival», «Por turnos». */
   title: string;
   /** «Reglas normales, mapa de 20×20 al azar y 2 min por turno. Los dos conectados a la vez.» */
   note: string;
-  /** El otro ritmo: su id, el foco de su enlace y lo que dice («o una partida por turnos (1 día por turno)»). */
-  other: { pace: string; id: string; label: string };
 }
 
 /** La pantalla de «Jugar en línea»: el menu (buscar rival, crear, entrar con el codigo y mis partidas), crear una partida o el vestibulo. */
 export interface OnlineVM {
   mode: 'menu' | 'create' | 'lobby';
   focus: string;
-  search: OnlineSearchVM;
+  /** Buscar rival, una entrada por ritmo: en vivo y por turnos. */
+  searches: OnlineSearchVM[];
   rooms: OnlineRoomVM[];
   /** El cuadro del codigo (o el enlace) de una sala, y por que no vale lo escrito. */
   code: { text: string; error: string | null };
   /** Crear partida: quien juega cada asiento, las reglas (ajustes y, en «Personalizada», sus opciones), los relojes y el mapa. */
   create: {
     seats: OptionRowVM[];
-    presets: PresetVM[];
-    preset: string;
+    /** Las reglas, como una fila mas: Normal, Rápida o Personalizada. */
+    rules: OptionRowVM;
+    /** Lo que da el ajuste elegido («Mapa 32×32, sin límite de días»). */
     presetNote: string;
     options: OptionRowVM[];
     timers: OptionRowVM[];

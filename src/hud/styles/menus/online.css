@@ -1,5 +1,6 @@
-/* Jugar en línea: el menu, la sala y buscando rival: una barra arriba y fichas sueltas sobre el fondo, como Inicio (home.css). Crear
-   sala es el panel de «Nueva partida» (newgame.css). En el movil, una tarjeta encima de otra. */
+/* Jugar en línea. El menu, como Escaramuza: la lista a la izquierda y «Mis partidas» en su ficha oscura
+   (screen.css). La sala y buscando rival: una barra arriba y fichas sueltas sobre el fondo. Crear sala
+   es el panel de «Nueva partida» (newgame.css). En el movil, una cosa encima de otra. */
 .on-screen {
   position: absolute;
   inset: 0;
@@ -105,97 +106,216 @@
   word-break: break-word;
 }
 
-/* --- El menu: tres tarjetas lado a lado --- */
-.on-grid {
-  flex: 1 0 auto;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
+/* --- El menu, como Escaramuza (MenuScreen.tsx, screen.css): la lista a la izquierda y, a la derecha,
+   la conexion y «Mis partidas» en su ficha oscura --- */
+.on-menu {
+  --on-glass: rgba(255, 247, 232, 0.08);
 }
-/* Las tarjetas del menu no se pulsan enteras: dentro hay varios botones */
-.on-card {
-  position: relative;
-  width: auto;
-  gap: 14px;
-  padding: 22px;
-  border-radius: 20px;
-  box-shadow: 0 6px 0 var(--ink);
-  cursor: default;
+/* La lista, estrecha: las notas largas bajan de linea antes de llegar a la ficha. */
+.on-menu .menu-screen-main {
+  max-width: 600px;
 }
-.on-card.sel {
-  transform: none;
+.on-menu .on-problem {
+  align-self: flex-start;
 }
-.on-card .label {
-  letter-spacing: 1.2px;
-  color: #8a5a00;
-  font-weight: 700;
-}
-.on-art {
-  position: relative;
-  height: 170px;
+.on-side {
   flex: none;
-  box-sizing: border-box;
-  border: 3px solid var(--ink);
-  border-radius: 14px;
-}
-/* Buscar rival: el azul abajo a la izquierda, el rojo a la derecha mirandole, «VS» en medio */
-.on-art.battle {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: linear-gradient(180deg, #26324d 0%, #1c2433 100%);
-}
-.on-art.battle .versus {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  transform: translate(-50%, -50%);
-  font-size: 34px;
-}
-.on-art.battle .army {
-  gap: 2px;
-}
-.card.sel .on-art .army img {
-  animation: hop 0.5s steps(2) infinite alternate;
-}
-.card.sel .on-art .army img + img {
-  animation-delay: 0.25s;
-}
-/* Con amigos: un enlace, lo que se pasa */
-.on-art.invite {
+  width: 400px;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+}
+/* El codigo que te han pasado, bajo la lista y alineado con su texto (la flecha y su hueco). */
+.on-join {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 44px;
+}
+.on-join-ask {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--menu-title);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+}
+.on-join-row {
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 10px;
-  padding: 12px;
-  background: var(--slot);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  text-align: center;
 }
-.on-art.invite span {
-  color: var(--muted);
+.on-code-input {
+  box-sizing: border-box;
+  width: 220px;
+  height: 50px;
+  padding: 0 14px;
+  border: none;
+  border-bottom: 3px solid var(--menu-gold);
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--panel);
+  pointer-events: auto;
+  user-select: text;
 }
-.on-card-title {
+.on-code-input::placeholder {
+  color: color-mix(in srgb, var(--panel) 30%, transparent);
+}
+.on-code-input:focus,
+.on-code-input.focus {
+  outline: none;
+  background: color-mix(in srgb, var(--menu-ink) 85%, transparent);
+}
+.on-code-input.bad {
+  border-bottom-color: var(--menu-danger);
+}
+.on-join-go {
+  height: 50px;
+  padding: 0 10px;
+  border: none;
+  background: none;
   font-family: var(--display);
   font-weight: 700;
-  font-size: 26px;
-  line-height: 1.15;
-  color: var(--ink);
+  font-size: 20px;
+  color: var(--menu-gold);
+  cursor: pointer;
 }
-.on-card-note {
-  margin-top: -10px;
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--muted);
+.on-join-go:hover,
+.on-join-go.sel {
+  color: var(--panel);
 }
-.on-card-fill {
+.on-join .bad-note {
+  color: var(--menu-danger);
+}
+/* Mis partidas: cada sala en una linea, con su cuadrado, como esta y entrar */
+.on-rooms-card {
+  width: 100%;
+  gap: 14px;
+}
+.on-rooms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.on-turn-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--red);
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+}
+.on-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.on-rooms-empty {
+  font-weight: 700;
+  color: var(--menu-note);
+}
+.on-rooms-foot {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--menu-off-note);
+}
+.on-room {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.on-room-badge {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--menu-good);
+}
+.on-room-badge img {
+  width: 44px;
+  height: 44px;
+}
+.on-room-badge img.mirrored {
+  transform: scaleX(-1);
+}
+.on-room-badge.theirTurn,
+.on-room-badge.waiting {
+  opacity: 0.8;
+}
+.on-room-badge.gone {
+  color: var(--menu-note);
+}
+.on-room-text {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
+.on-room-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--menu-title);
+}
+.on-room.yourTurn .on-room-title {
+  color: var(--panel);
+}
+.on-room-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--menu-note);
+}
+.on-room-go {
+  flex: none;
+  padding: 4px 6px;
+  border: none;
+  background: none;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--menu-title);
+  cursor: pointer;
+}
+.on-room.yourTurn .on-room-go {
+  font-size: 20px;
+  color: var(--menu-gold);
+}
+.on-room-go:hover,
+.on-room-go.sel {
+  color: var(--panel);
+}
+/* Quitarla: una × redonda y discreta, roja al señalarla */
+.on-x {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 10%, transparent);
+  color: var(--menu-note);
+  cursor: pointer;
+}
+.on-x:hover,
+.on-x.sel {
+  background: var(--menu-danger);
+  color: var(--menu-ink);
+}
+/* Los botones grandes de la sala y de buscando rival */
 .on-big {
   justify-content: center;
   min-height: 60px;
@@ -203,225 +323,17 @@
   font-weight: 700;
   border-radius: 14px;
 }
-.on-friends .on-big {
-  min-height: 54px;
-  font-size: 20px;
-}
-/* El enlace al otro ritmo, debajo de «Buscar rival» */
-.on-card .on-pace-link {
-  align-self: center;
-  margin-top: -4px;
-  padding: 4px 8px;
-  font-family: var(--body);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--muted);
-  text-shadow: none;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.on-card .on-pace-link:hover,
-.on-card .on-pace-link.sel {
-  color: var(--ink);
-}
-/* El tanque azul y el rojo junto al titulo: solo en el movil, donde no cabe el dibujo */
-.on-mini-army {
-  display: none;
-}
-.on-join {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.on-join-ask {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--muted);
-}
-.on-join-row {
-  display: flex;
-  gap: 8px;
-}
-.on-code-input {
-  flex: 1;
-  min-width: 0;
-  height: 48px;
-  box-sizing: border-box;
-  padding: 0 8px;
-  background: var(--hi);
-  border: 3px solid var(--ink);
-  border-radius: 12px;
-  color: var(--ink);
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 20px;
-  letter-spacing: 4px;
-  text-align: center;
-}
-.on-code-input::placeholder {
-  color: #c9bda6;
-}
-.on-code-input.focus {
-  box-shadow: 0 0 0 3px var(--gold);
-}
-.on-code-input.bad {
-  border-color: var(--red);
-}
-.on-join-row .px-btn {
-  height: 48px;
-  padding: 0 18px;
-  border-radius: 12px;
-}
-
-/* --- Mis partidas --- */
-.on-rooms-card {
-  gap: 12px;
-}
-.on-rooms-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.on-turn-count {
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--red);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 800;
-}
-.on-rooms {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 9px 9px 0 0;
-  margin: -9px -9px 0 0;
-  flex: 1;
-  min-height: 0;
-  max-height: 440px;
-  overflow-y: auto;
-}
-.on-rooms-empty {
-  margin: auto;
-  padding: 24px 0;
-  color: var(--muted);
-  font-size: 15px;
-  text-align: center;
-}
-.on-rooms-foot {
-  margin-top: auto;
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-}
-.on-room {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border: 3px solid transparent;
-  border-radius: 14px;
-  background: var(--slot);
-}
-/* Te toca: blanca con borde dorado, lo primero que se ve */
-.on-room.yourTurn {
-  background: var(--hi);
-  border-color: var(--gold);
-}
-.on-room.ended,
-.on-room.gone {
-  opacity: 0.75;
-}
-.on-room-badge {
-  width: 58px;
-  height: 58px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
-  background: var(--lo);
-  color: var(--muted);
-}
-.on-room-badge img {
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
-.on-room-badge img.mirrored {
-  transform: scaleX(-1);
-}
-.on-room-badge.yourTurn {
-  background: #7aa23e;
-}
-.on-room-badge.theirTurn {
-  background: #d9b66a;
-}
-.on-room-badge.ended,
-.on-room-badge.gone {
-  background: #e9eef5;
-}
-.on-room-badge.ended {
-  color: var(--green);
-}
-.on-room-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.on-room-title {
-  font-family: var(--display);
-  font-weight: 600;
-  font-size: 17px;
-  color: var(--ink);
-}
-.on-room.yourTurn .on-room-title {
-  font-weight: 700;
-}
-.on-room-detail {
-  font-size: 13px;
-  color: var(--muted);
-}
-.on-room-go {
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 700;
-}
-/* Quitarla: una chapa redonda en la esquina, como la de un juguete (no quita sitio a lo que dice la fila) */
-.on-x {
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  background: var(--panel);
-  color: var(--ink);
-  cursor: pointer;
-}
-.on-x:hover,
-.on-x.sel {
-  background: #ffe1de;
-  color: var(--red-lo);
-}
-.on-x.sel {
-  outline: 3px solid var(--gold);
-}
-/* En el movil, lo que te toca va arriba (TurnStrip); en el escritorio ya esta en «Mis partidas» */
-.on-turn-strip {
-  display: none;
+@media (max-width: 760px) {
+  .on-side {
+    width: 100%;
+    align-items: stretch;
+  }
+  .on-side .on-conn {
+    align-self: flex-start;
+  }
+  .on-join {
+    padding-left: 0;
+  }
 }
 
 /* --- La sala: invitar, los equipos frente a frente y cuando empieza --- */
@@ -767,16 +679,10 @@
   word-break: break-all;
 }
 
-/* --- Pantallas medianas: dos tarjetas arriba y «Mis partidas» debajo, a lo ancho --- */
+/* --- Pantallas medianas: menos margen y los dos ejercitos de buscando rival, mas estrechos --- */
 @media (max-width: 1000px) {
   .on-screen {
     padding: 24px 20px;
-  }
-  .on-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .on-rooms-card {
-    grid-column: 1 / -1;
   }
   .on-duel-card {
     width: 280px;
@@ -802,98 +708,27 @@
   .on-title {
     font-size: 26px;
   }
-  .on-conn {
+  /* En la barra de la sala, solo el punto (no cabe); en el menu, la pastilla entera. */
+  .on-topbar .on-conn {
     padding: 0;
     width: 44px;
     justify-content: center;
     background: none;
   }
-  .on-conn i {
+  .on-topbar .on-conn i {
     width: 12px;
     height: 12px;
   }
-  .on-conn-text {
+  .on-topbar .on-conn-text {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .on-turn-strip {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .on-turn-strip .on-room {
-    padding: 10px;
-    background: var(--panel);
-    border-radius: 16px;
-    box-shadow: 0 4px 0 #000;
-  }
-  .on-turn-strip .on-room-badge {
-    width: 46px;
-    height: 46px;
-  }
-  .on-turn-strip .on-room-badge img {
-    width: 32px;
-    height: 32px;
-  }
-  .on-rooms .on-room.yourTurn {
-    display: none;
-  }
-  .on-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-  .on-card {
-    gap: 12px;
-    padding: 16px;
-    border-radius: 18px;
-    box-shadow: 0 5px 0 #000;
-  }
-  .on-card .on-art,
-  .on-friends .on-card-title,
-  .on-friends .on-card-note,
-  .on-card-fill {
-    display: none;
-  }
-  .on-search .on-card-title {
-    margin-top: -10px;
-    font-size: 22px;
-  }
-  .on-search .on-card-note {
-    margin-top: 0;
-    font-size: 14px;
-  }
-  .on-mini-army {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    display: flex;
-    align-items: flex-end;
-  }
-  .on-mini-army img {
-    width: 44px;
-    height: 44px;
-    image-rendering: pixelated;
-  }
-  .on-mini-army img.mirrored {
-    transform: scaleX(-1);
-  }
   .on-big {
     min-height: 54px;
     font-size: 20px;
-  }
-  .on-friends .on-big {
-    min-height: 50px;
-    font-size: 18px;
-  }
-  .on-code-input {
-    height: 46px;
-    font-size: 18px;
-  }
-  .on-rooms {
-    max-height: none;
   }
   /* La sala */
   .on-invite {

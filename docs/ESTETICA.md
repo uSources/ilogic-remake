@@ -395,15 +395,14 @@ y estado: `docs/PLAN-INTERFAZ.md`.
   soldado y un tanque de cada bando, el rojo de espejo para que mire al azul, y «VS» dorado en
   medio: `Army`, `Versus` y `Faceoff`, `common/Army.tsx`, los de «¡Rival encontrado!»), una chapa
   amarilla «¡Te toca en N!» si te toca en alguna y cuántas siguen «en marcha».
-  - **El menú**: una barra arriba (volver a Inicio con su tecla, el título y una pastilla con un punto
-    verde si el servidor contesta) y tres tarjetas de igual ancho que llenan el alto: «Buscar rival»
-    (marco dorado al elegirla, los dos ejércitos sobre azul noche, «1 contra 1, en vivo» y de qué va,
-    el botón azul grande y debajo, como enlace, el otro ritmo), «Con amigos» (un dibujo crema con un
-    eslabón y «Pasa un enlace o un código de 6 letras», «Tu sala, tus reglas», «Crear sala» crema y
-    «¿Te han pasado un código?» con su cuadro blanco) y «Mis partidas» (una chapa roja con cuántas te
-    tocan; cada fila, un cuadrado con el tanque de quien juega, qué pasa, la sala y el día, y su
-    botón: azul «Jugar» si te toca, crema si no; la que te toca, blanca con borde dorado; la × es
-    una chapa redonda en la esquina, y solo la llevan las que se pueden quitar).
+  - **El menú** (28-11-2026, la página «Todo en estilo C» del lienzo, «En línea»): como Escaramuza,
+    sobre el tablero de Inicio oscurecido hasta la ficha. A la izquierda, «Jugar» pequeño en oro,
+    «En línea» en grande y la lista de texto: «Buscar rival» (en vivo) y «Por turnos», cada uno con
+    sus reglas debajo, y «Crear sala»; debajo, «¿Te han pasado un código?» con su cuadro de letras
+    grandes y raya dorada y «Entrar ▸» en oro; al final, «Atrás». A la derecha, la pastilla oscura
+    de la conexión con su punto y, en su ficha oscura, «Mis partidas»: cada sala en una línea, con
+    su tanque (o el soldado gris si se espera), cómo está, su código y «Entrar ▸» (en oro si te
+    toca) y una × redonda para quitarla; arriba, la chapa roja «1 te toca».
   - **La sala**: la barra (salir de la sala, «Tu sala», la conexión), el código en **teclas de
     juguete** blancas, una por letra (se lee y se dicta sin confundirse), con «Compartir enlace» (o
     «Copiar enlace») y «Copiar código» al lado, y una ficha por equipo en fila con su color a la
