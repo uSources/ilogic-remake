@@ -16,7 +16,7 @@ import { MatchIntro } from './overlays/MatchIntro';
 import type { UIState } from './state';
 
 /** La forma del velo sobre el tablero de Inicio en cada pantalla del menu (sin forma: oscurece todo por igual). */
-const MENU_VEIL: Partial<Record<UIState['screen'], string>> = { menu: 'side', setup: 'screen', campaign: 'screen' };
+const MENU_VEIL: Partial<Record<UIState['screen'], string>> = { menu: 'side', setup: 'screen', campaign: 'screen', online: 'screen' };
 
 /**
  * Raiz de la interfaz HTML: la pantalla en curso (s.screen) y, encima, los dialogos y avisos.

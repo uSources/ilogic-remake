@@ -1,4 +1,5 @@
 import { Fragment, type ComponentChild } from 'preact';
+import { ConnectionPill } from '../common/ConnectionPill';
 import { isPageOpen } from '../menus/MenuPage';
 import { Pause } from '../menus/Pause';
 import { t } from '../../settings';
@@ -28,12 +29,7 @@ interface GamePanel {
 /** Por la red: como va la conexion y a quien se espera. */
 function NetLine({ net }: { net: NetVM }) {
   const status = t(net.status === 'online' ? 'onlineOnline' : net.status === 'reconnecting' ? 'onlineReconnecting' : 'onlineOffline');
-  return (
-    <div class={`netline ${net.status}`} role="status">
-      <i aria-hidden="true" />
-      <span>{net.waiting ?? status}</span>
-    </div>
-  );
+  return <ConnectionPill state={net.status} text={net.waiting ?? status} cls="netline" />;
 }
 
 /** La linea de la conexion, salvo con el reloj y conectado: entonces el reloj ya dice a quien se espera. */

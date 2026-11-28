@@ -395,29 +395,32 @@ y estado: `docs/PLAN-INTERFAZ.md`.
   soldado y un tanque de cada bando, el rojo de espejo para que mire al azul, y «VS» dorado en
   medio: `Army`, `Versus` y `Faceoff`, `common/Army.tsx`, los de «¡Rival encontrado!»), una chapa
   amarilla «¡Te toca en N!» si te toca en alguna y cuántas siguen «en marcha».
-  - **El menú**: una barra arriba (volver a Inicio con su tecla, el título y una pastilla con un punto
-    verde si el servidor contesta) y tres tarjetas de igual ancho que llenan el alto: «Buscar rival»
-    (marco dorado al elegirla, los dos ejércitos sobre azul noche, «1 contra 1, en vivo» y de qué va,
-    el botón azul grande y debajo, como enlace, el otro ritmo), «Con amigos» (un dibujo crema con un
-    eslabón y «Pasa un enlace o un código de 6 letras», «Tu sala, tus reglas», «Crear sala» crema y
-    «¿Te han pasado un código?» con su cuadro blanco) y «Mis partidas» (una chapa roja con cuántas te
-    tocan; cada fila, un cuadrado con el tanque de quien juega, qué pasa, la sala y el día, y su
-    botón: azul «Jugar» si te toca, crema si no; la que te toca, blanca con borde dorado; la × es
-    una chapa redonda en la esquina, y solo la llevan las que se pueden quitar).
-  - **La sala**: la barra (salir de la sala, «Tu sala», la conexión), el código en **teclas de
-    juguete** blancas, una por letra (se lee y se dicta sin confundirse), con «Compartir enlace» (o
-    «Copiar enlace») y «Copiar código» al lado, y una ficha por equipo en fila con su color a la
-    izquierda y su tanque, frente a frente con «VS»: la tuya azul, las demás rojas; quien aún no ha
-    llegado es un hueco de raya con un «?» que late y «Jugar este asiento con la IA» en dorado.
-  - **Buscando rival**: centrado, el ritmo en una pastilla dorada con su punto latiendo, «Buscando
-    rival…» y cuánto se lleva; tu ficha (azul arriba, «Ejército azul · Listo») contra un hueco de raya
-    con un «?» grande que late, «VS» en medio, y los botones grandes debajo.
-  - **En el móvil** (390 de ancho), una cosa encima de otra: la barra solo con iconos (la flecha y el
-    punto), lo que te toca arriba del todo, las tarjetas sin dibujo (en «Buscar rival», los dos
-    tanques pequeños junto al título) y, en la sala y buscando, las fichas a lo ancho con su color a la
-    izquierda. Crear sala sigue siendo el panel de «Nueva partida».
+  - **El menú** (28-11-2026, la página «Todo en estilo C» del lienzo, «En línea»): como Escaramuza,
+    sobre el tablero de Inicio oscurecido hasta la ficha. A la izquierda, «Jugar» pequeño en oro,
+    «En línea» en grande y la lista de texto: «Buscar rival» (en vivo) y «Por turnos», cada uno con
+    sus reglas debajo, y «Crear sala»; debajo, «¿Te han pasado un código?» con su cuadro de letras
+    grandes y raya dorada y «Entrar ▸» en oro; al final, «Atrás». A la derecha, la pastilla oscura
+    de la conexión con su punto y, en su ficha oscura, «Mis partidas»: cada sala en una línea, con
+    su tanque (o el soldado gris si se espera), cómo está, su código y «Entrar ▸» (en oro si te
+    toca) y una × redonda para quitarla; arriba, la chapa roja «1 te toca».
+  - **Crear sala** (28-11-2026), como Escaramuza: «Crear partida», los equipos, quién juega cada
+    asiento, las reglas como un valor más («Reglas ◂ Normal ▸», con lo que dan debajo; en
+    «Personalizada», sus opciones apartadas debajo), los relojes y «Atrás»; el mapa en su ficha.
+  - **La sala** (28-11-2026), como Escaramuza: «Sala U94R2G» pequeño en oro y «Tu sala» en grande;
+    «Invita con este código» con el código en letras doradas, una por tecla oscura con su raya
+    (se lee y se dicta sin confundirse); la lista («Copiar enlace» o «Compartir enlace», «Copiar
+    código», «Jugar este asiento con la IA», «Salir de la sala») y cuándo empieza debajo. A la
+    derecha, la conexión y los equipos en su ficha, uno debajo de otro con «VS» en medio: el tuyo
+    con su tanque en azul y «Dentro» en verde; quien aún no ha llegado, un hueco de raya con un «?»
+    que late.
+  - **Buscando rival** (28-11-2026), igual: el ritmo pequeño en oro con su punto que late,
+    «Buscando rival…» y cuánto se lleva; la lista (jugar contra la IA, cancelar, salir); a la
+    derecha, tú («Ejército azul · Listo») contra «Por llegar».
+  - **En la partida**, la conexión y a quién se espera van en la misma pastilla oscura.
+  - **En el móvil** (390 de ancho), una cosa encima de otra, como Escaramuza: la lista y, debajo, la
+    conexión y la ficha a lo ancho.
 - Todo sale de las variables de `src/hud/styles/base/base.css` y de las piezas de
-  `src/hud/common/toy.tsx` (`Pill`, `Chip`, `Badge`): un color o una forma nuevos se añaden ahí, no sueltos en
+  `src/hud/common/toy.tsx` (`Pill`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no sueltos en
   un componente.
 
 ## Montañas

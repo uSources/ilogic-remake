@@ -55,7 +55,8 @@ const WAITING_SECONDS = [null, 300, 3600, 86400] as const;
 
 const OPTION_PREFIX = 'opt-';
 const SEAT_PREFIX = 'seat-';
-const PRESET_PREFIX = 'preset-';
+/** La fila de las reglas (Normal, Rápida, Personalizada). */
+const RULES_ID = 'preset';
 
 const thumbTileSize = (mapSize: number) => (mapSize <= 20 ? 10 : mapSize <= 32 ? 7 : 6);
 
@@ -67,8 +68,6 @@ const presetVM = (id: PresetId): PresetVM => ({
   label: t(`preset${capitalized(id)}` as TextKey),
   note: t(`preset${capitalized(id)}Note` as TextKey),
 });
-
-const isPresetId = (value: string): value is PresetId => (PRESET_IDS as readonly string[]).includes(value);
 
 export class CreateScreen {
   private options!: NewGameOptions;
@@ -106,8 +105,7 @@ export class CreateScreen {
     const preset = presetVM(this.options.preset);
     return {
       seats: this.seatRows(),
-      presets: PRESET_IDS.map(presetVM),
-      preset: preset.id,
+      rules: this.rulesRow(),
       presetNote: preset.note,
       options: this.isCustom() ? MATCH_KEYS.map(({ k: key, label }) => this.optionRow(key, label)) : [],
       timers: this.timerRows(),
@@ -116,24 +114,24 @@ export class CreateScreen {
     };
   }
 
-  /** Las filas del foco: los equipos y sus asientos, los ajustes (y sus opciones, en «Personalizada»), los relojes, otro mapa, volver y crear. */
+  /**
+   * Las filas del foco, de arriba abajo como la lista (la de Escaramuza): crear, los equipos y sus
+   * asientos, las reglas (y sus opciones, en «Personalizada»), los relojes, volver y otro mapa.
+   */
   rows(): string[][] {
     const seats = this.seats.flatMap((_, index) => (index === 0 ? [] : [[`${SEAT_PREFIX}${index}-kind`]]));
-    const presets = PRESET_IDS.map((preset) => `${PRESET_PREFIX}${preset}`);
     const options = this.isCustom() ? MATCH_KEYS.map(({ k }) => [`${OPTION_PREFIX}${k}`]) : [];
-    return [['teams'], ...seats, presets, ...options, ['turn'], ['wait'], ['reroll'], ['back', 'start']];
+    return [['start'], ['teams'], ...seats, [RULES_ID], ...options, ['turn'], ['wait'], ['back'], ['reroll']];
   }
 
   /** El id es de una fila de opciones (izquierda y derecha cambian su valor). */
   isChoiceRow(id: string): boolean {
-    return id.startsWith(OPTION_PREFIX) || id.startsWith(SEAT_PREFIX) || id === 'teams' || id === 'turn' || id === 'wait';
+    return id.startsWith(OPTION_PREFIX) || id.startsWith(SEAT_PREFIX) || [RULES_ID, 'teams', 'turn', 'wait'].includes(id);
   }
 
-  /** Lo que se ha pulsado, si es de esta pantalla (un ajuste, otro mapa, crear): true si se ha atendido. */
+  /** Lo que se ha pulsado, si es de esta pantalla (otro mapa, crear): true si se ha atendido. */
   pick(focus: string): boolean {
-    const preset = focus.slice(PRESET_PREFIX.length);
-    if (focus.startsWith(PRESET_PREFIX) && isPresetId(preset)) this.pickPreset(preset);
-    else if (focus === 'start') void this.create();
+    if (focus === 'start') void this.create();
     else if (focus === 'reroll') this.reroll();
     else return false;
     return true;
@@ -157,6 +155,7 @@ export class CreateScreen {
     else if (id === 'turn') this.turnSeconds = TURN_SECONDS[wrap(TURN_SECONDS.length)]!;
     else if (id === 'wait') this.waitingSeconds = WAITING_SECONDS[wrap(WAITING_SECONDS.length)]!;
     else if (id.startsWith(SEAT_PREFIX)) this.setSeatChoice(id, wrap);
+    else if (id === RULES_ID) this.applyRules(PRESET_IDS[wrap(PRESET_IDS.length)]!);
     this.screens.publish();
   }
 
@@ -196,6 +195,17 @@ export class CreateScreen {
     return [teamsRow, ...seatRows];
   }
 
+  /** Las reglas como una fila mas: sus tres ajustes, con el elegido. */
+  private rulesRow(): OptionRowVM {
+    return {
+      id: RULES_ID,
+      group: '',
+      label: t('onlineRules'),
+      choices: PRESET_IDS.map((id) => presetVM(id).label),
+      index: PRESET_IDS.indexOf(this.options.preset),
+    };
+  }
+
   private timerRows(): OptionRowVM[] {
     return [
       {
@@ -219,7 +229,7 @@ export class CreateScreen {
 
   private choiceIndex(id: string): number {
     const vm = this.vm();
-    const row = [...vm.seats, ...vm.options, ...vm.timers].find((candidate) => candidate.id === id);
+    const row = [...vm.seats, vm.rules, ...vm.options, ...vm.timers].find((candidate) => candidate.id === id);
     return row?.index ?? 0;
   }
 
@@ -231,11 +241,10 @@ export class CreateScreen {
     if (choiceKey === 'size' || choiceKey === 'theme') this.refreshPreview();
   }
 
-  private pickPreset(preset: PresetId): void {
+  private applyRules(preset: PresetId): void {
     const sizeBefore = this.options.size;
     this.options = applyPreset(this.options, preset);
     if (this.options.size !== sizeBefore) this.refreshPreview();
-    this.screens.publish();
   }
 
   private setSeatChoice(id: string, wrap: (length: number) => number): void {

@@ -1,12 +1,12 @@
 /**
- * El menu de «Jugar en línea»: «Buscar rival» (en vivo o, con su enlace, por turnos), «Con amigos»
- * (crear sala, o entrar con el codigo o el enlace de una sala) y «Mis partidas» (las
+ * El menu de «Jugar en línea»: buscar rival (en vivo o por turnos, una entrada cada uno), crear sala,
+ * entrar con el codigo o el enlace de una sala y «Mis partidas» (las
  * salas en las que este navegador tiene asiento, `net/onlineRooms`), cada una con como esta segun el
  * servidor (te toca, le toca a otro, buscando rival...: roomLines.ts), que se pregunta al abrir y cada
  * poco mientras se mira la lista (`OnlineScreens.rooms`, roomWatch.ts). Buscar, abrir «Crear
  * partida» y entrar en una sala lo hace el conjunto (onlineScreen.ts: `searchRival`, `enterRoom`, `joinRoom`).
  */
-import { isSearchPace, PACE_RULES, SEARCH_PACES, type SearchPace } from '../../core/net';
+import { isSearchPace, PACE_RULES, type SearchPace } from '../../core/net';
 import type { OnlineSearchVM, OnlineVM } from '../../hud/store';
 import { forgetRoom, parseRoomLink, readOnlineRooms, type OnlineRoomEntry } from '../../net/onlineRooms';
 import { t, type TextKey } from '../../settings';
@@ -14,31 +14,29 @@ import { FORGET_PREFIX, isSearching, ROOM_PREFIX, roomLines } from './roomLines'
 import { paceTurnText, type OnlineScreens } from './shared';
 import { Visits } from './visits';
 
-const PACE_PREFIX = 'pace-';
+const SEARCH_PREFIX = 'search-';
 
-/** Lo que tiene el foco al abrir el menu: buscar rival, lo primero que se viene a hacer. */
-const FIRST_FOCUS = 'search';
+/** El foco de buscar rival con ese ritmo. */
+const searchId = (pace: SearchPace): string => `${SEARCH_PREFIX}${pace}`;
 
-/** El ritmo con el que se abre «Buscar rival»: en vivo, los dos delante; por turnos queda en su enlace. */
-const FIRST_PACE: SearchPace = 'live';
+/** Lo que tiene el foco al abrir el menu: buscar rival en vivo, lo primero que se viene a hacer. */
+const FIRST_FOCUS = searchId('live');
 
-/** Lo que dice «Buscar rival» de cada ritmo: el titulo, de que va y el enlace que lleva a el desde el otro. */
-const PACE_TEXT: Record<SearchPace, { title: TextKey; note: TextKey; link: TextKey }> = {
-  live: { title: 'onlineSearchTitleLive', note: 'onlineSearchNoteLive', link: 'onlineOtherPaceLive' },
-  daily: { title: 'onlineSearchTitleDaily', note: 'onlineSearchNoteDaily', link: 'onlineOtherPaceDaily' },
+/** Los ritmos, en el orden de la lista: en vivo (lo que mas se busca) y por turnos. */
+const MENU_PACES: readonly SearchPace[] = ['live', 'daily'];
+
+/** Lo que dice la entrada de cada ritmo: su nombre y de que va. */
+const PACE_TEXT: Record<SearchPace, { title: TextKey; note: TextKey }> = {
+  live: { title: 'onlineSearch', note: 'onlineSearchNoteLive' },
+  daily: { title: 'onlinePaceDaily', note: 'onlineSearchNoteDaily' },
 };
 
-/** El ritmo que no es este (el del enlace de debajo de «Buscar rival»). */
-const otherPace = (pace: SearchPace): SearchPace => SEARCH_PACES.find((candidate) => candidate !== pace) ?? pace;
-
-/** «Buscar rival» con ese ritmo: «1 contra 1, en vivo», sus reglas, su mapa y su reloj, y el enlace al otro ritmo. */
+/** Buscar rival con ese ritmo: su nombre y, debajo, sus reglas, su mapa y su reloj. */
 function searchOf(pace: SearchPace): OnlineSearchVM {
   const text = PACE_TEXT[pace];
   const size = PACE_RULES[pace].mapSize;
-  const other = otherPace(pace);
   const note = t(text.note).replace('{size}', `${size}×${size}`).replace('{time}', paceTurnText(pace));
-  const label = t(PACE_TEXT[other].link).replace('{time}', paceTurnText(other));
-  return { pace, title: t(text.title), note, other: { pace: other, id: `${PACE_PREFIX}${other}`, label } };
+  return { pace, id: searchId(pace), title: t(text.title), note };
 }
 
 /** La clase del cuadro del codigo: mientras tiene el foco, las teclas son suyas (se esta escribiendo). */
@@ -48,8 +46,6 @@ const CODE_INPUT_CLASS = 'on-code-input';
 export const isTypingRoomCode = () => (document.activeElement as HTMLElement | null)?.classList.contains(CODE_INPUT_CLASS) === true;
 
 export class MenuScreen {
-  /** El ritmo de «Buscar rival» (se queda el elegido mientras la pantalla siga abierta). */
-  private pace: SearchPace = FIRST_PACE;
   private codeText = '';
   private codeError: string | null = null;
   /** Cada vez que se abre o cierra la lista: lo que acaba despues de salir (cancelar una busqueda) ya no la toca. */
@@ -72,22 +68,21 @@ export class MenuScreen {
     this.screens.rooms.stop();
   }
 
-  /** Buscar rival (con el ritmo elegido), las salas (con lo que pide hacer algo arriba), el cuadro del codigo y si el servidor contesta. */
-  vm(): Pick<OnlineVM, 'search' | 'rooms' | 'code' | 'server'> {
+  /** Buscar rival (una entrada por ritmo), las salas (con lo que pide hacer algo arriba), el cuadro del codigo y si el servidor contesta. */
+  vm(): Pick<OnlineVM, 'searches' | 'rooms' | 'code' | 'server'> {
     const rooms = roomLines(readOnlineRooms(), (code) => this.screens.rooms.lookOf(code), Date.now());
     const code = { text: this.codeText, error: this.codeError };
-    return { search: searchOf(this.pace), rooms, code, server: this.screens.rooms.serverReach() };
+    return { searches: MENU_PACES.map(searchOf), rooms, code, server: this.screens.rooms.serverReach() };
   }
 
   /**
-   * Las filas del foco: volver (arriba a la izquierda), las dos tarjetas lado a lado («Buscar rival»
-   * y «Crear sala»; debajo, el enlace del otro ritmo, el codigo y «Entrar») y cada sala de la
-   * columna de «Mis partidas» (entrar, si aun existe, y quitarla).
+   * Las filas del foco, de arriba abajo como la lista: buscar rival con cada ritmo, crear sala, el
+   * codigo y «Entrar», «Atrás» y cada sala de «Mis partidas» (entrar, si aun existe, y quitarla).
    */
   rows(): string[][] {
-    const { search, rooms } = this.vm();
+    const { searches, rooms } = this.vm();
     const roomRows = rooms.map((room) => [room.enterId, room.forgetId].filter((id): id is string => id !== null));
-    return [['back'], ['search', 'create'], [search.other.id, 'codeText', 'codeGo'], ...roomRows];
+    return [...searches.map((search) => [search.id]), ['create'], ['codeText', 'codeGo'], ['back'], ...roomRows];
   }
 
   /** Lo que se ha escrito en el cuadro del codigo. */
@@ -97,10 +92,9 @@ export class MenuScreen {
     this.screens.publish();
   }
 
-  /** Lo que se ha pulsado, si es de esta pantalla (un ritmo, buscar, el codigo, una sala, quitarla): true si se ha atendido. */
+  /** Lo que se ha pulsado, si es de esta pantalla (buscar con un ritmo, el codigo, una sala, quitarla): true si se ha atendido. */
   pick(focus: string): boolean {
-    if (focus === 'search') this.screens.searchRival(this.pace);
-    else if (focus.startsWith(PACE_PREFIX)) this.choosePace(focus.slice(PACE_PREFIX.length));
+    if (focus.startsWith(SEARCH_PREFIX)) this.search(focus.slice(SEARCH_PREFIX.length));
     else if (focus === 'codeGo') this.enterFromText();
     else if (focus === 'codeText') document.querySelector<HTMLInputElement>(`.${CODE_INPUT_CLASS}`)?.focus();
     else if (focus.startsWith(ROOM_PREFIX)) this.rejoin(focus.slice(ROOM_PREFIX.length));
@@ -126,9 +120,8 @@ export class MenuScreen {
     if (room) this.screens.joinRoom(room.code, room.token);
   }
 
-  private choosePace(pace: string): void {
-    if (isSearchPace(pace)) this.pace = pace;
-    this.screens.publish();
+  private search(pace: string): void {
+    if (isSearchPace(pace)) this.screens.searchRival(pace);
   }
 
   /** Quita la sala de la lista; si es la propia busqueda de rival, antes la cancela (si llego un rival justo, se queda). */

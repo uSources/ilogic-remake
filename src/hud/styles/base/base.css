@@ -57,6 +57,9 @@
   --menu-ink: #0e1118;
   /* Lo que ya no esta (la vida que le faltaba a una unidad), apenas marcado sobre la ficha oscura. */
   --menu-empty: rgba(255, 247, 232, 0.15);
+  /* La sombra dura del texto claro sobre el tablero (titulos, notas): mas o menos fuerte. */
+  --menu-drop: rgba(0, 0, 0, 0.6);
+  --menu-drop-strong: rgba(0, 0, 0, 0.7);
   /* Lo que no se puede ahora (una entrada apagada): el titulo en gris y el porque debajo, algo mas claro. */
   --menu-off: #8a82a0;
   --menu-off-note: #9a91ad;

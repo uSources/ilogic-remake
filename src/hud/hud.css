@@ -6,6 +6,7 @@
 @import './styles/base/base.css';
 @import './styles/base/panel.css';
 @import './styles/base/toy.css';
+@import './styles/base/status.css';
 @import './styles/game/topbar.css';
 @import './styles/game/breakdown.css';
 @import './styles/game/forecast.css';

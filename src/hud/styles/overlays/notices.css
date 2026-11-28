@@ -29,7 +29,6 @@
    apagan hacia los lados. Entra, se queda un momento y se va (no tapa lo que hace el enemigo). */
 .turn-banner {
   --edge: var(--blue-btn);
-  --edge-soft: rgba(61, 139, 255, 0.35);
   position: absolute;
   left: 0;
   right: 0;
@@ -44,7 +43,6 @@
 }
 .turn-banner.red {
   --edge: var(--red);
-  --edge-soft: rgba(239, 75, 67, 0.35);
 }
 .turn-banner::before,
 .turn-banner::after {
@@ -86,7 +84,7 @@
   line-height: 1;
   white-space: nowrap;
   color: var(--panel);
-  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 5px 0 var(--menu-drop-strong);
 }
 .turn-banner-dot {
   flex: none;
@@ -94,7 +92,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--edge);
-  box-shadow: 0 0 0 5px var(--edge-soft);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--edge) 35%, transparent);
 }
 .turn-banner-weather {
   width: 56px;
