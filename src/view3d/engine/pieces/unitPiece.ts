@@ -61,7 +61,14 @@ interface UnitModel {
   glb: GlbUnit | null;
 }
 
-function unitModel(look: UnitLook, glbModels: GlbLibrary): UnitModel {
+/** Una unidad suelta, sin marcas: su objeto, su modelo GLB (si lo tiene) y su rotor (si lo tiene). */
+export interface UnitFigure {
+  object: THREE.Group;
+  glb: GlbUnit | null;
+  rotor: THREE.Object3D | null;
+}
+
+function unitModel(look: Pick<UnitLook, 'type' | 'side' | 'modelSize'>, glbModels: GlbLibrary): UnitModel {
   const glb = glbModels.unit(look.type, look.side);
   if (glb) {
     const body = glb.object.children[0]!;
@@ -74,6 +81,12 @@ function unitModel(look: UnitLook, glbModels: GlbLibrary): UnitModel {
   const body = object.getObjectByName('body')!;
   body.scale.setScalar(look.modelSize);
   return { object, body, badgeHeight: BADGE_HEIGHT * look.modelSize + (model.hover ?? 0), glb: null };
+}
+
+/** Una figura suelta de esa unidad, sin marcas encima (la escena de combate): su objeto, su GLB y su rotor. */
+export function unitFigure(type: string, side: UnitLook['side'], glbModels: GlbLibrary): UnitFigure {
+  const { object, glb } = unitModel({ type, side, modelSize: 1 }, glbModels);
+  return { object, glb, rotor: object.getObjectByName('rotor') ?? null };
 }
 
 /** Una pieza nueva para esa unidad, empezando a aparecer. */

@@ -433,6 +433,22 @@ nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
   (la ficha `.px`, `ConnectionStatus`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no
   sueltos en un componente.
 
+## Escena de combate
+
+Decidido con el usuario (29-11-2026): al atacar, la pantalla se parte en dos (de pie, en el móvil,
+de arriba abajo) y sale una escena aparte, también en los ataques de la IA (se cambia en Opciones,
+«Escenas de combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca).
+
+- A la izquierda (arriba) el atacante, a la derecha (abajo) quien recibe, cada uno con **una figura
+  por cada 10 de vida** (las tocadas cuentan entera), en dos filas, de perfil, mirándose, sobre un
+  trozo grande de **su terreno de verdad** (su casilla y su decorado detrás), con cielo en degradado.
+- Se abre desde la raya oscura del centro; disparan todas una detrás de otra, llegan los proyectiles
+  a la otra mitad, saltan chispas, la vida cuenta hacia abajo y **caen tumbándose** las figuras que
+  sobran, con una explosión pequeña. Con un crítico tiembla la cámara y el daño sale en oro.
+- Encima, en HTML: el nombre de cada una en su color y su barra de vida, el daño en grande en la mitad
+  que lo recibe y cómo saltarla (clic, Enter o Esc; con el dedo, tocar). La interfaz de la partida se
+  esconde mientras tanto.
+
 ## Montañas
 
 Decidido con el usuario (16-11-2026): ya no hay acantilados sueltos, casilla a casilla. Las montañas

@@ -11,7 +11,8 @@ import { buildingTypeOf, unitTypeOf } from '../../../core/gameContent';
 import { posOf } from '../../../core/geom';
 import type { GameEvent, GameState, IncomeSource, Pos, TeamId } from '../../../core/model';
 import { buildingIncome, visibility } from '../../../core/rules';
-import { t } from '../../../settings';
+import { t, type BattleScenes } from '../../../settings';
+import { battleScriptOf, wantsBattle, type BattleLookup } from '../battle/battleScript';
 import type { PieceLookup, ShownPiece, Spot } from '../../ports/stage';
 import { captureSound, hitSound, shotSound, spawnSound, stepSounds, surfaceOf, unitSounds, type Surface } from '../sound/soundCues';
 import { feet, muzzle, sound, together, type AnimationStep } from './steps';
@@ -50,6 +51,9 @@ const DEFAULT_SURFACE: Surface = 'grass';
 export interface DayLookup {
   readonly viewer: TeamId;
   incomeSpots(team: TeamId, source: IncomeSource): IncomeSpot[];
+  /** La escena de combate: cuando sale (la opcion del jugador; 'never' si no toca) y como se nombra a cada uno. */
+  readonly battleScenes?: BattleScenes;
+  readonly battle?: BattleLookup;
 }
 
 /** Lo que hace falta saber del tablero: el suelo de cada casilla (sus pasos), si quien mira la ve y como se mueve cada clase de unidad. */
@@ -197,6 +201,10 @@ function exchangeSteps(shooter: number | null, target: number | null, hit: Hit, 
 
 /** Atacar: el golpe y, si el blanco sigue en pie y responde, el contraataque. */
 function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): AnimationStep[] {
+  const scenes = day?.battleScenes ?? 'never';
+  if (day?.battle && event.attacker !== null && wantsBattle(event, scenes, day.viewer, pieces)) {
+    return [{ kind: 'battle', script: battleScriptOf(event, event.attacker, day.battle) }, ...afterBattleSteps(event, pieces)];
+  }
   const { attackerLife, defenderLife } = event.combat;
   const hit = { lifeBefore: defenderLife, damage: event.damage, killed: event.killed, critical: !!event.combat.critical };
   const warCry = event.attacker !== null && day?.viewer === event.actor ? atVisiblePiece('voice_attack', event.attacker, pieces) : [];
@@ -209,6 +217,25 @@ function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): An
     critical: !!event.combat.counterCritical,
   };
   return [...attack, ...exchangeSteps(event.target, event.attacker, counterHit, pieces)];
+}
+
+/**
+ * Despues de la escena de combate, en el tablero: las dos vidas bajan a la vez a como quedan y caen
+ * las que no sobreviven (los disparos ya se han visto en la escena).
+ */
+function afterBattleSteps(event: EventOf<'attack'>, pieces: PieceLookup): AnimationStep[] {
+  const { attackerLife, defenderLife } = event.combat;
+  const losses = [
+    { uid: event.target, from: defenderLife, damage: event.damage, killed: event.killed },
+    { uid: event.attacker, from: attackerLife, damage: event.counter, killed: event.attackerKilled },
+  ];
+  const shown = losses.flatMap(({ uid, ...loss }) => {
+    const piece = uid === null ? null : pieces.pieceOf(uid);
+    return uid !== null && piece?.isVisible && loss.damage > 0 ? [{ uid, piece, ...loss }] : [];
+  });
+  const drains = shown.map(({ uid, from, damage }): AnimationStep => ({ kind: 'lifeLoss', uid, from, to: Math.max(0, from - damage) }));
+  const falls = shown.filter((loss) => loss.killed).flatMap(({ uid, piece }) => fallSteps(uid, piece));
+  return [...lifeBeforeSteps(event, pieces), ...(drains.length ? [together(...drains)] : []), ...falls];
 }
 
 /** Las dos chapas vuelven a la vida de antes del combate, para que cada una baje cuando le llega su golpe. */

@@ -104,5 +104,7 @@ function renderPanels(panels: GamePanel[], s: UIState) {
  * en styles/ (ver hud.css); un panel nuevo es una entrada en GAME_PANELS, en el orden en que se apila.
  */
 export function GameHud({ s }: { s: UIState }) {
-  return <>{renderPanels(GAME_PANELS, s)}</>;
+  // Durante la escena de combate (overlays/Battle.tsx) la partida queda tapada: sus paneles no se ven
+  // (se esconden, no se quitan: el minimapa y lo demas siguen como estaban al volver).
+  return <div class={`game-hud ${s.battle ? 'covered' : ''}`}>{renderPanels(GAME_PANELS, s)}</div>;
 }

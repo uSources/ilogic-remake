@@ -7,6 +7,8 @@ export const combat = {
   destroyIt: 'Destruirlo',
   flank: 'Flanqueo',
   critical: '¡Crítico!',
+  battleSkip: 'Clic, Enter o Esc para saltar',
+  battleSkipTouch: 'Toca para saltar',
   critical_pincer: 'en pinza',
   critical_highGround: 'desde lo alto',
   fxCaptured: '¡CAPTURADO!',

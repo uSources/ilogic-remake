@@ -1,0 +1,198 @@
+/* Mientras se ve la escena, los paneles de la partida no (GameHud.tsx). */
+.game-hud {
+  display: contents;
+}
+.game-hud.covered {
+  visibility: hidden;
+}
+/* La escena de combate (overlays/Battle.tsx): encima de las dos mitades que dibuja el motor, el nombre y
+   la vida de cada una arriba, el daño en grande en la mitad que lo recibe y, abajo, como saltarla. */
+.battle {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: battle-in 0.35s ease-out both;
+}
+.battle-side {
+  position: absolute;
+  top: 18px;
+  width: min(360px, calc(50% - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--card-radius);
+  background: var(--card-solid);
+}
+.battle-side.left {
+  left: 20px;
+}
+.battle-side.right {
+  right: 20px;
+  align-items: flex-end;
+}
+.battle-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--panel);
+}
+.battle-side.blue .battle-name {
+  color: var(--menu-own);
+}
+.battle-side.red .battle-name {
+  color: var(--menu-danger);
+}
+.battle-life {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.battle-side.right .battle-life {
+  flex-direction: row-reverse;
+}
+.battle-life-bar {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--menu-empty);
+  overflow: hidden;
+}
+.battle-life-bar i {
+  display: block;
+  height: 100%;
+  background: var(--life-high);
+  transition: width 0.1s linear;
+}
+.battle-side.right .battle-life-bar i {
+  margin-left: auto;
+}
+.battle-life b {
+  min-width: 2.2em;
+  font-size: 18px;
+  color: var(--panel);
+  text-align: center;
+}
+/* El golpe, en el centro de la mitad que lo recibe: sube y se va. */
+.battle-hit {
+  position: absolute;
+  top: 38%;
+  transform: translateX(-50%);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 54px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--menu-danger);
+  text-shadow: 0 4px 0 var(--menu-drop-strong);
+  animation: battle-hit 1.2s ease-out both;
+}
+.battle-hit.left {
+  left: 25%;
+}
+.battle-hit.right {
+  left: 75%;
+}
+.battle-hit.critical {
+  color: var(--menu-gold);
+  font-size: 62px;
+}
+/* Como saltarla: con teclado y raton, o con el dedo. */
+.battle-skip.touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .battle-skip.keys {
+    display: none;
+  }
+  .battle-skip.touch {
+    display: block;
+  }
+}
+.battle-skip {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--menu-note);
+  text-shadow: 0 2px 0 var(--menu-drop);
+}
+@keyframes battle-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes battle-hit {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 20px) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.1);
+  }
+  25% {
+    transform: translate(-50%, 0) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30px);
+  }
+}
+@media (max-width: 720px) {
+  .battle-side {
+    top: 10px;
+    width: calc(50% - 16px);
+    padding: 8px 10px;
+  }
+  .battle-side.left {
+    left: 8px;
+  }
+  .battle-side.right {
+    right: 8px;
+  }
+  .battle-name {
+    font-size: 16px;
+  }
+  .battle-hit {
+    font-size: 36px;
+  }
+  .battle-hit.critical {
+    font-size: 40px;
+  }
+}
+/* De pie (el movil): una mitad encima de la otra (el atacante arriba), cada una con su nombre arriba. */
+@media (max-aspect-ratio: 1/1) {
+  .battle-side {
+    width: calc(100% - 16px);
+  }
+  .battle-side.right {
+    top: calc(50% + 10px);
+    left: 8px;
+    right: auto;
+    align-items: flex-start;
+  }
+  .battle-side.right .battle-life {
+    flex-direction: row;
+  }
+  .battle-side.right .battle-life-bar i {
+    margin-left: 0;
+  }
+  .battle-hit.left,
+  .battle-hit.right {
+    left: 50%;
+  }
+  .battle-hit.left {
+    top: 24%;
+  }
+  .battle-hit.right {
+    top: 74%;
+  }
+}

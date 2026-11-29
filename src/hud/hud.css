@@ -11,6 +11,7 @@
 @import './styles/game/breakdown.css';
 @import './styles/game/forecast.css';
 @import './styles/overlays/notices.css';
+@import './styles/overlays/battle.css';
 @import './styles/overlays/loading.css';
 @import './styles/overlays/intro.css';
 @import './styles/base/narrow.css';

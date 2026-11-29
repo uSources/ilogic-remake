@@ -5,6 +5,7 @@
  */
 import type { SoundName } from '../../../audio/sounds';
 import type { Pos } from '../../../core/model';
+import type { BattleScript } from '../../ports/battle';
 import type { PieceClip, PuffKind, Spot } from '../../ports/stage';
 
 export type AnimationStep =
@@ -27,6 +28,8 @@ export type AnimationStep =
   | { kind: 'text'; at: Spot; text: string; color: string }
   | { kind: 'puff'; puff: PuffKind; at: Spot; count: number }
   | { kind: 'scorch'; at: Spot }
+  /** La escena de combate a pantalla partida (ports/battle.ts); acaba cuando acaba la escena (o la saltan). */
+  | { kind: 'battle'; script: BattleScript }
   /** Estos pasos a la vez; acaba cuando acaba el mas largo. */
   | { kind: 'together'; steps: readonly AnimationStep[] };
 

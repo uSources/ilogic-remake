@@ -9,6 +9,8 @@ export const combat: Translation<typeof es> = {
   destroyIt: 'Destroy it',
   flank: 'Flanking',
   critical: 'Critical!',
+  battleSkip: 'Click, Enter or Esc to skip',
+  battleSkipTouch: 'Tap to skip',
   critical_pincer: 'pincer',
   critical_highGround: 'high ground',
   fxCaptured: 'CAPTURED!',
