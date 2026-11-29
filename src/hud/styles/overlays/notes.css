@@ -2,13 +2,13 @@
 .news-dot {
   width: 8px;
   height: 8px;
-  background: var(--gold);
-  box-shadow: 0 0 0 2px var(--ink);
+  background: var(--menu-gold);
+  box-shadow: 0 0 0 2px var(--menu-ink);
   animation: blinkdot 1s steps(2, end) infinite;
 }
 .news-badge {
   background: var(--green);
-  color: var(--ink);
+  color: var(--menu-ink);
   font-size: 11px;
   padding: 2px 5px;
   text-shadow: none;
@@ -26,7 +26,7 @@
   padding: 26px 34px;
   font-size: 16px;
   line-height: 1.6;
-  color: var(--reading);
+  color: var(--menu-title);
   user-select: text;
   -webkit-user-select: text;
 }
@@ -37,13 +37,11 @@
   gap: 12px;
   margin-bottom: 16px;
   padding: 8px 12px;
-  background: var(--good-soft);
-  border: 3px solid var(--ink);
+  background: color-mix(in srgb, var(--menu-good) 16%, transparent);
   border-radius: var(--radius-sm);
-  box-shadow: inset 0 -3px 0 var(--good-soft-lo);
 }
 .notes-update b {
-  color: var(--gold);
+  color: var(--menu-good);
   font-family: var(--display);
 }
 .nt-head {
@@ -57,7 +55,7 @@
   font-weight: 700;
   font-size: 34px;
   line-height: 1.1;
-  color: var(--ink);
+  color: var(--panel);
 }
 .notes-versions {
   width: 280px;
@@ -113,15 +111,15 @@
 }
 .nv-tag {
   padding: 1px 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 12%, transparent);
+  border-radius: 4px;
+  background: var(--card-hover);
   font-family: var(--display);
   font-size: 10px;
   color: var(--menu-tab);
 }
 .nv-tag.new {
   background: var(--menu-gold);
-  color: var(--ink);
+  color: var(--menu-ink);
 }
 .nv-title {
   display: block;
@@ -145,14 +143,14 @@
   font-family: var(--display);
   font-weight: 700;
   font-size: 22px;
-  color: var(--ink);
+  color: var(--menu-gold);
 }
 .notes-text h4 {
   margin: 18px 0 6px;
   font-family: var(--display);
   font-weight: 700;
   font-size: 20px;
-  color: var(--ink);
+  color: var(--panel);
 }
 .notes-text p {
   margin: 6px 0;
@@ -172,12 +170,12 @@
   margin-left: 18px;
   list-style: circle;
 }
-/* El codigo, como las teclas (.key en base/panel.css): amarillo sobre tinta. */
+/* El codigo, como las teclas (.key en base/panel.css): amarillo sobre lo claro de la ficha. */
 .notes-text code,
 .notes-text pre {
   font-family: var(--display);
   font-size: 13px;
-  background: var(--ink);
+  background: var(--card-hover);
   color: var(--gold-light);
   border-radius: 6px;
   padding: 1px 4px;
@@ -189,23 +187,23 @@
 .notes-text blockquote {
   margin: 6px 0;
   padding-left: 10px;
-  border-left: 3px solid var(--blue);
-  color: var(--muted);
+  border-left: 3px solid var(--menu-own);
+  color: var(--menu-note);
 }
 .notes-text hr {
   border: 0;
-  border-top: 3px solid var(--panel);
+  border-top: 2px solid var(--card-line);
   margin: 10px 0;
 }
-/* Sobre la crema, el azul oscuro: el claro (--blue-hi) apenas se distingue del fondo. */
+/* Sobre la ficha oscura, el azul claro de lo propio. */
 .notes-text a {
-  color: var(--blue-lo);
+  color: var(--menu-own);
 }
-/* Lo resaltado, en tinta: sobre la crema de leer, el dorado de los paneles se queda flojo. */
+/* Lo resaltado, mas claro que el texto de leer. */
 .notes-text strong {
-  color: var(--ink);
+  color: var(--panel);
 }
-/* En el movil, las versiones son una fila de chapas encima de las notas. */
+/* En el movil, las versiones son una fila de numeros encima de las notas; la elegida, en oro. */
 @media (max-width: 720px) {
   .notes-versions {
     order: -1;
@@ -227,20 +225,16 @@
   }
   .notes-ver {
     flex: none;
-    padding: 6px 12px;
+    padding: 4px 6px;
     border: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--panel) 8%, transparent);
+    border-bottom: 2px solid transparent;
     color: var(--menu-title);
   }
   .notes-ver.sel {
-    background: var(--panel);
-    color: var(--ink);
+    border-bottom-color: var(--menu-gold);
   }
-  .notes-ver .nv-num,
-  .notes-ver.sel .nv-num {
-    font-size: 12px;
-    color: inherit;
+  .notes-ver .nv-num {
+    font-size: 14px;
   }
   .notes-text {
     padding: 18px;

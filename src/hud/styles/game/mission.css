@@ -1,4 +1,4 @@
-/* Panel de mision */
+/* La mision, arriba a la izquierda bajo el turno, en la ficha oscura. */
 .missionpanel {
   position: absolute;
   left: 28px;
@@ -16,15 +16,15 @@
 .missionpanel .mp-status {
   font-family: var(--display);
   font-size: 13px;
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .missionpanel .mp-tip {
   margin-top: 4px;
   padding-top: 6px;
-  border-top: 3px solid var(--lo);
+  border-top: 2px solid var(--card-line);
   font-size: 15px;
   line-height: 1.35;
-  color: var(--text);
+  color: var(--menu-title);
 }
 .missionpanel .mp-tip .key {
   font-size: 11px;

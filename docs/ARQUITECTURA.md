@@ -737,7 +737,7 @@ pone la vista. Cada pieza en su sitio:
 | Paneles de la partida y donde va cada uno | `game/*.tsx`, colocados en `game/GameHud.tsx` (lista `GAME_PANELS`) |
 | Pantallas del menu, pausa y final | `menus/*.tsx`; Novedades, Aprender y Opciones son paginas enteras con el mismo marco (`menus/MenuPage.tsx`: en el menu, el logo y las pestañas de Inicio, `MenuTabs.tsx`; en la partida, su titulo y «Cerrar»), y mientras hay una abierta no se pinta lo de debajo (`isPageOpen`) |
 | Dialogos (ayuda, novedades, nombre de escuadra) y avisos (carga, aviso, resumen, cartel) | `overlays/*.tsx` |
-| Piezas compartidas | `common/`: `Callout` (el bocadillo con tallo que sale de una casilla; donde va, `placeCallout` en `placement.ts`, que se aparta de lo que diga `avoid`), `Pill` y `PixelSkull` (`toy.tsx`, lo que queda de la "caja de juguete"), `ConnectionPill` (la pastilla de la conexion, en En línea y en la partida), `Button` (sin foco del navegador), `Btn` (menus; `dimmed` la deja apagada pero se puede señalar), `Icon`, `scaled`/`zoom` (`uiScale.ts`: la escala de la interfaz), `Veil`, `Seg`, `useTipToggle`, `useUI`, formatos (`pct`, `range`...) |
+| Piezas compartidas | `common/`: `Callout` (el bocadillo con tallo que sale de una casilla; donde va, `placeCallout` en `placement.ts`, que se aparta de lo que diga `avoid`), `PixelSkull` (`toy.tsx`), `ConnectionStatus` (como va la conexion, en texto con su punto, en En línea y en la partida), `Button` (sin foco del navegador), `Btn` (menus; `dimmed` la deja apagada pero se puede señalar), `Icon`, `scaled`/`zoom` (`uiScale.ts`: la escala de la interfaz), `Veil`, `Seg`, `useTipToggle`, `useUI`, formatos (`pct`, `range`...) |
 | Estilos | `styles/<grupo>/<panel>.css`, juntados en orden por `hud.css` |
 
 - **Un panel nuevo**: su tipo en `vm/`, su campo en `UIState` (null = no se ve) y en `initialState`,
@@ -748,8 +748,7 @@ pone la vista. Cada pieza en su sitio:
   flechas son del juego (lo lleva la vista con el teclado). Solo el cuadro del nombre de escuadra
   usa botones normales, porque ahi se escribe.
 - **Estilos**: cada hoja de `styles/` es un trozo seguido de la hoja de antes y `hud.css` las importa
-  en ese orden, que es el de la cascada. Por eso hay alguna mezclada (`base/narrow.css`,
-  `legacy.css`): mover reglas de sitio puede cambiar quien gana. Lo nuevo va al final; los colores,
+  en ese orden, que es el de la cascada. Por eso hay alguna mezclada (`base/narrow.css`): mover reglas de sitio puede cambiar quien gana. Lo nuevo va al final; los colores,
   radios, bordes y sombras son variables de `styles/base/base.css` (los colores, los mismos que
   `ui/palette.ts`), y las letras (Fredoka y Nunito, en `fonts/`) van dentro del proyecto: el juego
   funciona en un solo HTML y sin red. Como se ve, en `docs/ESTETICA.md`, "Interfaz".
@@ -1106,14 +1105,14 @@ archivo y por donde pasa cada cosa, en `docs/RED.md`. Las decisiones:
   partidas» miran lo mismo. Pregunta solo mientras se ve una de las dos: Inicio empieza a mirar al
   abrirse si hay partidas apuntadas y lo deja al salir (`HomeScreen.open`/`close`, desde `MenuFlow`),
   y «Jugar en línea» igual con su menu. Con lo que contesta sabe tambien si el servidor responde (la
-  pastilla «Conectado»); sin salas apuntadas, se lo pregunta a `GET /health` (`serverHealth`).
+  «Conectado» con su punto); sin salas apuntadas, se lo pregunta a `GET /health` (`serverHealth`).
 - **Donde esta el servidor** (`serverUrl.ts`): `VITE_SERVER_URL` al compilar o, por encima,
   `ilogic.server` en localStorage (el propio servidor de quien juega, o uno local en los tests); sin
   ninguna, el juego no ofrece «Jugar en línea».
 - **Lo que no vale por la red**: guardar no esta en el menu de pausa (`PauseHost.savesHere`; la
   partida sigue desde el servidor: «Mis partidas en línea», el enlace o recargar), rendirse lo decide
   la sala, el final solo ofrece volver al menu (la revancha seria otra sala) y no hay autoguardado.
-- **El reloj del turno**: con `turnSeconds`, la pastilla bajo el dia cuenta lo que le queda al
+- **El reloj del turno**: con `turnSeconds`, la ficha oscura bajo el dia cuenta lo que le queda al
   turno que se ve (`TurnClock`, `src/view3d/systems/net/turnClock.ts`; lo que pinta, `turnClockVM`):
   azul, rojo con un tic por segundo los ultimos 15 s («Acabar turno» parpadea) y oscuro en el de otro.
 - **Lo que suena**: en el vestibulo, que entra alguien mas (`player_joined`, comparando cada respuesta

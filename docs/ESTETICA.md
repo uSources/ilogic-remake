@@ -255,15 +255,22 @@ Antes de inventar un color, usar uno de estos: así todas las unidades parecen d
 
 ## Interfaz
 
-Decidido con el usuario (16-11-2026): **caja de juguete**, a juego con el tablero de bloques. Plan
-y estado: `docs/PLAN-INTERFAZ.md`.
+Decidido con el usuario: primero (16-11-2026) una **caja de juguete** de fichas crema con borde de
+tinta y sombra dura (`docs/PLAN-INTERFAZ.md`); desde el 26-11-2026, **texto claro sobre el tablero y
+fichas oscuras translúcidas** (`docs/PLAN-ESTILO-C.md`). El 29-11-2026 se pasó a oscuro lo que quedaba
+en crema (Novedades, Aprender, Opciones, la misión, lo elegido, los avisos, la carga, el reloj del
+turno, renombrar una escuadra, el cambio de jugador, «¡Rival encontrado!» y los créditos): **no queda
+nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
 
-- **Fichas de plástico**: fondo crema (`--panel`), borde de tinta de 3 px (`--ink`, un morado casi
-  negro), esquinas redondas (`--radius` 16 px; botones 10 px; pastillas del todo) y una sombra dura
-  debajo (`--lift`), sin difuminar. Al pulsar, la ficha baja hasta su sombra.
-- **Colores**: azul de bando para lo propio y lo principal (`--blue-btn`), rojo para lo enemigo y lo
-  peligroso (`--red-btn`), dorado oscuro para resaltar texto (`--gold`) y amarillo para los números
-  de las esquinas. Texto en tinta sobre crema; blanco solo sobre azul o rojo.
+- **La ficha oscura** (`.px`, `menu-card`): `--card` (la tinta del menú al 60 %, con el tablero
+  desenfocado detrás) o `--card-solid` (casi opaca, para lo que se lee encima de la partida), sin
+  borde ni sombra, esquinas de `--card-radius` (18 px). Lo de dentro que se señala o se pulsa, algo
+  más claro (`--card-raise`, `--card-hover`), y las rayas en `--card-line`. Campos, botones y
+  teclas, con esquinas de `--radius-sm` (10 px); las etiquetas pequeñas (un número, «Nuevo»), de 4–6 px.
+- **Colores**: texto claro (`--panel`) y, más suave, `--menu-title` (lo que se lee) y `--menu-note`
+  (lo de debajo); oro (`--menu-gold`) para lo elegido y los títulos pequeños; azul de bando para lo
+  propio y el botón principal (`--blue-btn`), rojo para lo enemigo y lo peligroso (`--menu-danger`).
+  Sobre el tablero sin ficha, el texto lleva la sombra dura `--menu-drop`. Blanco solo sobre azul o rojo.
 - **Letras**: Fredoka (redonda, para títulos, botones y cifras) y Nunito (texto). La letra píxel de
   2013 queda para el logo.
 - **Iconos**: los de píxel que ya hay, nítidos (`image-rendering: pixelated`), dentro de las fichas.
@@ -402,8 +409,8 @@ y estado: `docs/PLAN-INTERFAZ.md`.
     sobre el tablero de Inicio oscurecido hasta la ficha. A la izquierda, «Jugar» pequeño en oro,
     «En línea» en grande y la lista de texto: «Buscar rival» (en vivo) y «Por turnos», cada uno con
     sus reglas debajo, y «Crear sala»; debajo, «¿Te han pasado un código?» con su cuadro de letras
-    grandes y raya dorada y «Entrar ▸» en oro; al final, «Atrás». A la derecha, la pastilla oscura
-    de la conexión con su punto y, en su ficha oscura, «Mis partidas»: cada sala en una línea, con
+    grandes y raya dorada y «Entrar ▸» en oro; al final, «Atrás». A la derecha, la conexión
+    en texto con su punto y, en su ficha oscura, «Mis partidas»: cada sala en una línea, con
     su tanque (o el soldado gris si se espera), cómo está, su código y «Entrar ▸» (en oro si te
     toca) y una × redonda para quitarla; arriba, la chapa roja «1 te toca».
   - **Crear sala** (28-11-2026), como Escaramuza: «Crear partida», los equipos, quién juega cada
@@ -419,12 +426,12 @@ y estado: `docs/PLAN-INTERFAZ.md`.
   - **Buscando rival** (28-11-2026), igual: el ritmo pequeño en oro con su punto que late,
     «Buscando rival…» y cuánto se lleva; la lista (jugar contra la IA, cancelar, salir); a la
     derecha, tú («Ejército azul · Listo») contra «Por llegar».
-  - **En la partida**, la conexión y a quién se espera van en la misma pastilla oscura.
+  - **En la partida**, la conexión y a quién se espera van igual, en texto con su punto bajo la barra.
   - **En el móvil** (390 de ancho), una cosa encima de otra, como Escaramuza: la lista y, debajo, la
     conexión y la ficha a lo ancho.
-- Todo sale de las variables de `src/hud/styles/base/base.css` y de las piezas de
-  `src/hud/common/toy.tsx` (`Pill`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no sueltos en
-  un componente.
+- Todo sale de las variables de `src/hud/styles/base/base.css` y de las piezas de `src/hud/common/`
+  (la ficha `.px`, `ConnectionStatus`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no
+  sueltos en un componente.
 
 ## Montañas
 

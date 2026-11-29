@@ -1,4 +1,4 @@
-/* [CAMBIO] Panel de lo elegido (abajo a la izquierda, en lugar de las fichas). */
+/* Lo elegido con el recuadro (abajo a la izquierda): un retrato con su vida por unidad, en la ficha oscura. */
 .picked {
   position: absolute;
   left: 28px;
@@ -21,17 +21,18 @@
 }
 .picked-grid button {
   position: relative;
+  overflow: hidden;
   padding: 0 0 5px;
-  border: 3px solid var(--ink);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: var(--slot);
+  background: var(--unit-slot);
   cursor: pointer;
 }
 .picked-grid button:hover {
-  background: var(--sel);
+  box-shadow: inset 0 0 0 2px var(--card-line);
 }
 .picked-grid button.on {
-  border-color: var(--gold);
+  box-shadow: inset 0 0 0 2px var(--menu-gold);
 }
 .picked-grid img {
   display: block;
@@ -43,7 +44,7 @@
   left: 0;
   bottom: 0;
   height: 4px;
-  background: var(--blue);
+  background: var(--life-high);
 }
 .picked-grid .more {
   align-self: center;
@@ -51,9 +52,11 @@
   font-family: var(--display);
 }
 @media (max-width: 720px) {
+  /* Abajo van «Acabar turno» y, a su derecha, el minimapa: lo elegido, encima de «Acabar turno» y al
+     lado del minimapa, crece hacia arriba. */
   .picked {
     left: 10px;
-    bottom: 10px;
-    max-width: calc(100vw - 20px);
+    bottom: 96px;
+    max-width: calc(100vw - 170px);
   }
 }

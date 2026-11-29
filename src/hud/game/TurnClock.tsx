@@ -1,5 +1,4 @@
 import { t } from '../../settings';
-import { Pill } from '../common/toy';
 import type { TurnClockVM } from '../vm/topBar';
 
 /** El anillo, en un lienzo de 44: el trazo va por el medio del aro (de 7 de grueso). */
@@ -30,11 +29,11 @@ function ClockRing({ left }: { left: number }) {
 
 /**
  * El reloj del turno por la red, junto al dia: el anillo y lo que queda («1:26», «Día 4 · Te toca»).
- * Azul con tiempo de sobra, rojo los ultimos segundos y oscuro en el turno de otro (styles/game/turnclock.css).
+ * En la ficha oscura: azul con tiempo de sobra, rojo los ultimos segundos y, en el turno de otro, de su color (styles/game/turnclock.css).
  */
-export function TurnClockPill({ clock }: { clock: TurnClockVM }) {
+export function TurnClock({ clock }: { clock: TurnClockVM }) {
   return (
-    <Pill cls={`turnclock ${clock.mood} side-${clock.side}`} role="timer" aria-label={`${t('onlineClockLabel')}: ${clock.time}`}>
+    <div class={`px turnclock ${clock.mood} side-${clock.side}`} role="timer" aria-label={`${t('onlineClockLabel')}: ${clock.time}`}>
       <ClockRing left={clock.left} />
       <span class="tc-text" aria-hidden="true">
         <b class="tc-time num">{clock.time}</b>
@@ -44,6 +43,6 @@ export function TurnClockPill({ clock }: { clock: TurnClockVM }) {
       <span class="tc-alert" aria-live="assertive">
         {clock.mood === 'hurry' ? clock.caption : ''}
       </span>
-    </Pill>
+    </div>
   );
 }

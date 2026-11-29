@@ -120,7 +120,7 @@
   gap: 10px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
   animation: endIn 0.5s ease-out 0.2s both;
 }
 .end-chart-title {
@@ -184,14 +184,14 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 20px;
+  padding: 4px 0;
   border: 0;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--menu-ink) 72%, transparent);
+  background: none;
   font-family: var(--display);
   font-weight: 700;
   font-size: 20px;
   color: var(--panel);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }

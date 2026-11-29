@@ -1,5 +1,5 @@
 import { Fragment, type ComponentChild } from 'preact';
-import { ConnectionPill } from '../common/ConnectionPill';
+import { ConnectionStatus } from '../common/ConnectionStatus';
 import { isPageOpen } from '../menus/MenuPage';
 import { Pause } from '../menus/Pause';
 import { t } from '../../settings';
@@ -14,7 +14,7 @@ import { TileMenu } from './TileMenu';
 import { TileTip } from './TileTip';
 import { SelectionPanel } from './SelectionPanel';
 import { EndTurn, TopBar } from './TopBar';
-import { TurnClockPill } from './TurnClock';
+import { TurnClock } from './TurnClock';
 import { canAct, isBuying, isOwnTurn } from './turn';
 
 /**
@@ -29,7 +29,7 @@ interface GamePanel {
 /** Por la red: como va la conexion y a quien se espera. */
 function NetLine({ net }: { net: NetVM }) {
   const status = t(net.status === 'online' ? 'onlineOnline' : net.status === 'reconnecting' ? 'onlineReconnecting' : 'onlineOffline');
-  return <ConnectionPill state={net.status} text={net.waiting ?? status} cls="netline" />;
+  return <ConnectionStatus state={net.status} text={net.waiting ?? status} cls="netline" />;
 }
 
 /** La linea de la conexion, salvo con el reloj y conectado: entonces el reloj ya dice a quien se espera. */
@@ -69,7 +69,7 @@ const GAME_PANELS: GamePanel[] = [
   // La sombra de abajo, que deja leer el texto de las esquinas sobre el tablero (la de arriba va en la barra).
   { id: 'shade', render: () => <div class="hud-shade-bottom" aria-hidden="true" /> },
   { id: 'topBar', render: (s) => <TopBar s={s} /> },
-  { id: 'turnClock', render: (s) => s.turnClock && <TurnClockPill clock={s.turnClock} /> },
+  { id: 'turnClock', render: (s) => s.turnClock && <TurnClock clock={s.turnClock} /> },
   { id: 'net', render: (s) => showsNetLine(s) && s.net && <NetLine net={s.net} /> },
   { id: 'mission', render: (s) => s.mission && isOwnTurn(s) && <MissionPanel mission={s.mission} /> },
   { id: 'selection', render: (s) => showsSelection(s) && s.selection && <SelectionPanel selection={s.selection} /> },

@@ -83,8 +83,8 @@
 .ci-pips.low i.on {
   background: var(--life-low);
 }
-/* Lo que da la casilla (defensa, paso, ingresos, captura) y los datos de la unidad con Alt: chapas
-   oscuras con su icono y su cifra. */
+/* Lo que da la casilla (defensa, paso, ingresos, captura) y los datos de la unidad con Alt: cada uno
+   con su icono y su cifra en oro, en texto. */
 .tt-facts {
   display: flex;
   flex-wrap: wrap;
@@ -94,9 +94,6 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 8px 1px 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
   font-size: 14px;
   font-weight: 800;
   color: var(--menu-gold);

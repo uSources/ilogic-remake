@@ -68,7 +68,7 @@
   gap: 12px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
 }
 .pause-standing-title {
   font-family: var(--display);
@@ -160,7 +160,7 @@
   gap: 8px;
   font-family: var(--display);
   font-size: 18px;
-  color: var(--text);
+  color: var(--panel);
 }
 .credits-box .heart {
   image-rendering: pixelated;
@@ -169,7 +169,7 @@
 .credits-box .cr-place {
   font-family: var(--display);
   font-size: 13px;
-  color: var(--gold);
+  color: var(--menu-gold);
   letter-spacing: 1px;
 }
 @keyframes beat {

@@ -106,7 +106,7 @@ export function UnitNotes({ unit }: { unit: UnitVM }) {
   );
 }
 
-/** Las pastillas de la vida: cuantas decimas le quedan, en verde, amarillo o rojo como su chapa en el tablero. */
+/** Las decimas de la vida: cuantas decimas le quedan, en verde, amarillo o rojo como su chapa en el tablero. */
 const LIFE_STEPS = 10;
 const lifeTone = (share: number): string => (share > 0.6 ? 'high' : share > 0.3 ? 'mid' : 'low');
 

@@ -15,10 +15,12 @@
   width: 100%;
   height: 16px;
   padding: 2px;
-  background: var(--ink);
+  border-radius: 8px;
+  background: var(--card-raise);
 }
 .loading .bar span {
   display: block;
   height: 100%;
-  background: var(--blue);
+  border-radius: 6px;
+  background: var(--menu-gold);
 }

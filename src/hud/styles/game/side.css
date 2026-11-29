@@ -2,10 +2,7 @@
    translucida como las del menu clasico. */
 .px.minimap {
   padding: 8px;
-  border: 0;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
-  box-shadow: none;
 }
 .mm-wrap {
   position: relative;

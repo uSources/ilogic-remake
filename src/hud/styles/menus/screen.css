@@ -67,7 +67,7 @@
   gap: 12px;
   padding: 20px;
   border-radius: 18px;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
   backdrop-filter: blur(8px);
 }
 .menu-card-kicker {
