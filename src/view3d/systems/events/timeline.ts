@@ -4,6 +4,7 @@
  */
 import type { GameEvent } from '../../../core/model';
 import type { BattleStage } from '../../ports/battle';
+import type { CloseupStage } from '../battle/closeup';
 import type { EffectStage, PieceLookup, PieceStage, SoundStage } from '../../ports/stage';
 import { stepsOf, type BoardLookup, type DayLookup } from './eventSteps';
 import type { AnimationStep, AnimationStepKind, StepOf } from './steps';
@@ -13,8 +14,9 @@ export interface Stages {
   pieces: PieceStage;
   effects: EffectStage;
   sounds: SoundStage;
-  /** La escena de combate (sin ella, no se pone: los tests y lo que no la tiene). */
+  /** La escena de combate, a pantalla partida o de cerca (sin ellas, no se pone: los tests y lo que no la tiene). */
   battle?: BattleStage;
+  closeup?: CloseupStage;
 }
 
 type StepRunners = { readonly [K in AnimationStepKind]: (step: StepOf<K>, stages: Stages) => Promise<void> | void };
@@ -37,6 +39,8 @@ const STEP_RUNNERS: StepRunners = {
   puff: (step, { effects }) => effects.puff(step.puff, step.at, step.count),
   scorch: (step, { effects }) => effects.scorch(step.at),
   battle: (step, { battle }) => battle?.play(step.script),
+  closeup: (step, { closeup }) => closeup?.focus(step.attacker, step.target),
+  closeupEnd: (_step, { closeup }) => closeup?.release(),
   together: async (step, stages) => void (await Promise.all(step.steps.map((inner) => runStep(inner, stages)))),
 };
 

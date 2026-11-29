@@ -244,7 +244,11 @@ export class MatchScene implements ScreenView {
   }
 
   /** Un fotograma: la camara donde dice `pose` y todo lo que se mueve solo. */
-  render(seconds: number, pose: CameraPose): void {
+  /** Una pose que manda sobre la de la camara de estrategia (la escena de combate de cerca); null: ninguna. */
+  cinematicPose: CameraPose | null = null;
+
+  render(seconds: number, strategyPose: CameraPose): void {
+    const pose = this.cinematicPose ?? strategyPose;
     this.cameraView.place(pose);
     this.highlights.update(seconds);
     this.threatLines.update(seconds);

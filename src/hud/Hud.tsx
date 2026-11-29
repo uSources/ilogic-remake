@@ -9,7 +9,7 @@ import { Online } from './menus/Online';
 import { Options } from './menus/Options';
 import { Help } from './overlays/Help';
 import { Loading, Toast, TurnBanner } from './overlays/Notices';
-import { Battle } from './overlays/Battle';
+import { Battle, CinemaFrame } from './overlays/Battle';
 import { PatchNotes } from './overlays/PatchNotes';
 import { RenameSquad } from './overlays/RenameSquad';
 import { Handoff } from './overlays/Handoff';
@@ -55,6 +55,7 @@ export function Hud() {
       {s.toast && <Toast key={s.toast.id} toast={s.toast} />}
       {s.banner && <TurnBanner key={s.banner.id} banner={s.banner} />}
       {s.battle && <Battle battle={s.battle} />}
+      {s.closeup && <CinemaFrame />}
     </>
   );
 }

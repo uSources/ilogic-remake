@@ -5,7 +5,8 @@ import { seededRng } from '@core/util/random';
 import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
 import { battleScriptOf, figuresOf, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
-import type { BattleScenes } from '../src/settings';
+import type { BattleScenes, BattleStyle } from '../src/settings';
+import { blendPose, closeupPose } from '../src/view3d/systems/battle/closeup';
 import { blankState, diceFrom, ENEMY, fight, PLAYER, unitTypeNamed } from './helpers';
 
 const SHOOTER = 1;
@@ -27,7 +28,13 @@ const lookupOf = (visible: Record<number, boolean>): PieceLookup => ({
 });
 const BOTH_SEEN = lookupOf({ [SHOOTER]: true, [TARGET]: true });
 const BATTLE: BattleLookup = { sideOf: (team) => (team === PLAYER ? 'own' : 'enemy'), nameOf: (unitType) => unitType };
-const dayWith = (battleScenes: BattleScenes): DayLookup => ({ viewer: PLAYER, incomeSpots: () => [], battleScenes, battle: BATTLE });
+const dayWith = (battleScenes: BattleScenes, battleStyle: BattleStyle = 'split'): DayLookup => ({
+  viewer: PLAYER,
+  incomeSpots: () => [],
+  battleScenes,
+  battleStyle,
+  battle: BATTLE,
+});
 
 describe('la escena de combate: el guion', () => {
   it('una figura por cada 10 de vida (o lo que quede)', () => {
@@ -87,5 +94,32 @@ describe('la escena de combate: cuando sale', () => {
     const plain = stepsOf(event, BOTH_SEEN, dayWith('never')).flatMap((step) => (step.kind === 'together' ? step.steps : [step]));
     expect(plain.map((step) => step.kind)).toContain('projectile');
     expect(plain.map((step) => step.kind)).not.toContain('battle');
+  });
+});
+
+describe('la escena de combate de cerca', () => {
+  it('con «De cerca», el ataque de siempre entre la camara que se acerca y la que vuelve', () => {
+    const steps = stepsOf(attackEvent(), BOTH_SEEN, dayWith('always', 'closeup'));
+    expect(steps[0]).toEqual({ kind: 'closeup', attacker: SHOOTER, target: TARGET });
+    expect(steps.at(-1)).toEqual({ kind: 'closeupEnd' });
+    const inner = steps.flatMap((step) => (step.kind === 'together' ? step.steps : [step])).map((step) => step.kind);
+    expect(inner).toContain('projectile');
+  });
+
+  it('la camara mira al punto medio, de lado: la direccion del atacante al blanco es su derecha', () => {
+    const pose = closeupPose({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
+    expect(pose.target.x).toBeCloseTo(0.5);
+    // De lado a una linea a lo largo de x: la camara se pone en z (yaw 0 = delante, sin girar).
+    expect(Math.abs(pose.yaw)).toBeCloseTo(0);
+    expect(closeupPose({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }).yaw).toBeCloseTo(-Math.PI / 2);
+  });
+
+  it('pasa de una pose a otra por el giro corto', () => {
+    const from = { target: { x: 0, y: 0, z: 0 }, distance: 10, yaw: 3, pitch: 1 };
+    const to = { target: { x: 2, y: 0, z: 2 }, distance: 4, yaw: -3, pitch: 0.3 };
+    const half = blendPose(from, to, 0.5);
+    expect(half.distance).toBe(7);
+    expect(half.target.x).toBe(1);
+    expect(Math.abs(half.yaw)).toBeGreaterThan(3);
   });
 });

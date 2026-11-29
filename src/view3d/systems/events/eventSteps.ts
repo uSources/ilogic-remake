@@ -11,7 +11,7 @@ import { buildingTypeOf, unitTypeOf } from '../../../core/gameContent';
 import { posOf } from '../../../core/geom';
 import type { GameEvent, GameState, IncomeSource, Pos, TeamId } from '../../../core/model';
 import { buildingIncome, visibility } from '../../../core/rules';
-import { t, type BattleScenes } from '../../../settings';
+import { t, type BattleScenes, type BattleStyle } from '../../../settings';
 import { battleScriptOf, wantsBattle, type BattleLookup } from '../battle/battleScript';
 import type { PieceLookup, ShownPiece, Spot } from '../../ports/stage';
 import { captureSound, hitSound, shotSound, spawnSound, stepSounds, surfaceOf, unitSounds, type Surface } from '../sound/soundCues';
@@ -53,6 +53,8 @@ export interface DayLookup {
   incomeSpots(team: TeamId, source: IncomeSource): IncomeSpot[];
   /** La escena de combate: cuando sale (la opcion del jugador; 'never' si no toca) y como se nombra a cada uno. */
   readonly battleScenes?: BattleScenes;
+  /** Como es: de cerca en el tablero o a pantalla partida (sin decir, de cerca). */
+  readonly battleStyle?: BattleStyle;
   readonly battle?: BattleLookup;
 }
 
@@ -203,8 +205,16 @@ function exchangeSteps(shooter: number | null, target: number | null, hit: Hit, 
 function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): AnimationStep[] {
   const scenes = day?.battleScenes ?? 'never';
   if (day?.battle && event.attacker !== null && wantsBattle(event, scenes, day.viewer, pieces)) {
-    return [{ kind: 'battle', script: battleScriptOf(event, event.attacker, day.battle) }, ...afterBattleSteps(event, pieces)];
+    if (day.battleStyle === 'split')
+      return [{ kind: 'battle', script: battleScriptOf(event, event.attacker, day.battle) }, ...afterBattleSteps(event, pieces)];
+    const close: AnimationStep = { kind: 'closeup', attacker: event.attacker, target: event.target };
+    return [close, ...boardAttackSteps(event, pieces, day), { kind: 'closeupEnd' }];
   }
+  return boardAttackSteps(event, pieces, day);
+}
+
+/** El ataque en el tablero: el golpe y, si el blanco sigue en pie y responde, el contraataque. */
+function boardAttackSteps(event: EventOf<'attack'>, pieces: PieceLookup, day: DayLookup | null): AnimationStep[] {
   const { attackerLife, defenderLife } = event.combat;
   const hit = { lifeBefore: defenderLife, damage: event.damage, killed: event.killed, critical: !!event.combat.critical };
   const warCry = event.attacker !== null && day?.viewer === event.actor ? atVisiblePiece('voice_attack', event.attacker, pieces) : [];
