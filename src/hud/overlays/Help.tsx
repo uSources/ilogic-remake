@@ -74,7 +74,7 @@ function ControlsTopic({ help }: { help: HelpContent }) {
   );
 }
 
-/** Las unidades que se compran: retrato, nombre, precio y como se mueven, alcanzan y ven. */
+/** Las unidades que se compran: retrato, nombre, precio, como se mueven, alcanzan y ven, y su apodo y quien son. */
 function UnitsTopic({ rules }: { rules: HelpRules }) {
   return (
     <div class="help-units">
@@ -93,6 +93,11 @@ function UnitsTopic({ rules }: { rules: HelpRules }) {
               </span>
             ))}
           </span>
+          {unit.lore && (
+            <p class="help-unit-lore">
+              <b class="help-unit-nickname">{unit.lore.nickname}</b> {unit.lore.text}
+            </p>
+          )}
         </div>
       ))}
     </div>

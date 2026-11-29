@@ -66,7 +66,7 @@ con el mismo acierto que a la original** (se copia su columna de daño), la llev
 y la repara Suministros si reparaba a la original. Se pinta con el dibujo de la original (`"art": "Soldier"`) para
 poder probarla y equilibrarla antes de dibujarla. Despues:
 
-1. `name` en español e ingles, precio, movimiento... y su `attack.hitChance` (a quien ataca y con
+1. `name` y `lore` (su apodo y una o dos frases de quien es, en broma) en español e ingles, precio, movimiento... y su `attack.hitChance` (a quien ataca y con
    cuanto acierto). Ajustar el acierto de las demas contra ella si no debe ser igual que contra la
    original.
 2. Graficos: `u/b_<id>`, `u/i_<id>` y `u/r_<id>` (skill `arte-retro-diffusion` y `npm run assets`), y
@@ -92,6 +92,7 @@ Lista completa de pasos (IA, equilibrio, tests de referencia, notas de parche): 
 |---|---|
 | `id` | Nombre interno; tambien el de sus imagenes |
 | `name` | `{ "es": ..., "en": ... }`, lo que ve el jugador |
+| `lore` | `{ "nickname": { "es", "en" }, "text": { "es", "en" } }`: su apodo («El Chulo») y quien es, en broma, en una o dos frases. Sale en Aprender, «Unidades». Toda unidad que se compra lo lleva |
 | `cost` | Precio |
 | `command` | Puntos de mando que ocupa (regla `commandPoints`): 1 la infanteria, hasta 5 lo mas grande |
 | `move` | Casillas por turno |

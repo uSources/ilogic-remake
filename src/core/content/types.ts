@@ -34,10 +34,18 @@ export type AbilityDef =
 /** Las clases de habilidad (sus validaciones: content/abilities.ts; lo que hacen: core/abilities.ts). */
 export type AbilityKind = AbilityDef['kind'];
 
+/** Lo que cuenta Aprender de una unidad, en broma: su apodo («El Chulo») y una o dos frases de quien es. */
+export interface UnitLore {
+  nickname: Texts;
+  text: Texts;
+}
+
 export interface UnitDef {
   /** Nombre interno (en ingles, sin espacios). Las imagenes son u/b_<id>.png, u/r_<id>.png... */
   id: string;
   name: Texts;
+  /** Su apodo y quien es, en broma (Aprender, «Unidades»). Toda unidad que se compra lleva el suyo. */
+  lore?: UnitLore;
   cost: number;
   /** Puntos de mando que ocupa (regla commandPoints): las unidades grandes pesan mas. */
   command: number;

@@ -17,14 +17,15 @@ interface Copying {
   added: string;
 }
 
-/** La unidad nueva: la original con otro id y otro nombre, su dibujo y una nota (sin los graficos de 2013). */
+/** La unidad nueva: la original con otro id, otro nombre y otro lore, su dibujo y una nota (sin los graficos de 2013). */
 function newUnitFrom(original: UnitDef, { added }: Copying): UnitDef {
   const unit: UnitDef = {
     ...structuredClone(original),
     id: added,
     name: { es: `${original.name.es} (nueva)`, en: `${original.name.en} (new)` },
+    ...(original.lore && { lore: { nickname: { es: 'Por escribir', en: 'To be written' }, text: structuredClone(original.lore.text) } }),
     art: original.art ?? original.id,
-    notes: `Copiada de ${original.id}: ajustar numeros, nombre y dibujo.`,
+    notes: `Copiada de ${original.id}: ajustar numeros, nombre, lore y dibujo.`,
   };
   delete unit.classicSprite;
   // Se ataca a si misma como la original se atacaba a si misma.

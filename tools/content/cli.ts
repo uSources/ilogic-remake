@@ -34,7 +34,7 @@ async function main(): Promise<void> {
 - La llevan: ${copied.carriers.join(', ') || 'nadie'}. La reparan: ${copied.healers.join(', ') || 'nadie'}.
 
 Falta:
-1. name (es/en), precio y numeros; su "attack.hitChance" y el acierto de cada una contra ella.
+1. name y lore (es/en: su apodo y quien es, en broma), precio y numeros; su "attack.hitChance" y el acierto de cada una contra ella.
 2. Dibujo: u/b_${id}, u/i_${id}, u/r_${id} (skill arte-retro-diffusion) y quitar "art".
 3. Equilibrio: npm run balance -- duel y skill equilibrar; despues npx vitest run -u tests/aiGolden.test.ts.
 4. CHANGELOG y npm run check. Guia completa: docs/CONTENIDO.md.`);

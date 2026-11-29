@@ -22,6 +22,8 @@ export interface UnitCardVM {
   name: string;
   cost: string;
   stats: StatChipVM[];
+  /** Su apodo («El Chulo») y quien es, en broma; null si no tiene. */
+  lore: { nickname: string; text: string } | null;
 }
 
 /**

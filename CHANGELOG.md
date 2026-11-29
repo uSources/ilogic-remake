@@ -7,6 +7,16 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
+## [Sin publicar]
+
+### Novedades
+- **Cada unidad tiene su historia**: en Aprender, «Unidades», cada una lleva su apodo y quién es, en broma. El Jeep es «El Chulo» (se alistó para ligar más), el Mortero quería ser francotirador pero tenía muy mala puntería y la Barricada iba a ser un tanque, pero se le olvidó la torreta.
+
+<!-- en -->
+
+### New
+- **Every unit has its story**: in Learn, "Units", each one has a nickname and a funny line about who it is. The Jeep is "The Show-off" (it joined up to get more dates), the Mortar wanted to be a sniper but had terrible aim, and the Blocker was meant to be a tank but forgot its turret.
+
 ## [0.19.0] - 2026-11-29 — Toda la interfaz, con el diseño del menú
 
 ### Novedades

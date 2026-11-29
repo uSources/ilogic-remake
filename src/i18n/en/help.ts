@@ -90,7 +90,7 @@ export const help: HelpTexts = {
     goal: 'How to win and the rules of the match',
     colors: 'What each colour on the board means',
     controls: 'Keyboard, mouse and touch',
-    units: 'Price, movement, range and vision',
+    units: 'Price, stats and who each one is',
   },
   head: ['Action', 'Keyboard', 'Mouse / touch'],
   controls: (keys: KeyLabels) => [

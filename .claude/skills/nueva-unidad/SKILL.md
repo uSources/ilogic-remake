@@ -17,7 +17,8 @@ vigila).
 
 1. `npm run unit -- new <Id> --like <Parecida>`: la añade al final de `units.json` copiando la parecida
    (numeros, columna de daño = quien la ataca y con cuanto acierto, transportes, quien la repara) y con
-   `"art": "<Parecida>"` (se pinta con su dibujo). Despues cambiar `name` (es y en), precio,
+   `"art": "<Parecida>"` (se pinta con su dibujo). Despues cambiar `name` (es y en), su `lore` (apodo y una o dos frases de quien es, en broma y
+   en los dos idiomas, como las demas: el Jeep «se alistó para ligar más»), precio,
    movimiento... El editor autocompleta y avisa con `units.schema.json`.
    - **Daño**: `attack.hitChance` = probabilidad de acierto contra cada unidad (0..1). El comando ya
      puso la nueva en el `hitChance` de las demas con el valor de la parecida: ajustarlo si no es igual.

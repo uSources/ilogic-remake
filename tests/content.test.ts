@@ -74,6 +74,7 @@ describe('contenido (src/core/content/*.json)', () => {
     files.units.push({
       id: 'Sniper',
       name: { es: 'Francotirador', en: 'Sniper' },
+      lore: { nickname: { es: 'El Paciente', en: 'Patience' }, text: { es: 'Espera.', en: 'Waits.' } },
       cost: 4000,
       command: 2,
       move: 3,
@@ -216,6 +217,17 @@ describe('contenido (src/core/content/*.json)', () => {
     const broken = clone();
     broken.units[0]!.movement = 'teleport';
     expect(validateContent(broken).join('\n')).toMatch(/el movimiento "teleport", que no existe/);
+  });
+
+  it('toda unidad que se compra tiene su lore (apodo y texto, en los dos idiomas) para Aprender', () => {
+    const bought = defaultContent().units.list.filter((unitType) => unitType.builtAt.length > 0);
+    for (const unitType of bought) expect(unitType.lore?.nickname.es, unitType.id).toBeTruthy();
+    expect(entryOf(defaultContent().units, 'Car', 'unidad').lore?.nickname.es).toBe('El Chulo');
+    const files = clone();
+    delete files.units[0]!.lore;
+    expect(errsOf(files).join('\n')).toMatch(/unidad Soldier: falta lore\.nickname/);
+    files.units[0]!.lore = { nickname: { es: 'El Novato', en: '' }, text: { es: 'x', en: 'x' } };
+    expect(errsOf(files).join('\n')).toMatch(/unidad Soldier: falta lore\.nickname/);
   });
 
   it('art: una unidad sin dibujo usa el de otra', () => {

@@ -142,4 +142,6 @@ export function t(key: TextKey): string {
  * El nombre en el idioma elegido de un tipo del contenido (unidad, edificio, terreno, clima, tema,
  * general): el de src/core/content/*.json, p. ej. `nameOf(unitTypeOf(s, unit))`.
  */
-export const nameOf = (entry: { readonly name: Texts }): string => entry.name[settings.lang];
+export const nameOf = (entry: { readonly name: Texts }): string => inLang(entry.name);
+/** Un texto del contenido (en los dos idiomas), en el del juego. */
+export const inLang = (texts: Texts): string => texts[settings.lang];

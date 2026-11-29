@@ -92,7 +92,7 @@ export const help: HelpTexts = {
     goal: 'Cómo se gana y las reglas de la partida',
     colors: 'Lo que marca cada color en el tablero',
     controls: 'Teclado, ratón y dedos',
-    units: 'Precio, movimiento, alcance y visión',
+    units: 'Precio, datos y quién es cada una',
   },
   head: ['Acción', 'Teclado', 'Ratón / táctil'],
   controls: (keys: KeyLabels) => [

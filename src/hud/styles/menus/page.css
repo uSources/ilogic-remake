@@ -218,7 +218,7 @@
 }
 .help-units {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
   margin-top: 12px;
 }
@@ -271,6 +271,22 @@
 .help-unit-stat .px-icon {
   width: 16px;
   height: 16px;
+}
+/* Su apodo en oro y quien es, en broma, debajo de los datos. */
+.help-unit-lore {
+  margin: 4px 0 0;
+  padding-top: 6px;
+  border-top: 2px solid var(--card-line);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--menu-title);
+}
+.help-unit-nickname {
+  display: block;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--menu-gold);
 }
 
 /* ---- Opciones (Options.tsx): las pestañas en una barra y cada grupo en su ficha ---- */
@@ -360,7 +376,7 @@
     font-size: 15px;
   }
   .help-units {
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    grid-template-columns: 1fr;
   }
   /* La tabla de controles (tres columnas) cabe en el ancho: columnas fijas y el texto se parte. */
   .help-text table {
