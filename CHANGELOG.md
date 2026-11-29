@@ -10,12 +10,12 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 ## [Sin publicar]
 
 ### Novedades
-- **Cada unidad tiene su historia**: en Aprender, «Unidades», cada una lleva su apodo y quién es, en broma. El Jeep es «El Chulo» (se alistó para ligar más), el Mortero quería ser francotirador pero tenía muy mala puntería y la Barricada iba a ser un tanque, pero se le olvidó la torreta.
+- **Cada unidad tiene su ficha y su historia**: Aprender, «Unidades», es ahora la lista de unidades a la izquierda y, a la derecha, la ficha de la elegida: su retrato en grande, su apodo y quién es, en broma; cómo ataca (hasta dónde, si puede moverse y disparar, a qué tipos), cómo se mueve (por dónde no pasa y qué le cuesta más), lo que sabe hacer (capturar, llevar a otras, reparar, sus habilidades, dónde se compra y se cura) y contra quién es fuerte y de quién se tiene que cuidar. El Jeep es «El Chulo» (se alistó para ligar más), el Mortero quería ser francotirador pero tenía muy mala puntería y la Barricada iba a ser un tanque, pero se le olvidó la torreta. Con el teclado, → entra en la lista y ↑ ↓ pasan de una a otra.
 
 <!-- en -->
 
 ### New
-- **Every unit has its story**: in Learn, "Units", each one has a nickname and a funny line about who it is. The Jeep is "The Show-off" (it joined up to get more dates), the Mortar wanted to be a sniper but had terrible aim, and the Blocker was meant to be a tank but forgot its turret.
+- **Every unit has its own sheet and story**: Learn, "Units", is now the list of units on the left and, on the right, the chosen one's sheet: its big portrait, its nickname and a funny line about who it is; how it attacks (how far, whether it can move and fire, which kinds), how it moves (where it cannot go and what costs it more), what it can do (capture, carry others, repair, its abilities, where it is bought and healed) and what it is strong against and what to watch out for. The Jeep is "The Show-off" (it joined up to get more dates), the Mortar wanted to be a sniper but had terrible aim, and the Blocker was meant to be a tank but forgot its turret. With the keyboard, → goes into the list and ↑ ↓ move between units.
 
 ## [0.19.0] - 2026-11-29 — Toda la interfaz, con el diseño del menú
 

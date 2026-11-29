@@ -10,16 +10,18 @@ function loreOf(unitType: UnitType): UnitCardVM['lore'] {
   return lore && { nickname: inLang(lore.nickname), text: inLang(lore.text) };
 }
 
+/** Una unidad en Aprender: su retrato, nombre, precio, datos y lore. */
+export const unitCatalogEntry = (unitType: UnitType): UnitCardVM => ({
+  id: unitType.id,
+  icon: unitIconKey(unitType, true),
+  name: nameOf(unitType),
+  cost: fmtNum(unitType.cost),
+  stats: unitStatChips(unitType),
+  lore: loreOf(unitType),
+});
+
+/** Las unidades que se pueden comprar, en el orden del contenido. */
+export const purchasableUnits = (units: readonly UnitType[]): UnitType[] => units.filter((unitType) => unitType.builtAt.length > 0);
+
 /** Aprender: las unidades que se pueden comprar, en el orden del contenido, con su retrato, precio, datos y lore. */
-export function unitCatalog(units: readonly UnitType[]): UnitCardVM[] {
-  return units
-    .filter((unitType) => unitType.builtAt.length > 0)
-    .map((unitType) => ({
-      id: unitType.id,
-      icon: unitIconKey(unitType, true),
-      name: nameOf(unitType),
-      cost: fmtNum(unitType.cost),
-      stats: unitStatChips(unitType),
-      lore: loreOf(unitType),
-    }));
-}
+export const unitCatalog = (units: readonly UnitType[]): UnitCardVM[] => purchasableUnits(units).map(unitCatalogEntry);

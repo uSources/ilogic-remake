@@ -73,4 +73,6 @@ export interface UIActions {
   closeHelp(): void;
   /** Leer otro tema de Aprender. */
   helpTopic(topic: HelpTopic): void;
+  /** En «Unidades», ver la ficha de otra unidad (su id). */
+  helpUnit(id: string): void;
 }

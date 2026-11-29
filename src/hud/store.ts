@@ -13,7 +13,7 @@ import type { TurnBannerVM } from './vm/notices';
 
 export type { UIActions } from './actions';
 export type { UIState } from './state';
-export type { Anchor, BySide, OwnerSide, Side, StatChipVM, UnitCardVM } from './vm/common';
+export type { Anchor, BySide, OwnerSide, Side, StatChipVM, UnitCardVM, UnitRefVM, UnitSheetVM, UnitSkillVM } from './vm/common';
 export type { EndOutcome, EndStatsVM } from './vm/end';
 export type { PickedVM, SelectionVM } from './vm/army';
 export type { ForecastVM } from './vm/combat';
@@ -66,7 +66,8 @@ const DEFAULT_ACTIONS: UIActions = {
   endPick: noop,
   endBack: noop,
   closeHelp: () => ui.set({ help: false }),
-  helpTopic: (topic) => ui.set({ helpTopic: topic }),
+  helpTopic: (topic) => ui.set({ helpTopic: topic, helpFocus: 'topics' }),
+  helpUnit: (id) => ui.set({ helpUnit: id, helpFocus: 'units' }),
   homeHover: noop,
   homePick: noop,
   menuTab: noop,

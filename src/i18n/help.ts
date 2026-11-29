@@ -1,5 +1,5 @@
 /** Forma de la ayuda ("Cómo se juega") y piezas para escribir sus frases en cada idioma. */
-import type { UnitType } from '../core/content';
+import type { BuildingType, TerrainType, UnitType } from '../core/content';
 import type { MatchSettings } from '../core/model';
 import type { RuleModuleId } from '../core/rules';
 import type { KeyLabels } from '../controls/keyNames';
@@ -15,12 +15,22 @@ export type ControlRow = readonly [action: string, keyboard: string, pointerOrTo
 /**
  * Las reglas que cuenta la ayuda, como datos (van en el estado de la interfaz): los ajustes (las
  * cifras) y los modulos de reglas que van (que frases salen). En una partida, los que lleva (con los
- * de su modo); en el menu, los del juego que van con esos ajustes. Y sus unidades (Aprender las enseña).
+ * de su modo); en el menu, los del juego que van con esos ajustes. Y su contenido: las unidades que
+ * enseña Aprender, y los terrenos y edificios que nombra la ficha de cada una.
  */
 export interface HelpRules {
   readonly settings: Readonly<MatchSettings>;
   readonly modules: readonly RuleModuleId[];
   readonly units: readonly UnitType[];
+  readonly terrain: readonly TerrainType[];
+  readonly buildings: readonly BuildingType[];
+}
+
+/** Lo del contenido que cuenta la ayuda (GameContent, o lo que lleva una partida). */
+export interface HelpCatalog {
+  readonly units: { readonly list: readonly UnitType[] };
+  readonly terrain: { readonly list: readonly TerrainType[] };
+  readonly buildings: { readonly list: readonly BuildingType[] };
 }
 
 /** Lo que reciben las frases de la ayuda: los ajustes y si un modulo va (sale de HelpRules). */

@@ -67,10 +67,13 @@ export const MENU_KEYS: readonly MenuBinding[] = [
  * KEY_BINDINGS, keyboard.ts).
  */
 export const MENU_BINDINGS: Readonly<Record<MenuContext, readonly MenuBinding[]>> = {
-  // La ayuda se cierra con Esc, Retroceso, Enter, Espacio o H; arriba y abajo cambian de tema.
+  // La ayuda se cierra con Esc, Retroceso, Enter, Espacio o H; arriba y abajo cambian de tema, y en
+  // «Unidades» derecha e izquierda entran en la lista de unidades y salen de ella.
   help: [
     { codes: KEY_UP, command: move(0, -1) },
     { codes: KEY_DOWN, command: move(0, 1) },
+    { codes: KEY_LEFT, command: move(-1, 0) },
+    { codes: KEY_RIGHT, command: move(1, 0) },
     { codes: KEY_OK, command: { kind: 'ok', repeat: false } },
     { codes: KEY_BACK, command: { kind: 'back' } },
     { codes: ['KeyH'], command: { kind: 'help' } },

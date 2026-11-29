@@ -8,29 +8,8 @@ import type { UnitType } from '../../../core/content';
 import type { GameState } from '../../../core/model';
 import type { BuyFactsVM, MenuItemVM } from '../../../hud/store';
 import { fmtList, fmtNum, nameOf, t } from '../../../settings';
-import { abilitiesVM, buyBlockedText, unitStatsText } from '../../../ui/hudModels';
+import { abilitiesVM, buyBlockedText, strongAgainst, unitStatsText, weakAgainst } from '../../../ui/hudModels';
 import { unitIconKey } from '../../../ui/sprites';
-
-/** Contra cuantas unidades se dice que es fuerte o debil, y desde que acierto cuenta. */
-const MATCHUPS_SHOWN = 3;
-const GOOD_HIT = 0.5;
-
-/** Lo que acierta `attacker` a `target` (0 si no le puede atacar). */
-const hitOn = (attacker: UnitType, target: UnitType): number => attacker.attack?.hitChance[target.id] ?? 0;
-
-/** Las otras unidades con mas `hit` (al menos GOOD_HIT), de mas a menos. */
-function mostHit(s: GameState, unitType: UnitType, hit: (other: UnitType) => number): UnitType[] {
-  return s.content.units.list
-    .filter((other) => other !== unitType && hit(other) >= GOOD_HIT)
-    .sort((a, b) => hit(b) - hit(a))
-    .slice(0, MATCHUPS_SHOWN);
-}
-
-/** Contra que unidades es fuerte: las que mas acierta. */
-export const strongAgainst = (s: GameState, unitType: UnitType): UnitType[] => mostHit(s, unitType, (target) => hitOn(unitType, target));
-
-/** Contra que unidades es debil: las que mas la aciertan a ella. */
-export const weakAgainst = (s: GameState, unitType: UnitType): UnitType[] => mostHit(s, unitType, (attacker) => hitOn(attacker, unitType));
 
 /** «Fuerte contra Soldado, Jeep y Bazuca» (o nada, si no hay ninguna). */
 function matchupLine(key: 'buyStrong' | 'buyWeak', units: readonly UnitType[]): string[] {
@@ -42,7 +21,8 @@ export function aboutUnit(s: GameState, unitType: UnitType): string[] {
   const command = usesCommandPoints(s) ? [`${t('commandShort')} ${unitType.command}`] : [];
   const abilities = abilitiesVM(s, unitType).map((ability) => ability.name);
   const stats = [unitStatsText(unitType), `${t('vision')} ${unitType.vision}`, ...command, ...abilities].join(' · ');
-  return [stats, ...matchupLine('buyStrong', strongAgainst(s, unitType)), ...matchupLine('buyWeak', weakAgainst(s, unitType))];
+  const units = s.content.units.list;
+  return [stats, ...matchupLine('buyStrong', strongAgainst(units, unitType)), ...matchupLine('buyWeak', weakAgainst(units, unitType))];
 }
 
 /**
