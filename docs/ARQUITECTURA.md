@@ -748,8 +748,7 @@ pone la vista. Cada pieza en su sitio:
   flechas son del juego (lo lleva la vista con el teclado). Solo el cuadro del nombre de escuadra
   usa botones normales, porque ahi se escribe.
 - **Estilos**: cada hoja de `styles/` es un trozo seguido de la hoja de antes y `hud.css` las importa
-  en ese orden, que es el de la cascada. Por eso hay alguna mezclada (`base/narrow.css`,
-  `legacy.css`): mover reglas de sitio puede cambiar quien gana. Lo nuevo va al final; los colores,
+  en ese orden, que es el de la cascada. Por eso hay alguna mezclada (`base/narrow.css`): mover reglas de sitio puede cambiar quien gana. Lo nuevo va al final; los colores,
   radios, bordes y sombras son variables de `styles/base/base.css` (los colores, los mismos que
   `ui/palette.ts`), y las letras (Fredoka y Nunito, en `fonts/`) van dentro del proyecto: el juego
   funciona en un solo HTML y sin red. Como se ve, en `docs/ESTETICA.md`, "Interfaz".
