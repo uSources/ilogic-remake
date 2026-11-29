@@ -10,6 +10,7 @@ export const PLAIN_SETTINGS: MatchSettings = settingsWith(defaultContent(), {
   veterancy: false,
   bounty: 0,
   flankBonus: 0,
+  criticalBonus: 0,
   noHealUnderFire: false,
   passAllies: false,
   ambush: false,

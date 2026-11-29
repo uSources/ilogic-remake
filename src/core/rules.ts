@@ -110,6 +110,7 @@ export {
   expectedDamage,
   canCounter,
   HIT_MODIFIERS,
+  criticalOf,
 } from './rules/combat';
 export { RULE_MODULES, rulesetFor, gameModulesFor } from './ruleModules/registry';
 export { isRuleOn, hooksOf, damageModelOf, resolveRuleset, type Ruleset, type HookOf } from './ruleModules/ruleset';

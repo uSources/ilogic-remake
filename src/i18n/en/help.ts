@@ -13,8 +13,16 @@ const veterancy = ({ settings, on }: RuleFacts) =>
     ? `Veterancy: units that destroy enemies earn stars (1, 3 and 6 kills). Each star gives +${percent(settings.vetBonus)} % hit chance and defence, so a damaged veteran is worth healing rather than replacing. Joining two units keeps the more veteran one.`
     : '';
 
+const steadyDamage = ({ settings }: RuleFacts) =>
+  settings.damageModel === 'steady'
+    ? `Steady damage: an attack does almost what the forecast says (the more life your unit has, the more damage), with a little luck on your side, up to ${percent(settings.damageLuck)} % more. Woods, mountains and buildings protect according to the defender's remaining life: they barely save a nearly destroyed unit.`
+    : '';
+
 const attackBonuses = ({ settings, on }: RuleFacts) =>
   joinSentences(
+    on('critical')
+      ? `Criticals: you deal ${percent(settings.criticalBonus)} % more damage in a pincer (next to the enemy, with one of your units right on its other side)${on('elevation') ? ' or from two levels higher' : ''}. The forecast warns you.`
+      : '',
     on('bounty') ? `Bounty: destroying a unit pays you ${percent(settings.bounty)} % of its price.` : '',
     on('flank')
       ? `Flanking: against a unit that has already been attacked that day you hit ${percent(settings.flankBonus)} % more. Attack together.`
@@ -52,6 +60,7 @@ const weather = ({ on }: RuleFacts) =>
 const ruleLines = (facts: RuleFacts): string[] => [
   capture(facts),
   counterattack(facts),
+  steadyDamage(facts),
   veterancy(facts),
   attackBonuses(facts),
   armyLimits(facts),

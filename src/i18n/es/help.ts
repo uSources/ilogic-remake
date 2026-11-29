@@ -13,8 +13,16 @@ const veterancy = ({ settings, on }: RuleFacts) =>
     ? `Veteranía: una unidad que destruye enemigos gana estrellas (1, 3 y 6 bajas). Cada estrella da +${percent(settings.vetBonus)} % de acierto y de defensa: a una veterana dañada le compensa curarse antes que comprar otra. Al unir dos unidades se queda la más veterana.`
     : '';
 
+const steadyDamage = ({ settings }: RuleFacts) =>
+  settings.damageModel === 'steady'
+    ? `Daño firme: un ataque hace casi lo que dice la previsión (cuanta más vida tiene tu unidad, más daño), con un poco de suerte a favor, hasta un ${percent(settings.damageLuck)} % más. El bosque, la montaña y los edificios protegen según la vida que le queda al defensor: a una unidad casi destruida apenas la salvan.`
+    : '';
+
 const attackBonuses = ({ settings, on }: RuleFacts) =>
   joinSentences(
+    on('critical')
+      ? `Críticos: atacas con un ${percent(settings.criticalBonus)} % más de daño en pinza (al lado del enemigo, con una unidad tuya justo al otro lado)${on('elevation') ? ' o desde dos niveles más arriba' : ''}. La previsión lo avisa.`
+      : '',
     on('bounty') ? `Botín: al destruir una unidad cobras el ${percent(settings.bounty)} % de su precio.` : '',
     on('flank')
       ? `Flanqueo: contra una unidad que ya ha recibido un ataque ese día aciertas un ${percent(settings.flankBonus)} % más. Ataca en grupo.`
@@ -54,6 +62,7 @@ const weather = ({ on }: RuleFacts) =>
 const ruleLines = (facts: RuleFacts): string[] => [
   capture(facts),
   counterattack(facts),
+  steadyDamage(facts),
   veterancy(facts),
   attackBonuses(facts),
   armyLimits(facts),

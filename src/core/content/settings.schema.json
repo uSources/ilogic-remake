@@ -20,6 +20,7 @@
         "counterattack",
         "damageModel",
         "damageSpread",
+        "damageLuck",
         "capturePoints",
         "hqCapturePoints",
         "incomeScale",
@@ -29,6 +30,7 @@
         "vetBonus",
         "bounty",
         "flankBonus",
+        "criticalBonus",
         "noHealUnderFire",
         "passAllies",
         "ambush",
@@ -71,12 +73,18 @@
           "type": "boolean"
         },
         "damageModel": {
-          "description": "Como sale el daño: shotByShot = tirada original, un disparo por punto de vida; spread = daño esperado +- damageSpread.",
+          "description": "Como sale el daño: shotByShot = tirada original, un disparo por punto de vida; spread = daño esperado +- damageSpread; steady = daño firme: el esperado mas una pizca de suerte a favor (damageLuck), y la proteccion del terreno cuenta segun la vida del defensor.",
           "type": "string",
-          "enum": ["shotByShot", "spread"]
+          "enum": ["shotByShot", "spread", "steady"]
         },
         "damageSpread": {
           "description": "Con damageModel spread: cuanto se aparta el daño del esperado, en tanto por uno (0.1 = 10 %).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "damageLuck": {
+          "description": "Con damageModel steady: el daño de mas que puede salir, como mucho, en tanto por uno de la vida del atacante (0.09 = hasta 9 de 100).",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -127,6 +135,12 @@
         },
         "flankBonus": {
           "description": "Flanqueo: acierto extra contra una unidad que ya ha recibido un ataque ese dia (0 = sin flanqueo).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "criticalBonus": {
+          "description": "Criticos: daño de mas, en tanto por uno, al atacar en pinza (una unidad tuya o aliada al otro lado del enemigo) o desde dos niveles mas arriba (0 = sin criticos).",
           "type": "number",
           "minimum": 0,
           "maximum": 1

@@ -17,7 +17,7 @@ import type { RuleModule } from './hooks';
 
 /** El tipo de movimiento va por encima del terreno (los aviones: movements.json, "crossesEverything"). */
 const fliesOver = (s: GameState, movement: MoveType): boolean => entryOf(s.content.movements, movement, 'movimiento').crossesEverything;
-const isFlying = (s: GameState, unit: Pick<Unit, 'type'>): boolean => fliesOver(s, unitTypeOf(s, unit).movement);
+export const isFlying = (s: GameState, unit: Pick<Unit, 'type'>): boolean => fliesOver(s, unitTypeOf(s, unit).movement);
 
 /** El acierto por la altura: mas desde arriba, menos desde abajo; entre aviones (o contra ellos), nada. */
 function highGround(s: GameState, { attacker, defender }: Engagement): number {

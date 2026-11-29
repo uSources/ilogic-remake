@@ -230,10 +230,13 @@ Para probar sin el: `--set SETTINGS.weather=false`.
   `SETTINGS_SCHEMA`, en settings.json y en su esquema; si enchufa una pieza de reglas, esa pieza es un
   modulo de reglas (`core/ruleModules/`, `docs/ARQUITECTURA.md`, "Modulos de reglas") cuyo `isOn`
   mira el ajuste: las reglas no lo preguntan. Las que premian atacar: `bounty` (botin al
-  destruir), `flankBonus` (acierto extra contra quien ya recibio un ataque ese dia), `noHealUnderFire`
+  destruir), `flankBonus` (acierto extra contra quien ya recibio un ataque ese dia), `criticalBonus`
+  (daño de mas en pinza o desde dos niveles mas arriba: los criticos), `noHealUnderFire`
   (quien recibe un ataque no se cura esa noche) y `vetBonus` (acierto por rango de veterania).
-  `damageModel` elige como sale el daño por su nombre (`spread`: el esperado +- `damageSpread`;
-  `shotByShot`: la tirada de 2013, un disparo por punto de vida): un ajuste de una lista (`choice` en
+  `damageModel` elige como sale el daño por su nombre (`steady`, el de serie: el daño firme, el
+  esperado mas una pizca de suerte a favor, de 0 a `damageLuck` por la vida del atacante, y la
+  proteccion de la casilla segun la vida que le queda al defensor; `spread`: el esperado +-
+  `damageSpread`; `shotByShot`: la tirada de 2013, un disparo por punto de vida): un ajuste de una lista (`choice` en
   `SETTINGS_SCHEMA`), y cada nombre es una entrada de `DAMAGE_MODELS` (`src/core/damage.ts`).
 - `ai.json`: pesos de la IA. Cambiarlos cambia como juega: medir con `npm run balance`
   (skill `equilibrar`). Los lee quien juega por su perfil (`AiProfile.weights`; las

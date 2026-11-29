@@ -9,10 +9,18 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 
 ## [Sin publicar]
 
+### Cambios de juego
+- **Combate nuevo, el daño firme**: un ataque hace casi lo que dice la previsión. Cuanta más vida tiene tu unidad, más daño hace, con un poco de suerte a favor (hasta un 9 % más), y se acabaron los ataques que fallaban todo. El bosque, la montaña y los edificios protegen según la vida que le queda al defensor: a una unidad casi destruida apenas la salvan.
+- **Críticos por táctica**: si atacas a un enemigo que tiene una unidad tuya justo al otro lado (en pinza), o desde dos niveles más arriba con la altura, haces un 50 % más de daño. La previsión lo avisa con «¡Crítico!» y, al golpear, el daño sube en oro. Sin azar: rodea al enemigo.
+
 ### Novedades
 - **Cada unidad tiene su ficha y su historia**: Aprender, «Unidades», es ahora la lista de unidades a la izquierda y, a la derecha, la ficha de la elegida: su retrato en grande, su apodo y quién es, en broma; cómo ataca (hasta dónde, si puede moverse y disparar, a qué tipos), cómo se mueve (por dónde no pasa y qué le cuesta más), lo que sabe hacer (capturar, llevar a otras, reparar, sus habilidades, dónde se compra y se cura) y contra quién es fuerte y de quién se tiene que cuidar. El Jeep es «El Chulo» (se alistó para ligar más), el Mortero quería ser francotirador pero tenía muy mala puntería y la Barricada iba a ser un tanque, pero se le olvidó la torreta. Con el teclado, → entra en la lista y ↑ ↓ pasan de una a otra.
 
 <!-- en -->
+
+### Gameplay
+- **New combat, steady damage**: an attack does almost what the forecast says. The more life your unit has, the more damage it deals, with a little luck on your side (up to 9 % more), and no more attacks that miss everything. Woods, mountains and buildings protect according to the defender's remaining life: they barely save a nearly destroyed unit.
+- **Tactical criticals**: if you attack an enemy that has one of your units right on its other side (a pincer), or from two levels higher with elevation, you deal 50 % more damage. The forecast warns you with "Critical!" and, when you hit, the damage rises in gold. No luck involved: surround the enemy.
 
 ### New
 - **Every unit has its own sheet and story**: Learn, "Units", is now the list of units on the left and, on the right, the chosen one's sheet: its big portrait, its nickname and a funny line about who it is; how it attacks (how far, whether it can move and fire, which kinds), how it moves (where it cannot go and what costs it more), what it can do (capture, carry others, repair, its abilities, where it is bought and healed) and what it is strong against and what to watch out for. The Jeep is "The Show-off" (it joined up to get more dates), the Mortar wanted to be a sniper but had terrible aim, and the Blocker was meant to be a tank but forgot its turret. With the keyboard, → goes into the list and ↑ ↓ move between units.

@@ -237,7 +237,7 @@ Las piezas de abajo, que usa todo lo demas (los detalles, debajo de la tabla):
 | `ruleModules/` | los modulos de reglas (`RULE_MODULES`) y lo que aporta cada uno a las listas de las reglas (`RuleHooks`); ver "Modulos de reglas" |
 | `abilities.ts` | lo que hace cada clase de habilidad de las unidades (`ABILITY_EFFECTS`; lo enchufa el modulo `abilities`) |
 | `weather.ts` | el clima de la partida: cual hay, el pronostico y como cambia (lo enchufa el modulo `weather`) |
-| `damage.ts` | como sale el daño (`DamageModel`: la tirada y su reparto); cada modelo por su nombre en `DAMAGE_MODELS` (el ajuste `damageModel`: `shotByShot`, `spread`), construido una vez por partida (`damageModelOf`); solo usa `model/` |
+| `damage.ts` | como sale el daño (`DamageModel`: la tirada, su reparto, su media para la IA y lo que deja pasar la proteccion de la casilla segun la vida del defensor); cada modelo por su nombre en `DAMAGE_MODELS` (el ajuste `damageModel`: `shotByShot`, `spread`, `steady`, el de serie), construido una vez por partida (`damageModelOf`); solo usa `model/` |
 | `teams.ts` | los equipos de la partida: alianzas, enemigos, quien los juega (ver "Equipos") |
 | `data.ts` | constantes que no son contenido (`MAP_SIZES`, `MAP_MIN`/`MAP_MAX`, `MAX_LIFE`) |
 | `defaultGames.ts` | partidas con el contenido del juego: `createMatch`, `loadGame` |
@@ -606,6 +606,7 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 | `abilities` | `abilities` | lo de cada clase de habilidad (`ABILITY_EFFECTS`): escudo y aura al acierto, perforar, zona de control, ver en el bosque, capturar rapido |
 | `veterancy` | `veterancy` | el rango al acierto (`rank`, `RANK_KILLS`; las bajas se cuentan siempre) |
 | `flank` | `flankBonus` > 0 | rematar a quien ya ha recibido un ataque hoy (`flankBonusFor`, `wasHitToday`) |
+| `critical` | `criticalBonus` > 0 | criticos por tactica: mas daño en pinza o desde dos niveles mas arriba; su modificador del acierto dice por que (`HitModifier.critical`, `criticalOf`), y el suceso del ataque lo lleva (`CombatInfo.critical`) para la prevision y el tablero |
 | `weather` | `weather` | acierto, lo que se puede gastar al moverse, el radio de vision, el cambio de clima con el dia y el clima del primer dia (`matchSetup`) |
 | `buildingIncome` | `incomeScale` > 0 | lo que pagan los edificios al acabar la ronda (la cura encima es de todas las partidas: `repair`, en `ROUND_PHASES`) |
 | `upkeep` | `upkeep` > 0 | pagar el mantenimiento al acabar la ronda |

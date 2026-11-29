@@ -15,11 +15,15 @@ export interface MatchSettings {
   counterattack: boolean;
   /**
    * Como sale el daño (DAMAGE_MODELS, damage.ts): 'shotByShot' = la tirada original, un disparo por
-   * punto de vida; 'spread' = el daño esperado +- `damageSpread`.
+   * punto de vida; 'spread' = el daño esperado +- `damageSpread`; 'steady' = el daño firme: el esperado
+   * mas una pizca de suerte a favor (`damageLuck`), y la proteccion del terreno cuenta segun la vida
+   * que le queda al defensor.
    */
   damageModel: DamageModelId;
   /** [CAMBIO] Con el modelo 'spread': cuanto se aparta el daño del esperado, en tanto por uno (0.1 = 10 %). */
   damageSpread: number;
+  /** [CAMBIO] Con el modelo 'steady': el daño de mas que puede salir, como mucho, en tanto por uno de la vida del atacante (0.09 = hasta 9 de 100). */
+  damageLuck: number;
   /** Puntos de captura de un edificio y de la Base. */
   capturePoints: number;
   hqCapturePoints: number;
@@ -37,6 +41,11 @@ export interface MatchSettings {
   bounty: number;
   /** [CAMBIO] Flanqueo: acierto extra contra una unidad que ya ha recibido un ataque ese dia (0 = sin flanqueo). */
   flankBonus: number;
+  /**
+   * [CAMBIO] Criticos: daño de mas, en tanto por uno, al atacar con ventaja tactica: en pinza (una unidad
+   * tuya o aliada al otro lado del enemigo) o desde dos niveles mas arriba (0 = sin criticos).
+   */
+  criticalBonus: number;
   /** [CAMBIO] Una unidad que ha recibido un ataque ese dia no se cura en los edificios al acabarlo. */
   noHealUnderFire: boolean;
   /** Se puede pasar por casillas de unidades propias (sin terminar en ellas). */
@@ -65,4 +74,4 @@ export interface MatchSettings {
 }
 
 /** Los modelos de daño que hay (cada uno es una entrada de DAMAGE_MODELS, damage.ts). */
-export type DamageModelId = 'shotByShot' | 'spread';
+export type DamageModelId = 'shotByShot' | 'spread' | 'steady';

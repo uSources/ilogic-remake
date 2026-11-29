@@ -18,6 +18,7 @@ const SWITCHED_OFF: Partial<Record<RuleModuleId, Partial<MatchSettings>>> = {
   abilities: { abilities: false },
   veterancy: { veterancy: false },
   flank: { flankBonus: 0 },
+  critical: { criticalBonus: 0 },
   weather: { weather: false },
   buildingIncome: { incomeScale: 0 },
   upkeep: { upkeep: 0 },
@@ -69,7 +70,9 @@ describe('modulos de reglas (RULE_MODULES)', () => {
     const s = blankState(DEFAULTS);
     const expected = RULE_MODULES.filter((module) => module.isOn(s.settings)).flatMap((module) => module.hooks.hitModifiers ?? []);
     expect(hooksOf(s, 'hitModifiers')).toEqual(expected);
-    const plain = blankState(settingsWith(defaultContent(), { abilities: false, veterancy: false, flankBonus: 0, weather: false }));
+    const plain = blankState(
+      settingsWith(defaultContent(), { abilities: false, veterancy: false, flankBonus: 0, criticalBonus: 0, weather: false }),
+    );
     expect(hooksOf(plain, 'hitModifiers')).toEqual([]);
   });
 
