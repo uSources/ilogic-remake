@@ -7,7 +7,7 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
-## [Sin publicar]
+## [0.19.0] - 2026-11-29 — Toda la interfaz, con el diseño del menú
 
 ### Novedades
 - **La partida en línea suena**: cuando alguien entra en tu sala y cuando empieza la partida, así te enteras aunque estés esperando en otra pestaña; y cuando la conexión se corta un rato, vuelve o se pierde. Mientras todo va bien, silencio.
