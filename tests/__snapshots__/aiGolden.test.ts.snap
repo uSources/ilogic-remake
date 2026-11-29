@@ -6,8 +6,8 @@ exports[`IA: partidas de referencia > semilla 1 1`] = `
   "events": 715,
   "last": {
     "army": [
-      85665,
-      20715,
+      73995,
+      20360,
     ],
     "buildings": [
       15,
@@ -15,12 +15,12 @@ exports[`IA: partidas de referencia > semilla 1 1`] = `
     ],
     "day": 26,
     "funds": [
-      4700,
-      4775,
+      24225,
+      3825,
     ],
     "units": [
-      11,
-      8,
+      14,
+      4,
     ],
   },
   "reason": "timeout",
@@ -31,24 +31,24 @@ exports[`IA: partidas de referencia > semilla 1 1`] = `
 exports[`IA: partidas de referencia > semilla 2 1`] = `
 {
   "days": 26,
-  "events": 767,
+  "events": 739,
   "last": {
     "army": [
-      39235,
-      40650,
+      71420,
+      31725,
     ],
     "buildings": [
-      13,
-      7,
+      12,
+      8,
     ],
     "day": 26,
     "funds": [
-      28425,
-      9950,
+      8750,
+      4525,
     ],
     "units": [
       13,
-      8,
+      7,
     ],
   },
   "reason": "timeout",
@@ -59,24 +59,24 @@ exports[`IA: partidas de referencia > semilla 2 1`] = `
 exports[`IA: partidas de referencia > semilla 3 1`] = `
 {
   "days": 26,
-  "events": 696,
+  "events": 671,
   "last": {
     "army": [
-      19350,
-      61680,
+      8425,
+      64095,
     ],
     "buildings": [
-      7,
-      13,
+      8,
+      9,
     ],
     "day": 26,
     "funds": [
-      2725,
-      7525,
+      6725,
+      11850,
     ],
     "units": [
-      8,
-      13,
+      3,
+      11,
     ],
   },
   "reason": "timeout",
