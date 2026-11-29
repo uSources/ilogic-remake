@@ -1,18 +1,7 @@
 /**
- * Las piezas de la interfaz "caja de juguete" (docs/ESTETICA.md, "Interfaz") que quedan: la pastilla
- * (el reloj del turno por la red) y la calavera de pixel. Lo demas de la partida va ya en fichas
- * oscuras de texto. Estilo en styles/base/toy.css.
+ * La pieza que queda de la interfaz "caja de juguete": la calavera de pixel. Lo demas va en fichas
+ * oscuras de texto (styles/base/panel.css).
  */
-import type { ComponentChildren, HTMLAttributes } from 'preact';
-
-/** Pastilla: el reloj del turno por la red. Lo de dentro lo pone quien la usa. */
-export function Pill({ cls = '', children, ...events }: { cls?: string; children: ComponentChildren } & HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div class={`pill ${cls}`} {...events}>
-      {children}
-    </div>
-  );
-}
 
 /** Una calavera de pixel (8 x 8), del color del texto: «puede caer». */
 const SKULL_PIXELS = ['.######.', '########', '##..#..#', '##..#..#', '########', '.##.##.#', '..#####.', '..#.#.#.'];

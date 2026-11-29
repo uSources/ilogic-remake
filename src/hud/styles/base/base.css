@@ -1,5 +1,5 @@
-/* Letras, colores (variables), pagina y #hud. Estetica "caja de juguete" (docs/ESTETICA.md, "Interfaz"):
-   fichas redondeadas de plastico, borde oscuro, sombra dura, base crema y colores de bando. */
+/* Letras, colores (variables), pagina y #hud. La interfaz (docs/ESTETICA.md, "Interfaz"): texto claro
+   sobre el tablero y fichas oscuras translucidas, con el oro y los colores de bando. */
 
 /* Letras redondas (licencia OFL, fonts/*-OFL.txt), dentro del proyecto: el juego va en un solo HTML y
    sin red. Fredoka para titulos, botones y cifras; Nunito para el texto. Solo el alfabeto latino. */
@@ -22,14 +22,11 @@
   font-display: block;
 }
 :root {
-  /* Tinta: bordes, sombras y texto. Crema: el plastico de las fichas. */
+  /* Tinta: el fondo de la pagina y de los mapas pequeños, y el texto sobre el oro. El claro: el texto
+     sobre la ficha oscura. Y el blanco de los botones. */
   --ink: #2b2240;
   --panel: #fff7e8;
   --hi: #ffffff;
-  --lo: #eadcc0;
-  --slot: #f2e5ca;
-  --text: #2b2240;
-  --muted: #7a6e8e;
   /* Bando propio (y botones principales) y bando enemigo (y peligro). */
   --blue: #2f86f6;
   --blue-btn: #3d8bff;
@@ -38,12 +35,9 @@
   --red: #ef4b43;
   --red-soft: #ff7a73;
   --red-btn: #f0544a;
-  --red-hi: #ff8a82;
   --red-lo: #b3302a;
-  --gold: #b97800;
   --green: #36b45a;
-  --sel: #d6e6ff;
-  /* Inicio, sobre la noche y el tablero 3D que gira: textos claros y un oro mas vivo que --gold. */
+  /* Inicio, sobre la noche y el tablero 3D que gira: textos claros y el oro. */
   --night: #171b24;
   --night-veil: color-mix(in srgb, var(--veil-ink) 92%, transparent);
   --menu-gold: #f5c04a;
@@ -55,6 +49,14 @@
   --menu-good: #6fdc8c;
   /* La tinta de las fichas oscuras (la pausa, «Cómo va», el bocadillo): se mezcla con transparencia. */
   --menu-ink: #0e1118;
+  /* La ficha oscura: translucida sobre el tablero (la del menu) o casi opaca (el bocadillo, lo que se
+     lee encima de la partida); su raya, y lo que va dentro algo mas claro (normal, señalado y pulsado). */
+  --card: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  --card-solid: color-mix(in srgb, var(--menu-ink) 86%, transparent);
+  --card-line: color-mix(in srgb, var(--panel) 14%, transparent);
+  --card-raise: color-mix(in srgb, var(--panel) 7%, transparent);
+  --card-hover: color-mix(in srgb, var(--panel) 14%, transparent);
+  --card-radius: 18px;
   /* Lo que ya no esta (la vida que le faltaba a una unidad), apenas marcado sobre la ficha oscura. */
   --menu-empty: rgba(255, 247, 232, 0.15);
   /* La sombra dura del texto claro sobre el tablero (titulos, notas): mas o menos fuerte. */
@@ -76,11 +78,8 @@
   /* El azul y el rojo hondos de «¡Rival encontrado!» (cada bando, media pantalla). */
   --blue-deep: #1d3a6e;
   --red-deep: #6e1f1d;
-  /* Oro claro (lo que se gana, lo nuevo), verde suave de «Nuevo», rojos claros de un aviso y la chapa amarilla de «te toca». */
+  /* Oro claro (lo que se gana, las teclas), el rojo claro de un aviso y el amarillo de «te toca». */
   --gold-light: #ffd76a;
-  --good-soft: #dff5e4;
-  --good-soft-lo: #b9e3c4;
-  --red-pale: #ffe1de;
   --red-light: #ffb0ab;
   --alert: #ffd23f;
   /* El carril del reloj del turno por la red (lo que ya ha pasado). */
@@ -88,21 +87,14 @@
   /* Lo que no se puede ahora (una entrada apagada): el titulo en gris y el porque debajo, algo mas claro. */
   --menu-off: #8a82a0;
   --menu-off-note: #9a91ad;
-  /* Paginas del menu (Novedades, Aprender, Opciones): la noche casi tapa el tablero; fichas crema con
-     sombra negra, su etiqueta en ocre y el texto de leer un poco mas suave que la tinta. */
+  /* Paginas del menu (Novedades, Aprender, Opciones): la noche casi tapa el tablero; las rayas entre
+     versiones, su fecha y el fondo de un retrato. */
   --page-veil: color-mix(in srgb, var(--veil-ink) 90%, transparent);
-  --card-shadow: 0 6px 0 #000;
-  --eyebrow: #8a5a00;
-  --reading: #3b3352;
   --menu-line: #3a3550;
   --menu-date: #8a82a0;
   --unit-slot: #26324d;
-  /* Forma de las fichas: radio, grosor del borde y la sombra dura de plastico. */
-  --radius: 16px;
+  /* El radio de lo pequeño (botones, campos, teclas). */
   --radius-sm: 10px;
-  --outline: 3px;
-  --lift: 0 4px 0 var(--ink);
-  --lift-pressed: 0 1px 0 var(--ink);
   --display: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
   --body: 'Nunito', ui-rounded, system-ui, sans-serif;
   color-scheme: light;
@@ -130,7 +122,7 @@ body {
   inset: 0;
   pointer-events: none;
   font-family: var(--body);
-  color: var(--text);
+  color: var(--panel);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   user-select: none;

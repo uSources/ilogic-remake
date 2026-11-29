@@ -50,7 +50,7 @@ export interface WeatherVM {
  */
 export type TurnClockMood = 'calm' | 'hurry' | 'waiting';
 
-/** El reloj del turno de una partida en linea con reloj (la pastilla bajo el dia). */
+/** El reloj del turno de una partida en linea con reloj (la ficha oscura bajo el dia). */
 export interface TurnClockVM {
   /** Lo que queda: «1:26» (en un turno de horas, «23:59:12»). */
   time: string;

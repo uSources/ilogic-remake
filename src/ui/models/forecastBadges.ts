@@ -12,7 +12,7 @@ export const RISKY_COUNTER = 0.2;
 /** Por debajo de esta probabilidad no se dice que puede caer. */
 export const MENTION_DEATH = 0.01;
 
-/** El color de una chapa: crema, dorada (lo mas probable es destruirlo) o roja (tu unidad puede caer). */
+/** El color de una chapa: clara, dorada (lo mas probable es destruirlo) o roja (tu unidad puede caer). */
 export type BadgeTone = 'plain' | 'gold' | 'danger';
 
 export interface BadgeLook {

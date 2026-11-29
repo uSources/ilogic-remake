@@ -10,7 +10,7 @@
   margin-left: -1px;
   border-radius: 2px;
   background: var(--stem-color);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  box-shadow: 0 0 0 1.5px var(--card);
   pointer-events: none;
   transform-origin: 50% 100%;
   animation: callout-stem 0.12s ease-out both;
@@ -30,7 +30,7 @@
   border-radius: 50%;
   background: var(--stem-color);
   box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--menu-ink) 60%, transparent),
+    0 0 0 1.5px var(--card),
     0 0 0 5px color-mix(in srgb, var(--stem-color) 30%, transparent);
 }
 .callout-stem.below {
@@ -56,7 +56,7 @@
   max-height: calc(100dvh - 120px);
   padding: 12px 20px 14px 10px;
   border-radius: 16px;
-  background: color-mix(in srgb, var(--menu-ink) 86%, transparent);
+  background: var(--card-solid);
   backdrop-filter: blur(8px);
   box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow-ink) 35%, transparent);
   color: var(--panel);

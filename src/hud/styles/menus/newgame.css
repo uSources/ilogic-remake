@@ -1,7 +1,7 @@
 /* Escaramuza y «Crear sala» (NewGame.tsx, Online.tsx), y lo que comparten con Opciones (los
    botones de varias opciones, `seg`) y con el cambio de jugador (`px-btn start`). */
 .bad-note {
-  color: var(--red-soft);
+  color: var(--menu-danger);
   font-size: 14px;
 }
 .seg-row {
@@ -11,34 +11,38 @@
   gap: 10px;
   padding: 4px 6px;
   flex-wrap: wrap;
+  border-radius: var(--radius-sm);
 }
 .seg-row.sel {
-  background: var(--sel);
+  background: var(--card-raise);
 }
 .seg-label {
   font-size: 15px;
+  color: var(--menu-title);
 }
 .seg-row.sel .seg-label {
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .seg {
   display: flex;
-  border: 3px solid var(--ink);
+  gap: 2px;
+  padding: 2px;
   border-radius: var(--radius-sm);
+  background: var(--card-raise);
 }
 .seg button {
   padding: 5px 8px;
   border: 0;
-  border-left: 2px solid var(--ink);
-  background: var(--slot);
-  color: var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: var(--menu-note);
   font-family: var(--body);
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
-.seg button:first-child {
-  border-left: 0;
+.seg button:hover {
+  color: var(--panel);
 }
 .seg button.on {
   background: var(--blue-btn);
@@ -123,7 +127,7 @@
   padding: 0 12px;
   border: 2px solid color-mix(in srgb, var(--panel) 20%, transparent);
   border-radius: 10px;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
   color: var(--panel);
   font-family: var(--display);
   font-weight: 700;

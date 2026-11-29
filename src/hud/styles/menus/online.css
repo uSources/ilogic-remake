@@ -1,14 +1,12 @@
 /* Jugar en línea, como Escaramuza (MenuScreen.tsx, screen.css): a la izquierda la lista de texto y a
    la derecha, en su ficha oscura, «Mis partidas» (el menu) o los equipos (la sala, buscando rival),
-   bajo la pastilla de la conexion. Crear sala usa las piezas de Escaramuza (newgame.css). */
-/* Lo que ha fallado: una pastilla roja oscura encima de la lista */
+   bajo como va la conexion. Crear sala usa las piezas de Escaramuza (newgame.css). */
+/* Lo que ha fallado: en rojo encima de la lista, con la sombra dura de los textos del menu. */
 .on-problem {
   margin: 0;
   width: auto;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--menu-danger) 18%, var(--menu-ink));
   color: var(--menu-danger);
+  text-shadow: 0 2px 0 var(--menu-drop);
   font-weight: 800;
   font-size: 15px;
   text-align: center;
@@ -59,7 +57,7 @@
   border: none;
   border-bottom: 3px solid var(--menu-gold);
   border-radius: 8px 8px 0 0;
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
   font-family: var(--display);
   font-weight: 600;
   font-size: 24px;
@@ -109,8 +107,8 @@
   justify-content: space-between;
 }
 .on-turn-count {
-  padding: 2px 9px;
-  border-radius: 999px;
+  padding: 2px 8px;
+  border-radius: 6px;
   background: var(--red);
   font-size: 12px;
   font-weight: 800;
@@ -235,7 +233,7 @@
     width: 100%;
     align-items: stretch;
   }
-  .on-side .conn-pill {
+  .on-side .conn-status {
     align-self: flex-start;
   }
   .on-join {
@@ -263,7 +261,7 @@
   justify-content: center;
   border-radius: 10px 10px 0 0;
   border-bottom: 3px solid var(--menu-gold);
-  background: color-mix(in srgb, var(--menu-ink) 60%, transparent);
+  background: var(--card);
   font-family: var(--display);
   font-weight: 700;
   font-size: 36px;
@@ -358,10 +356,7 @@
 }
 .on-seat-tag {
   flex: none;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--menu-good) 20%, transparent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--menu-good);
 }

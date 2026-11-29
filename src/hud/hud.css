@@ -1,4 +1,4 @@
-/* Interfaz "caja de juguete" (docs/ESTETICA.md, "Interfaz"): fichas redondeadas, letra redonda. */
+/* La interfaz (docs/ESTETICA.md, "Interfaz"): texto claro sobre el tablero, fichas oscuras, letra redonda. */
 
 /* La hoja va por partes en styles/ (una por panel o pantalla). El orden de los @import es el orden
    de la cascada de la hoja original: una regla de abajo gana a una de arriba con la misma
@@ -17,7 +17,6 @@
 @import './styles/game/side.css';
 @import './styles/overlays/help.css';
 @import './styles/base/touch.css';
-@import './styles/legacy.css';
 @import './styles/game/mission.css';
 @import './styles/base/reduce-motion.css';
 @import './styles/menus/common.css';

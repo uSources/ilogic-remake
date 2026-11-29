@@ -88,16 +88,9 @@ html.reduce-motion #game.menu-stage canvas {
   flex: none;
   filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--shadow-ink) 50%, transparent));
 }
-/* Te toca en una partida en linea: la chapa amarilla de «¡Te toca!» (la de los numeros, toy.css). */
+/* Te toca en una partida en linea: «¡Te toca!» en el amarillo de aviso, debajo de «En línea». */
 .home .text-entry.urgent .text-entry-note {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 1px 10px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--alert);
-  color: var(--ink);
-  text-shadow: none;
+  color: var(--alert);
 }
 .home-foot {
   display: flex;
@@ -114,16 +107,16 @@ html.reduce-motion #game.menu-stage canvas {
   padding: 6px 10px;
   font-family: var(--display);
   font-size: 14px;
-  color: var(--muted);
+  color: var(--menu-note);
   cursor: pointer;
   text-shadow: 1px 1px 0 var(--shadow-ink);
 }
 .link:hover,
 .link.sel {
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .link.sel {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--menu-gold);
 }
 .credits-box {
   position: absolute;

@@ -13,7 +13,7 @@ import { imgUrl } from '../../assets';
 import { t } from '../../settings';
 import type { ArmyPaint } from '../common/Army';
 import { Btn } from '../common/buttons';
-import { ConnectionPill, type ConnectionState } from '../common/ConnectionPill';
+import { ConnectionStatus, type ConnectionState } from '../common/ConnectionStatus';
 import { ChoiceEntry } from './ChoiceEntry';
 import { MenuScreen } from './MenuScreen';
 import { TextEntry } from './TextEntry';
@@ -60,7 +60,7 @@ function Problem({ online }: { online: OnlineVM }) {
 
 // --- El menu -----------------------------------------------------------------------------------------
 
-/** La pastilla de la conexion del menu: esperando al servidor, o si contesta (sin salas que mirar, nada). */
+/** Como va la conexion en el menu: esperando al servidor, o si contesta (sin salas que mirar, nada). */
 function menuConnection(online: OnlineVM): Connection | null {
   if (online.busy) return { state: 'connecting', text: t('onlineConnecting') };
   if (online.server === 'online') return { state: 'online', text: t('onlineOnline') };
@@ -162,7 +162,7 @@ function RoomsCard({ online }: { online: OnlineVM }) {
 /** La conexion del menu, si hay algo que decir de ella. */
 function MenuConnection({ online }: { online: OnlineVM }) {
   const connection = menuConnection(online);
-  return connection && <ConnectionPill state={connection.state} text={connection.text} />;
+  return connection && <ConnectionStatus state={connection.state} text={connection.text} />;
 }
 
 /**
@@ -389,7 +389,7 @@ const lobbyNote = (online: OnlineVM, lobby: OnlineLobbyVM): string => (online.bu
 function LobbySide({ lobby, seats = lobby.seats }: { lobby: OnlineLobbyVM; seats?: readonly OnlineSeatVM[] }) {
   return (
     <div class="on-side">
-      <ConnectionPill state={lobby.linkState} text={lobby.connection} />
+      <ConnectionStatus state={lobby.linkState} text={lobby.connection} />
       <SeatsCard seats={seats} />
     </div>
   );
