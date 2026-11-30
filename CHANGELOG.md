@@ -7,7 +7,7 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
-## [Sin publicar]
+## [0.20.0] - 2026-11-30 — Escenas de combate y el daño firme
 
 ### Cambios de juego
 - **Combate nuevo, el daño firme**: un ataque hace casi lo que dice la previsión. Cuanta más vida tiene tu unidad, más daño hace, con un poco de suerte a favor (hasta un 9 % más), y se acabaron los ataques que fallaban todo. El bosque, la montaña y los edificios protegen según la vida que le queda al defensor: a una unidad casi destruida apenas la salvan.
