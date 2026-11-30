@@ -5,11 +5,12 @@ import type { HelpCatalog, HelpRules, RuleFacts } from '../i18n/help';
 import { settings } from '../settings';
 import { currentKeyLabels } from './keyLabels';
 
-/** Las unidades, terrenos y edificios del contenido, en su orden. */
+/** Las unidades, terrenos, edificios y tipos de movimiento del contenido, en su orden. */
 const catalogOf = (content: HelpCatalog) => ({
   units: content.units.list,
   terrain: content.terrain.list,
   buildings: content.buildings.list,
+  movements: content.movements.list,
 });
 
 /** La ayuda en una partida: sus ajustes y los modulos que lleva de verdad (los del juego y los de su modo). */

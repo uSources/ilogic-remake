@@ -22,6 +22,11 @@ describe('la ficha de cada unidad (Aprender, «Unidades»)', () => {
     expect(jeep.kind).toBe('Vehículos');
   });
 
+  it('los tipos de movimiento salen del contenido que cuenta la ayuda (el de la partida, con una mision que los cambie)', () => {
+    const renamed = rules.movements.map((type) => (type.id === 'vehicle' ? { ...type, name: { es: 'Ruedas', en: 'Wheels' } } : type));
+    expect(sheetOf('Car', { ...rules, movements: renamed }).kind).toBe('Ruedas');
+  });
+
   it('como ataca: hasta donde, si puede moverse y disparar y a que tipos; o que no ataca', () => {
     expect(sheetOf('Artillery').attack).toEqual([
       'Dispara de 3 a 5 casillas',

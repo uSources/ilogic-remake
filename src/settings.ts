@@ -138,6 +138,10 @@ export function t(key: TextKey): string {
   return TEXTS[settings.lang][key];
 }
 
+/** Un texto con huecos (`{clave}`) rellenos: `fillIn(t('sheetRange'), { a: 2, b: 3 })`. */
+export const fillIn = (text: string, values: Readonly<Record<string, string | number>>): string =>
+  Object.entries(values).reduce((line, [key, value]) => line.replace(`{${key}}`, String(value)), text);
+
 /**
  * El nombre en el idioma elegido de un tipo del contenido (unidad, edificio, terreno, clima, tema,
  * general): el de src/core/content/*.json, p. ej. `nameOf(unitTypeOf(s, unit))`.
