@@ -228,6 +228,25 @@ describe('LobbyScreen', () => {
     expect(lobby.vm()).toBeNull();
   });
 
+  it('cancelar la busqueda vuelve al menu aunque, mientras se cierra la sala, llegue otra respuesta del vestibulo', async () => {
+    let answerCancel: (isClosed: boolean) => void = () => {};
+    lobby = new LobbyScreen({ ...screens(), cancelSearch: () => new Promise((answer) => (answerCancel = answer)) });
+    lobby.join(CODE, 'ficha-0', 2, { seat: 0, team: 0, search: 'live' });
+    FakeSocket.last?.reply(welcome);
+    unanswered.shift()?.(waitingRoom);
+    await settle();
+
+    lobby.pick('cancelSearch');
+    await settle(POLL_MS);
+    unanswered.shift()?.(waitingRoom);
+    await settle();
+    answerCancel(true);
+    await settle();
+
+    expect(asked).toEqual(['menu']);
+    expect(lobby.vm()).toBeNull();
+  });
+
   it('suena cuando entra alguien mas; ni con quien ya estaba al llegar ni con la propia conexion', async () => {
     lobby.join(CODE, 'ficha-0', 3, { seat: 0, team: 0 });
     FakeSocket.last?.reply(welcome);

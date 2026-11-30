@@ -7,6 +7,16 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
+## [Sin publicar]
+
+### Arreglos
+- «Cancelar búsqueda» vuelve siempre al menú. Antes, a veces se quedaba en «Buscando rival…», desconectado y con el aviso «No hay ninguna partida con ese código», aunque la búsqueda sí se había cancelado.
+
+<!-- en -->
+
+### Fixes
+- "Cancel search" always goes back to the menu. Before, it sometimes stayed on "Looking for an opponent…", disconnected and with the "There is no game with that code" notice, although the search had been cancelled.
+
 ## [0.19.0] - 2026-11-29 — Toda la interfaz, con el diseño del menú
 
 ### Novedades
