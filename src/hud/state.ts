@@ -114,6 +114,10 @@ export interface UIState {
   help: boolean;
   /** El tema de Aprender que se lee (HELP_TOPICS). */
   helpTopic: HelpTopic;
+  /** En «Unidades», la unidad cuya ficha se ve (su id; null: la primera). */
+  helpUnit: string | null;
+  /** Lo que mueven ↑ ↓ en Aprender: los temas o, en «Unidades», la lista de unidades. */
+  helpFocus: 'topics' | 'units';
   notes: NotesVM | null;
   /** Hay notas de parche sin leer. */
   newsBadge: boolean;
@@ -189,6 +193,8 @@ export const initialState: UIState = {
   minimapView: { x: 0, y: 0, w: 0, h: 0 },
   help: false,
   helpTopic: 'goal',
+  helpUnit: null,
+  helpFocus: 'topics',
   notes: null,
   newsBadge: false,
   updateAvailable: null,

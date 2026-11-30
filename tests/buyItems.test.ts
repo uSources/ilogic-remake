@@ -6,7 +6,8 @@ import { teamState } from '@core/teams';
 import type { MenuItemVM } from '../src/hud/store';
 import { t } from '../src/settings';
 import { unitIconKey } from '../src/ui/sprites';
-import { aboutUnit, buyItem, strongAgainst, weakAgainst } from '../src/view3d/systems/turn/buyItems';
+import { aboutUnit, buyItem } from '../src/view3d/systems/turn/buyItems';
+import { strongAgainst, weakAgainst } from '../src/ui/hudModels';
 import { blankState, PLAYER, unitTypeNamed } from './helpers';
 
 /** La compra en una fabrica (systems/turn/buyItems.ts): que sale en la lista, que sale apagado, con cuanto te quedas y de que va cada una. */
@@ -72,9 +73,10 @@ describe('de que va cada unidad', () => {
   it('no se cuenta a si misma y como mucho dice tres', () => {
     const s = blankState();
     const tank = unitTypeNamed('Tank');
-    expect(strongAgainst(s, tank)).not.toContain(tank);
-    expect(weakAgainst(s, tank)).not.toContain(tank);
-    expect(strongAgainst(s, unitTypeNamed('Soldier')).length).toBeLessThanOrEqual(3);
+    const units = s.content.units.list;
+    expect(strongAgainst(units, tank)).not.toContain(tank);
+    expect(weakAgainst(units, tank)).not.toContain(tank);
+    expect(strongAgainst(units, unitTypeNamed('Soldier')).length).toBeLessThanOrEqual(3);
   });
 
   it('lo que no ataca no dice contra que es fuerte', () => {

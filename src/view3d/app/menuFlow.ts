@@ -110,7 +110,7 @@ export class MenuFlow {
       options: null,
       toast: null,
       banner: null,
-      helpRules: helpRulesForSettingsOnly(settingsWith(content), content.units.list),
+      helpRules: helpRulesForSettingsOnly(settingsWith(content), content),
     });
     this.home.open();
     this.openRoomFromHash();

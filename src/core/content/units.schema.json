@@ -36,6 +36,44 @@
               }
             }
           },
+          "lore": {
+            "type": "object",
+            "description": "Lo que cuenta Aprender de ella, en broma: su apodo («El Chulo») y una o dos frases de quien es. Toda unidad que se compra lleva el suyo.",
+            "required": ["nickname", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "nickname": {
+                "type": "object",
+                "required": ["es", "en"],
+                "additionalProperties": false,
+                "properties": {
+                  "es": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "text": {
+                "type": "object",
+                "required": ["es", "en"],
+                "additionalProperties": false,
+                "properties": {
+                  "es": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "en": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
           "cost": {
             "type": "integer",
             "minimum": 1,

@@ -22,6 +22,37 @@ export interface UnitCardVM {
   name: string;
   cost: string;
   stats: StatChipVM[];
+  /** Su apodo («El Chulo») y quien es, en broma; null si no tiene. */
+  lore: { nickname: string; text: string } | null;
+}
+
+/** Otra unidad nombrada en una ficha (contra quien es fuerte o debil): su retrato y su nombre. */
+export interface UnitRefVM {
+  id: string;
+  icon: string;
+  name: string;
+}
+
+/** Una cosa que sabe hacer: su nombre y, si hace falta, lo que hace. */
+export interface UnitSkillVM {
+  name: string;
+  desc: string | null;
+}
+
+/**
+ * La ficha de una unidad en Aprender: quien es (su apodo y su historia), sus datos, como ataca y se
+ * mueve, lo que sabe hacer y contra quien es fuerte y debil. Cada lista, ya en frases.
+ */
+export interface UnitSheetVM extends UnitCardVM {
+  /** Su tipo de movimiento: «Infantería», «Vehículos», «Aviones»... */
+  kind: string;
+  /** Si ataca (si no, no se dice contra quien es fuerte). */
+  canAttack: boolean;
+  attack: string[];
+  moves: string[];
+  skills: UnitSkillVM[];
+  strong: UnitRefVM[];
+  weak: UnitRefVM[];
 }
 
 /**

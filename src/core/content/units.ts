@@ -4,7 +4,7 @@ import { type Checker, type Scope, checkSprites } from './check';
 import { ABILITY_KINDS, validateAbilityShape } from './abilities';
 import { MAX_LIFE } from '../data';
 import type { MovementDef, MovementMotion } from './movements';
-import type { AbilityDef, ContentContext, MoveType, Texts, UnitDef } from './types';
+import type { AbilityDef, ContentContext, MoveType, Texts, UnitDef, UnitLore } from './types';
 
 const LINKS_TO_BUILDINGS = ['builtAt', 'repairedAt'] as const;
 /** Lo que puede crecer o encoger un modelo en el tablero: nunca nada, como mucho el doble. */
@@ -21,9 +21,10 @@ export function validateUnits(units: readonly UnitDef[], context: ContentContext
   }
 }
 
-/** Nombre, precio, mando, movimiento, vision y si captura. */
+/** Nombre, su lore (si se compra), precio, mando, movimiento, vision y si captura. */
 function validateNumbers(scope: Scope, unit: UnitDef, context: ContentContext): void {
   scope.texts('name', unit?.name);
+  if (unit?.lore !== undefined || unit?.builtAt?.length) validateLore(scope, unit?.lore);
   scope.num('cost', unit?.cost, { min: 1, int: true });
   scope.num('command', unit?.command, { min: 1, max: 20, int: true });
   scope.num('move', unit?.move, { min: 0, max: 30, int: true });
@@ -31,6 +32,12 @@ function validateNumbers(scope: Scope, unit: UnitDef, context: ContentContext): 
   scope.known('movement', unit?.movement, context.movementIds, 'el movimiento ');
   scope.bool('captures', unit?.captures);
   if (unit?.modelSize !== undefined) scope.num('modelSize', unit.modelSize, MODEL_SIZE_LIMITS);
+}
+
+/** El apodo y el texto, en los dos idiomas: toda unidad que se compra lo lleva (sale en Aprender). */
+function validateLore(scope: Scope, lore: UnitLore | undefined): void {
+  scope.texts('lore.nickname', lore?.nickname);
+  scope.texts('lore.text', lore?.text);
 }
 
 /** Alcance y acierto contra cada unidad. */
@@ -95,6 +102,8 @@ export interface UnitAttack {
 export interface UnitType {
   readonly id: string;
   readonly name: Texts;
+  /** Su apodo y quien es, en broma (Aprender); null si no se compra y no lo tiene. */
+  readonly lore: DeepReadonly<UnitLore> | null;
   readonly cost: number;
   /** Puntos de mando que ocupa (regla commandPoints). */
   readonly command: number;
@@ -139,6 +148,7 @@ export function buildUnitTypes(units: readonly UnitDef[], movements: readonly Mo
   return units.map((definition) => ({
     id: definition.id,
     name: definition.name,
+    lore: definition.lore ?? null,
     cost: definition.cost,
     command: definition.command,
     move: definition.move,
