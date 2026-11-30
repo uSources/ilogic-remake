@@ -56,6 +56,12 @@ const RECOIL = { size: 0.1, out: 0.06, back: 0.22 };
 const FLINCH = { size: 0.14, tilt: 0.25, seconds: 0.3 };
 /** De donde salen y a donde van los disparos: desde la boca, y hasta fuera del cuadro (o desde fuera). */
 const OFF_FRAME = 9;
+/** Lo que tarda la vida en bajar hasta como queda, en segundos. */
+const DRAIN_SECONDS = 0.6;
+/** Una figura que cae (por lo que mide): salta hacia atras, se tumba casi del todo y se hunde, con su explosion. */
+const FALL = { seconds: 0.75, back: 0.35, hop: 0.2, sink: 0.5, tilt: 0.9, blastUp: 0.4, blast: 0.55 };
+/** Las dos mitades, en el orden en que se pintan. */
+const HALVES = ['left', 'right'] as const;
 const MUZZLE = { up: 0.42, ahead: 0.5 };
 const HIT_HEIGHT = 0.45;
 
@@ -87,6 +93,12 @@ const other = (half: BattleHalf): BattleHalf => (half === 'left' ? 'right' : 'le
 const isFriendly = (side: BattleFighter['side']): boolean => side === 'own' || side === 'ally';
 const smooth = (k: number): number => k * k * (3 - 2 * k);
 
+/** Lo que corta lo que quedaba de una escena saltada (o acabada): sus animaciones ya no tocan nada. */
+class Skipped extends Error {}
+const ignoreSkipped = (error: unknown): void => {
+  if (!(error instanceof Skipped)) throw error;
+};
+
 /** Lo que mide una figura: de lado a lado por el suelo (lo mas ancho) y de alto. */
 function sizeOf(object: THREE.Object3D): { size: number; height: number } {
   const box = new THREE.Box3().setFromObject(object);
@@ -106,6 +118,10 @@ export class BattleView implements Stage {
   private finish: (() => void) | null = null;
   private stopTicking: (() => void) | null = null;
   private readonly split = new SplitComposite();
+  /** La escena que se ve ahora: cuenta una mas al acabar cada una, y lo que quede de las de antes se corta. */
+  private scene = 0;
+  /** El color del filo de cada mitad, segun de quien sea. */
+  private edges: Record<BattleHalf, number> = { left: EDGE_BLUE, right: EDGE_RED };
 
   constructor(private readonly host: BattleViewHost) {
     host.world.addOverlay((renderer) => this.draw(renderer));
@@ -119,8 +135,12 @@ export class BattleView implements Stage {
   async play(script: BattleScript): Promise<void> {
     this.build(script);
     const skipped = new Promise<void>((resolve) => (this.finish = resolve));
-    await Promise.race([this.perform(script), skipped]);
-    this.teardown();
+    try {
+      await Promise.race([this.perform(script).catch(ignoreSkipped), skipped]);
+    } finally {
+      this.scene++;
+      this.teardown();
+    }
   }
 
   /** Se acaba ya (un clic, Esc o Enter): el tablero sigue con como ha quedado. */
@@ -137,8 +157,13 @@ export class BattleView implements Stage {
     this.opening = 0;
     this.elapsed = 0;
     this.stopped = 0;
+    this.edges = { left: this.edgeOf(script.left), right: this.edgeOf(script.right) };
     this.stopTicking = this.host.world.onFrame((seconds) => this.tick(seconds));
     this.showHud();
+  }
+
+  private edgeOf(fighter: BattleFighter): number {
+    return isFriendly(fighter.side) ? EDGE_BLUE : EDGE_RED;
   }
 
   private sideOf(fighter: BattleFighter, half: BattleHalf): Side {
@@ -196,7 +221,7 @@ export class BattleView implements Stage {
 
   private async perform(script: BattleScript): Promise<void> {
     const { world } = this.host;
-    await world.animate(TIMES.open, (progress) => (this.opening = smooth(progress)));
+    await this.animate(TIMES.open, (progress) => (this.opening = smooth(progress)));
     world.hideMain = true;
     await this.wait(TIMES.settle);
     for (const blow of script.blows) {
@@ -205,21 +230,38 @@ export class BattleView implements Stage {
     }
     await this.wait(TIMES.hold);
     world.hideMain = false;
-    await world.animate(TIMES.close, (progress) => (this.opening = 1 - smooth(progress)));
+    await this.animate(TIMES.close, (progress) => (this.opening = 1 - smooth(progress)));
+  }
+
+  /**
+   * Una animacion de esta escena: si se salta antes de que acabe, deja de moverse y corta lo que venia
+   * detras (Skipped), para que no toque la siguiente.
+   */
+  private async animate(seconds: number, step: (progress: number) => void): Promise<void> {
+    const scene = this.scene;
+    await this.host.world.animate(seconds, (progress) => {
+      if (this.scene === scene) step(progress);
+    });
+    if (this.scene !== scene) throw new Skipped('escena saltada');
+  }
+
+  /** Algo que va por su cuenta (no se espera): si la escena se salta, se corta sin mas. */
+  private loose(task: Promise<unknown>): void {
+    task.catch(ignoreSkipped);
   }
 
   private wait(seconds: number): Promise<void> {
-    return this.host.world.animate(seconds, () => undefined);
+    return this.animate(seconds, () => undefined);
   }
 
   /** Un golpe: disparan las figuras de un lado (su camara se adelanta), llegan al otro, se sacuden, baja su vida y caen las que la pierden. */
   private async strike(blow: BattleBlow): Promise<void> {
     const shooter = this.sides.get(blow.from)!;
     const target = this.sides.get(other(blow.from))!;
-    void this.leanTo(shooter, 1);
+    this.loose(this.leanTo(shooter, 1));
     await this.fire(shooter);
     await this.wait(TIMES.crossing);
-    void this.leanTo(shooter, 0);
+    this.loose(this.leanTo(shooter, 0));
     await this.incoming(target);
     this.host.sounds.hit(target.fighter.unitType, blow.damage);
     target.punch = blow.critical ? PUNCH.critical : PUNCH.hit;
@@ -229,7 +271,7 @@ export class BattleView implements Stage {
     }
     this.hit = { half: other(blow.from), damage: blow.damage, critical: blow.critical, id: ++this.hits };
     this.showHud();
-    void this.impacts(target, !!blow.critical);
+    this.loose(this.impacts(target, !!blow.critical));
     if (blow.critical) await this.wait(TIMES.critStop);
     const lost = this.alive(target).slice(blow.figuresAfter);
     const standing = this.alive(target).slice(0, blow.figuresAfter);
@@ -245,13 +287,13 @@ export class BattleView implements Stage {
   }
 
   private fx(side: Side): FxHost {
-    return { layer: side.squad, animate: (seconds, step) => this.host.world.animate(seconds, step) };
+    return { layer: side.squad, animate: (seconds, step) => this.animate(seconds, step) };
   }
 
   /** La camara de una mitad se adelanta poco a poco hacia el enemigo (1) o vuelve (0). */
   private leanTo(side: Side, lean: number): Promise<void> {
     const from = side.lean;
-    return this.host.world.animate(LEAN_SECONDS, (progress) => (side.lean = from + (lean - from) * smooth(progress)));
+    return this.animate(LEAN_SECONDS, (progress) => (side.lean = from + (lean - from) * smooth(progress)));
   }
 
   /** Las figuras vivas de un lado disparan una detras de otra: fogonazo, retroceso y el disparo, que sale del cuadro. */
@@ -261,8 +303,8 @@ export class BattleView implements Stage {
       await this.wait(index * TIMES.volley);
       figure.model.glb?.play('fire');
       const muzzle = this.muzzleOf(side, figure);
-      void sparks(this.fx(side), muzzle, 0.45);
-      void this.recoil(side, figure);
+      this.loose(sparks(this.fx(side), muzzle, 0.45));
+      this.loose(this.recoil(side, figure));
       await projectile(this.fx(side), muzzle, muzzle.clone().setX(side.facing * OFF_FRAME), false);
     });
     await Promise.all(shots);
@@ -275,8 +317,8 @@ export class BattleView implements Stage {
   private async recoil(side: Side, figure: Figure): Promise<void> {
     const { object } = figure.model;
     const back = -side.facing * RECOIL.size * side.height;
-    await this.host.world.animate(RECOIL.out, (progress) => (object.position.x = figure.home.x + back * progress));
-    await this.host.world.animate(RECOIL.back, (progress) => (object.position.x = figure.home.x + back * (1 - smooth(progress))));
+    await this.animate(RECOIL.out, (progress) => (object.position.x = figure.home.x + back * progress));
+    await this.animate(RECOIL.back, (progress) => (object.position.x = figure.home.x + back * (1 - smooth(progress))));
   }
 
   /** Los disparos que llegan a las figuras vivas de un lado, desde fuera del cuadro, de donde esta el enemigo. */
@@ -304,7 +346,7 @@ export class BattleView implements Stage {
   private async flinch(side: Side, figure: Figure): Promise<void> {
     const { object } = figure.model;
     const back = -side.facing * FLINCH.size * side.height;
-    await this.host.world.animate(FLINCH.seconds, (progress) => {
+    await this.animate(FLINCH.seconds, (progress) => {
       const push = Math.sin(progress * Math.PI) * (1 - progress * 0.3);
       object.position.x = figure.home.x + back * push;
       object.rotation.x = -FLINCH.tilt * push;
@@ -314,7 +356,7 @@ export class BattleView implements Stage {
 
   /** La vida de un lado cuenta hacia abajo hasta como queda. */
   private drain(side: Side, blow: BattleBlow): Promise<void> {
-    return this.host.world.animate(0.6, (progress) => {
+    return this.animate(DRAIN_SECONDS, (progress) => {
       side.life = Math.round(blow.lifeBefore - (blow.lifeBefore - blow.lifeAfter) * progress);
       this.showHud();
     });
@@ -326,11 +368,11 @@ export class BattleView implements Stage {
     const { object } = figure.model;
     const home = figure.home;
     this.host.sounds.fall(side.fighter.unitType);
-    void explosion(this.fx(side), home.clone().setY(0.4 * side.height), home, 0.55);
-    await this.host.world.animate(0.75, (progress) => {
-      object.position.x = home.x - side.facing * 0.35 * side.height * smooth(progress);
-      object.position.y = Math.sin(progress * Math.PI) * 0.2 * side.height - progress * progress * 0.5 * side.height;
-      object.rotation.x = -smooth(progress) * (Math.PI / 2) * 0.9;
+    this.loose(explosion(this.fx(side), home.clone().setY(FALL.blastUp * side.height), home, FALL.blast));
+    await this.animate(FALL.seconds, (progress) => {
+      object.position.x = home.x - side.facing * FALL.back * side.height * smooth(progress);
+      object.position.y = (Math.sin(progress * Math.PI) * FALL.hop - progress * progress * FALL.sink) * side.height;
+      object.rotation.x = -smooth(progress) * (Math.PI / 2) * FALL.tilt;
     });
     object.visible = false;
   }
@@ -368,15 +410,14 @@ export class BattleView implements Stage {
     if (!this.isShowing || this.opening <= 0) return;
     const layout = this.split.layoutFor(renderer);
     renderer.setScissorTest(false);
-    for (const half of ['left', 'right'] as const) {
+    for (const half of HALVES) {
       const side = this.sides.get(half);
       if (!side) return;
       const view = layout.views[half];
       this.placeCamera(side, half, view.w / Math.max(view.h, 1));
       this.split.drawHalf(renderer, half, view, side.stage.scene, side.camera);
     }
-    const edgeOf = (half: BattleHalf) => (isFriendly(this.sides.get(half)!.fighter.side) ? EDGE_BLUE : EDGE_RED);
-    this.split.compose(renderer, layout, this.opening, { left: edgeOf('left'), right: edgeOf('right') });
+    this.split.compose(renderer, layout, this.opening, this.edges);
   }
 
   /** La camara de una mitad: se acerca con la escena, se adelanta al disparar, se acerca de golpe al recibir y tiembla con un critico. */

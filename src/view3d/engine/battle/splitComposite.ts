@@ -111,6 +111,9 @@ export class SplitComposite {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.Camera();
   private readonly size = new THREE.Vector2();
+  /** El reparto de la pantalla, que solo cambia al cambiar su tamaño. */
+  private layout: SplitLayout | null = null;
+  private layoutRatio = 0;
 
   constructor() {
     const target = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
@@ -142,10 +145,13 @@ export class SplitComposite {
   /** Como se parte ahora la pantalla del `renderer` (y deja las texturas a su tamaño). */
   layoutFor(renderer: THREE.WebGLRenderer): SplitLayout {
     renderer.getDrawingBufferSize(this.size);
-    for (const target of Object.values(this.targets)) {
-      if (target.width !== this.size.x || target.height !== this.size.y) target.setSize(this.size.x, this.size.y);
-    }
-    return splitLayout(this.size.x, this.size.y, renderer.getPixelRatio());
+    const ratio = renderer.getPixelRatio();
+    const target = this.targets.left;
+    if (this.layout && target.width === this.size.x && target.height === this.size.y && this.layoutRatio === ratio) return this.layout;
+    for (const half of Object.values(this.targets)) half.setSize(this.size.x, this.size.y);
+    this.layoutRatio = ratio;
+    this.layout = splitLayout(this.size.x, this.size.y, ratio);
+    return this.layout;
   }
 
   /** Pinta una mitad en su textura, en su sitio de la pantalla. */
