@@ -106,5 +106,5 @@ function renderPanels(panels: GamePanel[], s: UIState) {
 export function GameHud({ s }: { s: UIState }) {
   // Durante la escena de combate (overlays/Battle.tsx) la partida queda tapada: sus paneles no se ven
   // (se esconden, no se quitan: el minimapa y lo demas siguen como estaban al volver).
-  return <div class={`game-hud ${s.battle || s.closeup ? 'covered' : ''}`}>{renderPanels(GAME_PANELS, s)}</div>;
+  return <div class={`game-hud ${s.battle ? 'covered' : ''}`}>{renderPanels(GAME_PANELS, s)}</div>;
 }

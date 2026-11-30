@@ -77,8 +77,6 @@ export interface UIState {
   banner: (TurnBannerVM & { id: number }) | null;
   /** La escena de combate que se esta viendo (null si no hay). */
   battle: BattleVM | null;
-  /** La escena de combate de cerca: bandas negras y viñeta, y la interfaz de la partida escondida. */
-  closeup: boolean;
   end: {
     /** Como ha acabado para quien mira. */
     outcome: EndOutcome;
@@ -189,7 +187,6 @@ export const initialState: UIState = {
   toast: null,
   banner: null,
   battle: null,
-  closeup: false,
   weather: null,
   end: null,
   dayLimit: null,

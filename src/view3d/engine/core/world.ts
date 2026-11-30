@@ -100,6 +100,8 @@ export class World {
   private readonly silhouettes = new Silhouettes();
   /** Lo que se dibuja encima de la escena y de las siluetas, ya con su profundidad (contornos...). */
   private readonly overlays = new Set<Overlay>();
+  /** No se pinta la vista de siempre (algo la tapa entera: la escena de combate); las pasadas de encima, si. */
+  hideMain = false;
 
   constructor(private readonly parent: HTMLElement) {
     // Con stencil: lo usan las siluetas de las unidades tapadas (silhouettes.ts) y el contorno (unitOutline.ts).
@@ -208,8 +210,10 @@ export class World {
       this.placeFog();
       this.dome?.update(delta, this.camera.position);
       for (const listener of this.listeners) listener(delta);
-      this.renderer.render(this.scene, this.camera);
-      this.silhouettes.draw(this.renderer, this.scene, this.camera);
+      if (!this.hideMain) {
+        this.renderer.render(this.scene, this.camera);
+        this.silhouettes.draw(this.renderer, this.scene, this.camera);
+      }
       for (const overlay of this.overlays) overlay(this.renderer, this.scene, this.camera);
     });
   }

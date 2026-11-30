@@ -196,35 +196,3 @@
     top: 74%;
   }
 }
-
-/* La escena de combate de cerca (CinemaFrame): bandas negras que entran desde arriba y abajo y una viñeta
-   que oscurece los bordes; el tablero se ve en medio. */
-.cinema {
-  position: absolute;
-  inset: 0;
-  z-index: 40;
-  pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 45%, color-mix(in srgb, var(--scrim) 70%, transparent) 100%);
-  animation: battle-in 0.45s ease-out both;
-}
-.cinema-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 11vh;
-  background: var(--scrim);
-  animation: cinema-bar 0.45s ease-out both;
-}
-.cinema-bar.top {
-  top: 0;
-  transform-origin: top;
-}
-.cinema-bar.bottom {
-  bottom: 0;
-  transform-origin: bottom;
-}
-@keyframes cinema-bar {
-  from {
-    transform: scaleY(0);
-  }
-}

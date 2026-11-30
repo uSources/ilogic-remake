@@ -1,5 +1,5 @@
 /**
- * La escena de combate en una partida: une el motor (engine/battle, la escena a pantalla partida) con la
+ * La escena de combate en una partida: une el motor (engine/battle, la escena a pantalla partida sobre el tablero) con la
  * interfaz (UIState.battle), el sonido, el terreno de cada unidad y la opcion del jugador; y la salta
  * con un clic, Enter, Espacio o Esc mientras se ve (esas teclas no llegan al tablero).
  */
@@ -13,10 +13,7 @@ import { isFriendly, sideOf } from '../../ui/sides';
 import { BattleView } from '../engine/battle/battleView';
 import type { MatchScene } from '../engine/matchScene';
 import type { GlbLibrary } from '../engine/pieces/glbModels';
-import { pieceAt } from '../engine/terrain/pieces';
 import type { BattleLookup } from '../systems/battle/battleScript';
-import { CloseupCamera } from '../systems/battle/closeup';
-import type { CameraPose } from '../ports/camera';
 import { hitSound, shotSound, unitSounds } from '../systems/sound/soundCues';
 
 /** Las teclas que saltan la escena (las demas no hacen nada mientras se ve). */
@@ -50,6 +47,7 @@ export function startBattleScene(host: BattleSceneHost): BattleView {
   const motionOf = (unitType: string) => unitTypeOf(host.state(), { type: unitType }).motion;
   const view = new BattleView({
     world: host.scene.world,
+    board: host.scene.battleBoard,
     library: host.glbModels,
     hud: { show: (state) => ui.set({ battle: state && battleVM(state) }) },
     sounds: {
@@ -57,7 +55,6 @@ export function startBattleScene(host: BattleSceneHost): BattleView {
       hit: (unitType, damage) => host.sounds.play(hitSound(motionOf(unitType), damage)),
       fall: (unitType) => host.sounds.play(unitSounds(unitType, motionOf(unitType)).down),
     },
-    terrainOf: (fighter) => pieceAt(host.state(), fighter.at ?? host.scene.board.tileOf(fighter.uid) ?? { x: 0, y: 0 }),
   });
   skipOnInput(view);
   return view;
@@ -74,20 +71,6 @@ function skipOnInput(view: BattleView): void {
   };
   window.addEventListener('keydown', swallow, true);
   window.addEventListener('pointerdown', swallow, true);
-}
-
-/** La escena de combate de cerca: la camara de esta partida se acerca a las dos piezas, con las bandas y la viñeta. */
-export function startCloseup(scene: MatchScene, strategyPose: () => CameraPose): CloseupCamera {
-  return new CloseupCamera({
-    spotOf: (uid) => {
-      const piece = scene.board.pieceOf(uid);
-      return piece ? { x: piece.object.position.x, y: piece.object.position.y, z: piece.object.position.z } : null;
-    },
-    strategyPose,
-    override: (pose) => (scene.cinematicPose = pose),
-    animate: (seconds, step) => scene.world.animate(seconds, step),
-    frame: (on) => ui.set({ closeup: on }),
-  });
 }
 
 /** Como se nombra y de que lado es cada uno en la escena, para quien mira. */

@@ -1,16 +1,6 @@
 import { t } from '../../settings';
 import type { BattleSideVM, BattleVM } from '../store';
 
-/** La escena de combate de cerca: bandas negras arriba y abajo y los bordes oscurecidos, como en el cine. */
-export function CinemaFrame() {
-  return (
-    <div class="cinema" aria-hidden="true">
-      <i class="cinema-bar top" />
-      <i class="cinema-bar bottom" />
-    </div>
-  );
-}
-
 /** El nombre y la vida de una de las dos, arriba de su mitad: la barra se vacia con los golpes. */
 function SideBar({ side, half }: { side: BattleSideVM; half: 'left' | 'right' }) {
   return (

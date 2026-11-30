@@ -35,11 +35,15 @@ import type { GlbLibrary } from './pieces/glbModels';
 import { GroundMarks } from './pieces/groundMarks';
 import { Wrecks } from './pieces/wrecks';
 import type { BiomeLife } from './life/biomeLife';
+import type { BattleBoard } from './battle/battleView';
+import type { BattleFighter } from '../ports/battle';
 import { buildTerrain, type TerrainView } from './terrain/terrain';
 import { Surroundings } from './terrain/surroundings';
 
 /** Cuanto alrededor de lo que se mira hay clima y ambiente (motas, animalitos): un poco mas que lo que se ve. */
 const WEATHER_REACH = 0.9;
+/** Mientras se filma un combate, el clima y el ambiente llegan hasta aqui (casillas) de las dos unidades. */
+const FILMING_REACH = 5;
 /** Lo que alumbra la luz del sol alrededor del centro del mapa (por su lado mas largo). */
 const LIGHT_REACH = 0.75;
 /** Las esquinas de arriba de una casilla, desde su centro. */
@@ -234,6 +238,33 @@ export class MatchScene implements ScreenView {
     return this.terrain.life;
   }
 
+  /** Donde se pone lo que vive en el tablero (el clima, los animalitos) mientras se filma un combate; null: alrededor de la camara. */
+  private lifeFocus: Point3 | null = null;
+
+  /** El tablero para la escena de combate: donde esta cada unidad, lo que tapa, lo que se esconde y donde se vive. */
+  get battleBoard(): BattleBoard {
+    const marks = [this.highlights.object, this.threatLines.object, this.preview.object, this.intents.object, this.flags.object];
+    return {
+      spotOf: (fighter: BattleFighter) => {
+        const piece = this.board.pieceOf(fighter.uid);
+        return piece ? piece.object.position.clone() : this.board.groundOf(fighter.at ?? { x: 0, y: 0 });
+      },
+      isOnMap: (x, z) => isOnBoard(this.state, { x: Math.round(x), y: Math.round(z) }),
+      standsOnBuilding: (uid) => this.board.pieceOf(uid)?.standsOnBuilding ?? false,
+      occluders: [this.terrain.object, this.board.object],
+      hideForFilming: (uids) => {
+        const showPieces = this.board.hideForFilming(uids);
+        const wasVisible = marks.map((mark) => mark.visible);
+        for (const mark of marks) mark.visible = false;
+        return () => {
+          showPieces();
+          marks.forEach((mark, index) => (mark.visible = wasVisible[index]!));
+        };
+      },
+      focus: (spot) => (this.lifeFocus = spot),
+    };
+  }
+
   /** Llama a `listener` en cada fotograma; devuelve como dejar de llamarlo. */
   onFrame(listener: FrameListener): () => void {
     return this.world.onFrame(listener);
@@ -244,11 +275,7 @@ export class MatchScene implements ScreenView {
   }
 
   /** Un fotograma: la camara donde dice `pose` y todo lo que se mueve solo. */
-  /** Una pose que manda sobre la de la camara de estrategia (la escena de combate de cerca); null: ninguna. */
-  cinematicPose: CameraPose | null = null;
-
-  render(seconds: number, strategyPose: CameraPose): void {
-    const pose = this.cinematicPose ?? strategyPose;
+  render(seconds: number, pose: CameraPose): void {
     this.cameraView.place(pose);
     this.highlights.update(seconds);
     this.threatLines.update(seconds);
@@ -257,8 +284,8 @@ export class MatchScene implements ScreenView {
     this.board.update(seconds, this.world.camera.getWorldDirection(this.cameraForward));
     this.terrain.update(seconds);
     this.surroundings.update(seconds);
-    const { target } = this.cameraView;
-    const reach = pose.distance * WEATHER_REACH;
+    const target = this.lifeFocus ? new THREE.Vector3(this.lifeFocus.x, this.lifeFocus.y, this.lifeFocus.z) : this.cameraView.target;
+    const reach = this.lifeFocus ? FILMING_REACH : pose.distance * WEATHER_REACH;
     const viewportHeight = this.canvas.clientHeight;
     this.weather.update(seconds, target, reach, this.world.camera, viewportHeight);
     this.life.update(seconds, target, reach, this.world.camera, viewportHeight);

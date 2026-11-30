@@ -4,7 +4,7 @@ import type { MusicTrack } from '../audio/music';
 import { previewVolume } from '../audio/sfx';
 import { applyVolumes } from '../audio/volumeControl';
 import { LEVEL_STEP, MAX_LEVEL, VOLUME_CHANNELS, withLevel, withMuteToggled, type VolumeChannel, type Volumes } from '../audio/volumes';
-import { BATTLE_SCENES, BATTLE_STYLES, saveSettings, settings, t, UI_SCALES, type Settings, type TextKey } from '../settings';
+import { BATTLE_SCENES, saveSettings, settings, t, UI_SCALES, type Settings, type TextKey } from '../settings';
 import type { MenuCommand, MenuContext } from '../controls/menu';
 import { KEY_BINDING_IDS, keyConflict, withKeyBound, type KeyBindingId, type KeyConflict } from '../controls/keyboard';
 
@@ -21,7 +21,6 @@ interface Row<K extends keyof Settings = keyof Settings> {
 const onOff = (v: boolean) => (v ? t('on') : t('off'));
 const speed = (v: string) => t(`speed_${v}` as TextKey);
 const battleScenes = (v: string) => t(`battleScenes_${v}` as TextKey);
-const battleStyle = (v: string) => t(`battleStyle_${v}` as TextKey);
 const BOOL = [false, true] as const;
 const SPEEDS = ['normal', 'fast', 'instant'] as const;
 
@@ -40,7 +39,6 @@ const ROWS: Row[] = [
     values: BATTLE_SCENES,
     show: battleScenes,
   },
-  { key: 'battleStyle', group: 'optGroupGame', label: 'optBattleStyle', values: BATTLE_STYLES, show: battleStyle },
   { key: 'uiScale', group: 'optGroupScreen', label: 'optUiScale', values: UI_SCALES, show: (v) => `${Math.round((v as number) * 100)} %` },
   { key: 'reduceMotion', group: 'optGroupScreen', label: 'optReduceMotion', values: BOOL, show: onOff },
   { key: 'alwaysThreat', group: 'optGroupScreen', label: 'optAlwaysThreat', values: BOOL, show: onOff },

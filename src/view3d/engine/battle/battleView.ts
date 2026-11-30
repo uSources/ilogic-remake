@@ -1,9 +1,11 @@
 /**
- * La escena de combate (ports/battle.ts) en el motor: una escena 3D aparte que se pinta encima del
- * tablero partida en dos. A la izquierda el atacante y a la derecha quien recibe, cada uno con sus
- * figuras (una por cada 10 de vida) sobre un trozo de su terreno, mirandose de perfil. Se abre desde
- * el centro, se dispara por turnos (las figuras de quien dispara dan su golpe; en la otra mitad llegan
- * los proyectiles, saltan chispas y caen las figuras que pierden vida) y se cierra. Se salta con `skip`.
+ * La escena de combate (ports/battle.ts) en el motor, sobre el mapa de verdad: la pantalla se parte en
+ * dos y cada mitad es una camara pegada a una de las dos unidades, con todo lo que vive en el tablero
+ * alrededor (las casillas vecinas, los edificios, el cielo, el clima, los animalitos). Mientras dura,
+ * cada unidad es una escuadra en su casilla (una figura por cada 10 de vida) en vez de su pieza; se
+ * disparan de verdad de una casilla a la otra, y caen las figuras que pierden vida. Las camaras se
+ * acercan despacio, siguen el disparo, se acercan de golpe al recibir y tiemblan con los criticos.
+ * Donde se ponen las figuras y las camaras lo dice systems/battle/battleShots.ts; se salta con `skip`.
  */
 import * as THREE from 'three';
 import type {
@@ -16,44 +18,57 @@ import type {
   BattleSounds,
   BattleStage,
 } from '../../ports/battle';
+import type { Point3 } from '../../ports/camera';
+import { cameraSide, HALF_CAMERA, halfPose, inFrontOf, squadSlots, type HalfFraming } from '../../systems/battle/battleShots';
+import { ThreeCameraView } from '../camera/cameraView';
 import type { World } from '../core/world';
 import { explosion } from '../fx/explosion';
 import { projectile, sparks, type FxHost } from '../fx/fx';
 import type { GlbLibrary } from '../pieces/glbModels';
 import { ROTOR_SPEED, unitFigure, type UnitFigure } from '../pieces/unitPiece';
-import { terrainParts, tileNoise } from '../terrain/placed';
-import { tileTop, variantFiles, type TerrainPiece } from '../terrain/pieces';
-import { battleField, figureSlots, type FieldTile } from './battleField';
 
-/** Lo que necesita la escena: el mundo (su pintado y su reloj), los modelos, la interfaz, el sonido y el terreno de cada uno. */
+/** Lo que necesita la escena del tablero en el que se filma. */
+export interface BattleBoard {
+  /** El suelo de la casilla de esa unidad (la de su pieza, si no se dice la casilla). */
+  spotOf(fighter: BattleFighter): Point3;
+  /** Ese punto del suelo (x, z) esta dentro del mapa (fuera, la camara veria el corte del terreno). */
+  isOnMap(x: number, z: number): boolean;
+  /** La pieza de esa unidad esta encima de un edificio. */
+  standsOnBuilding(uid: number): boolean;
+  /** Lo que puede tapar a la camara (el terreno, los edificios, las piezas). */
+  readonly occluders: readonly THREE.Object3D[];
+  /** Esconde lo que no se filma (las marcas, las chapas y las piezas de esas unidades); devuelve como volver a enseñarlo. */
+  hideForFilming(uids: readonly number[]): () => void;
+  /** Lo que vive en el tablero (el clima, los animalitos) se pone alrededor de ese punto (null: de la camara de siempre). */
+  focus(spot: Point3 | null): void;
+}
+
+/** Lo que necesita la escena: el mundo (su pintado y su reloj), el tablero, los modelos, la interfaz y el sonido. */
 export interface BattleViewHost {
   readonly world: World;
+  readonly board: BattleBoard;
   readonly library: GlbLibrary;
   readonly hud: BattleHud;
   readonly sounds: BattleSounds;
-  /** El terreno de la casilla de esa unidad (el de su pieza en el tablero, si no se dice la casilla). */
-  terrainOf(fighter: BattleFighter): TerrainPiece;
 }
 
-/** Cada trozo de terreno, a un lado del centro de la escena (lejos: cada camara solo ve el suyo). */
-const FIELD_OFFSET = 15;
 /** Entre las dos mitades, una raya oscura de estos pixeles. */
 const GAP_PX = 6;
 const GAP_COLOR = 0x0e1118;
-/** El cielo: azul arriba y claro en el horizonte (un degradado de dos colores; la niebla, del de abajo). */
-const SKY_TOP = '#6fa8dc';
-const SKY_HORIZON = '#d8e8f4';
-/** La camara de cada mitad: de frente a las figuras, que se miran de perfil. */
-const CAMERA_FOV = 34;
-const CAMERA_AT = new THREE.Vector3(0, 2.3, 9.5);
-const CAMERA_LOOK = new THREE.Vector3(0, 0.75, 0);
+const CAMERA_FOV = 42;
 /** Lo que dura cada momento, en segundos. */
-const TIMES = { open: 0.35, settle: 0.35, volley: 0.07, flight: 0.3, drain: 0.6, between: 0.45, hold: 0.55, close: 0.3 };
-/** Las figuras de cada lado se acercan un poco al centro (hacia la otra mitad). */
-const FRONT_SHIFT = 0.25;
-/** De donde llegan los proyectiles en la mitad de quien recibe: de fuera del cuadro, del lado de quien dispara. */
-const INCOMING_FROM = 5.5;
-const FIGURE_HIT_HEIGHT = 0.45;
+const TIMES = { open: 0.35, settle: 0.3, volley: 0.07, between: 0.4, hold: 0.55, close: 0.3, critStop: 0.22, scene: 4 };
+/** El tamaño de cada figura de la escuadra (la pieza del tablero mide 1). */
+const FIGURE_SCALE = 0.38;
+/** A que altura salen los disparos y llegan los golpes (ya a su tamaño), y lo que se adelanta el cañon. */
+const MUZZLE = { up: 0.14, ahead: 0.16 };
+const HIT_HEIGHT = 0.13;
+/** Mas lejos que esto (casillas), el disparo va en arco. */
+const ARCHED_FROM = 1.5;
+/** Lo que se acerca la camara al disparar y al recibir, y lo que tiembla con un critico. */
+const LEAN_SECONDS = 0.35;
+const PUNCH = { hit: 0.6, critical: 1, fade: 2.2 };
+const SHAKE = { size: 0.05, speed: 45, fade: 2.5 };
 
 interface Figure {
   readonly model: UnitFigure;
@@ -62,32 +77,18 @@ interface Figure {
 
 interface Side {
   readonly fighter: BattleFighter;
-  readonly field: THREE.Group;
+  /** El suelo de su casilla. */
+  readonly spot: Point3;
+  /** Esta encima de un edificio: la escuadra se pone delante de el. */
+  readonly onBuilding: boolean;
   readonly camera: THREE.PerspectiveCamera;
+  readonly view: ThreeCameraView;
   readonly figures: Figure[];
-  /** Hacia donde mira (1: a la derecha; -1: a la izquierda). */
-  readonly facing: 1 | -1;
-  life: number;
-  /** Lo que tiembla la camara (los criticos): baja solo. */
+  pitch: number;
+  lean: number;
+  punch: number;
   shake: number;
-}
-
-/** El centro del trozo de terreno de cada mitad. */
-const centerOf = (half: BattleHalf): THREE.Vector3 => new THREE.Vector3(half === 'left' ? -FIELD_OFFSET : FIELD_OFFSET, 0, 0);
-/** Un degradado vertical del cielo, de lo alto al horizonte, como fondo de la escena. */
-function skyGradient(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 2;
-  canvas.height = 128;
-  const draw = canvas.getContext('2d')!;
-  const gradient = draw.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, SKY_TOP);
-  gradient.addColorStop(0.75, SKY_HORIZON);
-  draw.fillStyle = gradient;
-  draw.fillRect(0, 0, canvas.width, canvas.height);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  life: number;
 }
 
 /** Un rectangulo de la pantalla en pixeles (y desde abajo, como en WebGL). */
@@ -129,22 +130,26 @@ function splitScreen(width: number, height: number, opening: number): { left: Ha
 }
 
 const other = (half: BattleHalf): BattleHalf => (half === 'left' ? 'right' : 'left');
-const wait = (world: World, seconds: number): Promise<void> => world.animate(seconds, () => undefined);
 
 export class BattleView implements BattleStage {
-  private readonly scene = new THREE.Scene();
+  /** Las escuadras y sus disparos: en el mundo, pero solo se ven en las dos mitades. */
+  private readonly squads = new THREE.Group();
   private readonly sides = new Map<BattleHalf, Side>();
   /** Lo abierta que esta la escena (0: cerrada; 1: las dos mitades enteras). */
   private opening = 0;
+  /** Lo que lleva la escena (segundos): las camaras se acercan con el. */
+  private elapsed = 0;
   private hit: BattleHudState['hit'] = null;
   private hits = 0;
   private finish: (() => void) | null = null;
   private stopTicking: (() => void) | null = null;
+  private readonly raycaster = new THREE.Raycaster();
+  /** Las camaras miran desde el otro lado de la linea: el atacante sale en la mitad de la derecha (o de abajo). */
+  private otherSide = false;
 
   constructor(private readonly host: BattleViewHost) {
-    this.scene.background = skyGradient();
-    this.scene.fog = new THREE.Fog(SKY_HORIZON, 12, 26);
-    this.addLights();
+    this.squads.visible = false;
+    host.world.scene.add(this.squads);
     host.world.addOverlay((renderer) => this.draw(renderer));
   }
 
@@ -165,82 +170,116 @@ export class BattleView implements BattleStage {
     this.finish?.();
   }
 
-  private addLights(): void {
-    const sun = new THREE.DirectionalLight(0xfff2dc, 2.2);
-    sun.position.set(-4, 10, 7);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 10, bottom: -10, far: 40 });
-    sun.shadow.camera.updateProjectionMatrix();
-    this.scene.add(sun, new THREE.HemisphereLight(0xdbeaff, 0x8a7a5a, 1.4));
-  }
-
   // ---- Montar y desmontar ----
 
   private build(script: BattleScript): void {
-    this.sides.set('left', this.sideOf(script.left, 'left'));
-    this.sides.set('right', this.sideOf(script.right, 'right'));
+    const { board } = this.host;
+    this.sides.set('left', this.sideOf(script.left));
+    this.sides.set('right', this.sideOf(script.right));
+    this.otherSide = this.pickOtherSide();
+    for (const side of this.sides.values()) {
+      side.pitch = this.clearPitch(side);
+      this.addSquad(side);
+    }
+    const [left, right] = [this.squadSpot('left', this.otherSide), this.squadSpot('right', this.otherSide)];
+    board.focus({ x: (left.x + right.x) / 2, y: left.y, z: (left.z + right.z) / 2 });
     this.hit = null;
     this.opening = 0;
+    this.elapsed = 0;
     this.stopTicking = this.host.world.onFrame((seconds) => this.tick(seconds));
     this.showHud();
   }
 
-  private sideOf(fighter: BattleFighter, half: BattleHalf): Side {
-    const center = centerOf(half);
-    const field = new THREE.Group();
-    field.position.copy(center);
-    const terrain = this.host.terrainOf(fighter);
-    const top = tileTop(terrain.tile);
-    for (const tile of battleField()) this.addTile(field, terrain, tile);
-    const facing = half === 'left' ? 1 : -1;
-    const figures = figureSlots(fighter.figures).map((slot) => this.addFigure(field, fighter, slot, top, facing));
-    this.scene.add(field);
-    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 60);
-    return { fighter, field, camera, figures, facing, life: fighter.lifeBefore, shake: 0 };
+  private sideOf(fighter: BattleFighter): Side {
+    const { board } = this.host;
+    const camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.05, 400);
+    return {
+      fighter,
+      spot: board.spotOf(fighter),
+      onBuilding: board.standsOnBuilding(fighter.uid),
+      camera,
+      view: new ThreeCameraView(camera),
+      figures: [],
+      pitch: HALF_CAMERA.pitches[0],
+      lean: 0,
+      punch: 0,
+      shake: 0,
+      life: fighter.lifeBefore,
+    };
   }
 
-  /** Una casilla del trozo de terreno y, en las de atras y los lados, su decorado. */
-  private addTile(field: THREE.Group, terrain: TerrainPiece, tile: FieldTile): void {
-    const variants = variantFiles(terrain.tile);
-    const file = variants[Math.floor(tileNoise(tile, 7) * variants.length)]!;
-    const place = new THREE.Matrix4().makeTranslation(tile.x, 0, tile.y);
-    this.addModel(field, file, place);
-    const decor = terrain.decor;
-    if (!decor?.length || !tile.decorated) return;
-    const which = decor[Math.floor(tileNoise(tile, 4) * decor.length)]!;
-    this.addModel(
-      field,
-      which,
-      new THREE.Matrix4().makeTranslation(tile.x, tileTop(terrain.tile), tile.y).scale(new THREE.Vector3(0.82, 0.82, 0.82)),
-    );
+  /** La escuadra de un lado, en su casilla, mirando al otro. */
+  private addSquad(side: Side): void {
+    const half = this.halfOf(side);
+    const own = this.squadSpot(half, this.otherSide);
+    const enemy = this.squadSpot(other(half), this.otherSide);
+    const line = { attacker: this.sides.get('left')!.spot, target: this.sides.get('right')!.spot };
+    for (const slot of squadSlots(side.fighter.figures, own, enemy, cameraSide(line, this.otherSide)))
+      side.figures.push(this.addFigure(side.fighter, { x: slot.x, y: own.y, z: slot.z }, slot.heading));
   }
 
-  private addModel(field: THREE.Group, file: string, place: THREE.Matrix4): void {
-    for (const part of terrainParts(this.host.library, file)) {
-      const mesh = new THREE.Mesh(part.geometry, part.material);
-      mesh.applyMatrix4(place.clone().multiply(part.matrix));
-      mesh.castShadow = mesh.receiveShadow = true;
-      field.add(mesh);
-    }
+  private halfOf(side: Side): BattleHalf {
+    return this.sides.get('left') === side ? 'left' : 'right';
   }
 
-  private addFigure(field: THREE.Group, fighter: BattleFighter, slot: THREE.Vector2Like, top: number, facing: 1 | -1): Figure {
+  /** Donde se pone la escuadra de ese lado: en su casilla o, encima de un edificio, delante de el (del lado de la camara). */
+  private squadSpot(half: BattleHalf, otherSide: boolean): Point3 {
+    const side = this.sides.get(half)!;
+    if (!side.onBuilding) return side.spot;
+    const line = { attacker: this.sides.get('left')!.spot, target: this.sides.get('right')!.spot };
+    return inFrontOf(side.spot, line, otherSide);
+  }
+
+  private addFigure(fighter: BattleFighter, at: Point3, heading: number): Figure {
     const model = unitFigure(fighter.unitType, fighter.side, this.host.library);
-    model.object.position.set(slot.x + FRONT_SHIFT * facing, top, slot.y);
-    model.object.rotation.y = (facing * Math.PI) / 2;
+    model.object.scale.setScalar(FIGURE_SCALE);
+    model.object.position.set(at.x, at.y, at.z);
+    model.object.rotation.order = 'YXZ';
+    model.object.rotation.y = heading;
     model.object.traverse((part) => (part.castShadow = true));
-    field.add(model.object);
+    this.squads.add(model.object);
     return { model, alive: true };
+  }
+
+  /** Se mira desde el otro lado si desde el de siempre alguna de las dos camaras queda fuera del mapa o tapada. */
+  private pickOtherSide(): boolean {
+    const fitsFrom = (otherSide: boolean) =>
+      [...this.sides.values()].every((side) => HALF_CAMERA.pitches.some((pitch) => this.fits(side, pitch, otherSide)));
+    return !fitsFrom(false) && fitsFrom(true);
+  }
+
+  /** La inclinacion mas baja desde la que se ve bien la escuadra; si desde ninguna, la mas alta. */
+  private clearPitch(side: Side): number {
+    const pitches = HALF_CAMERA.pitches;
+    return pitches.find((pitch) => this.fits(side, pitch, this.otherSide)) ?? pitches[pitches.length - 1]!;
+  }
+
+  /** Desde ahi (lo mas lejos que se pone) la camara esta sobre el mapa y nada se mete entre ella y su escuadra. */
+  private fits(side: Side, pitch: number, otherSide: boolean): boolean {
+    side.view.place(this.poseOf(side, { closeness: 0, lean: 0, punch: 0, pitch, otherSide }));
+    const { position } = side.camera;
+    return this.host.board.isOnMap(position.x, position.z) && !this.isHidden(side);
+  }
+
+  private isHidden(side: Side): boolean {
+    const target = side.view.target;
+    const toCamera = side.camera.position.clone().sub(target);
+    this.raycaster.set(target, toCamera.clone().normalize());
+    this.raycaster.far = toCamera.length();
+    this.raycaster.camera = side.camera;
+    // Lo de la propia casilla (su pieza, el suelo de debajo) no tapa.
+    return this.raycaster.intersectObjects([...this.host.board.occluders], true).some((hit) => hit.distance > 0.5);
   }
 
   private teardown(): void {
     this.stopTicking?.();
     this.stopTicking = null;
-    for (const side of this.sides.values()) this.scene.remove(side.field);
+    this.squads.clear();
     this.sides.clear();
     this.finish = null;
     this.opening = 0;
+    this.host.board.focus(null);
+    this.host.world.hideMain = false;
     this.host.hud.show(null);
   }
 
@@ -249,70 +288,89 @@ export class BattleView implements BattleStage {
   private async perform(script: BattleScript): Promise<void> {
     const { world } = this.host;
     await world.animate(TIMES.open, (progress) => (this.opening = progress));
-    await wait(world, TIMES.settle);
+    world.hideMain = true;
+    await this.wait(TIMES.settle);
     for (const blow of script.blows) {
       await this.strike(blow);
-      await wait(world, TIMES.between);
+      await this.wait(TIMES.between);
     }
-    await wait(world, TIMES.hold);
+    await this.wait(TIMES.hold);
+    world.hideMain = false;
     await world.animate(TIMES.close, (progress) => (this.opening = 1 - progress));
   }
 
-  /** Un golpe: disparan las figuras de un lado, llegan los proyectiles al otro, baja su vida y caen las que la pierden. */
+  private wait(seconds: number): Promise<void> {
+    return this.host.world.animate(seconds, () => undefined);
+  }
+
+  /** Un golpe: disparan las figuras de un lado (su camara sigue el disparo), llegan al otro, baja su vida y caen las que la pierden. */
   private async strike(blow: BattleBlow): Promise<void> {
     const shooter = this.sides.get(blow.from)!;
     const target = this.sides.get(other(blow.from))!;
-    await this.fire(shooter);
-    await this.incoming(target, shooter.facing);
+    void this.leanTo(shooter, 1);
+    await this.fire(shooter, target);
     this.host.sounds.hit(target.fighter.unitType, blow.damage);
+    target.punch = blow.critical ? PUNCH.critical : PUNCH.hit;
     if (blow.critical) target.shake = 1;
     this.hit = { half: other(blow.from), damage: blow.damage, critical: blow.critical, id: ++this.hits };
-    const lost = target.figures.filter((figure) => figure.alive).slice(blow.figuresAfter);
-    await Promise.all([this.drain(target, blow), this.impacts(target, blow.critical), ...lost.map((figure) => this.fall(target, figure))]);
+    this.showHud();
+    void this.impacts(target, blow.critical);
+    if (blow.critical) await this.wait(TIMES.critStop);
+    const lost = this.alive(target).slice(blow.figuresAfter);
+    void this.leanTo(shooter, 0);
+    await Promise.all([this.drain(target, blow), ...lost.map((figure) => this.fall(target, figure))]);
   }
 
-  /** Las figuras vivas de un lado disparan una detras de otra, con su fogonazo. */
-  private async fire(side: Side): Promise<void> {
-    this.host.sounds.shot(side.fighter.unitType);
-    const shots = side.figures
-      .filter((figure) => figure.alive)
-      .map(async (figure, index) => {
-        await wait(this.host.world, index * TIMES.volley);
-        figure.model.glb?.play('fire');
-        const muzzle = figure.model.object.position.clone().add(new THREE.Vector3(0.45 * side.facing, 0.4, 0));
-        await sparks(this.fxHost(side), muzzle, 0.35);
-      });
+  private alive(side: Side): Figure[] {
+    return side.figures.filter((figure) => figure.alive);
+  }
+
+  /** La camara de una mitad mira poco a poco mas hacia el enemigo (1) o vuelve a su escuadra (0). */
+  private leanTo(side: Side, lean: number): Promise<void> {
+    const from = side.lean;
+    return this.host.world.animate(
+      LEAN_SECONDS,
+      (progress) => (side.lean = from + (lean - from) * progress * progress * (3 - 2 * progress)),
+    );
+  }
+
+  /** Las figuras vivas de un lado disparan una detras de otra, con su fogonazo, a las del otro. */
+  private async fire(shooter: Side, target: Side): Promise<void> {
+    this.host.sounds.shot(shooter.fighter.unitType);
+    const targets = this.alive(target);
+    const shots = this.alive(shooter).map(async (figure, index) => {
+      await this.wait(index * TIMES.volley);
+      figure.model.glb?.play('fire');
+      const muzzle = this.muzzleOf(figure);
+      void sparks(this.fx, muzzle, 0.2);
+      const aim = targets[index % Math.max(targets.length, 1)];
+      if (!aim) return;
+      const to = aim.model.object.position.clone().setY(aim.model.object.position.y + HIT_HEIGHT);
+      await projectile(this.fx, muzzle, to, muzzle.distanceTo(to) > ARCHED_FROM);
+    });
     await Promise.all(shots);
   }
 
-  /** Los proyectiles que llegan a las figuras vivas de un lado, desde el de quien dispara (fuera del cuadro). */
-  private async incoming(side: Side, shooterFacing: 1 | -1): Promise<void> {
-    const flights = side.figures
-      .filter((figure) => figure.alive)
-      .map((figure) => {
-        const to = figure.model.object.position.clone().setY(figure.model.object.position.y + FIGURE_HIT_HEIGHT);
-        const from = to
-          .clone()
-          .setX(-shooterFacing * INCOMING_FROM)
-          .setY(to.y + 0.4);
-        return projectile(this.fxHost(side), from, to, false);
-      });
-    await Promise.all(flights);
+  private muzzleOf(figure: Figure): THREE.Vector3 {
+    const { object } = figure.model;
+    const ahead = new THREE.Vector3(Math.sin(object.rotation.y), 0, Math.cos(object.rotation.y)).multiplyScalar(MUZZLE.ahead);
+    return object.position
+      .clone()
+      .add(ahead)
+      .setY(object.position.y + MUZZLE.up);
   }
 
   private async impacts(side: Side, critical: boolean): Promise<void> {
-    const hits = side.figures
-      .filter((figure) => figure.alive)
-      .map((figure) => {
-        const at = figure.model.object.position.clone().setY(figure.model.object.position.y + FIGURE_HIT_HEIGHT);
-        return sparks(this.fxHost(side), at, critical ? 1.3 : 0.8);
-      });
+    const hits = this.alive(side).map((figure) => {
+      const at = figure.model.object.position.clone().setY(figure.model.object.position.y + HIT_HEIGHT);
+      return sparks(this.fx, at, critical ? 0.6 : 0.35);
+    });
     await Promise.all(hits);
   }
 
   /** La vida de un lado cuenta hacia abajo hasta como queda. */
   private drain(side: Side, blow: BattleBlow): Promise<void> {
-    return this.host.world.animate(TIMES.drain, (progress) => {
+    return this.host.world.animate(0.6, (progress) => {
       side.life = Math.round(blow.lifeBefore - (blow.lifeBefore - blow.lifeAfter) * progress);
       this.showHud();
     });
@@ -324,47 +382,52 @@ export class BattleView implements BattleStage {
     const { object } = figure.model;
     const ground = object.position.clone();
     this.host.sounds.fall(side.fighter.unitType);
-    void explosion(this.fxHost(side), ground.clone().setY(ground.y + 0.4), ground, 0.5);
-    const startY = object.position.y;
+    void explosion(this.fx, ground.clone().setY(ground.y + 0.15), ground, 0.22);
     await this.host.world.animate(0.7, (progress) => {
-      object.rotation.z = -side.facing * progress * (Math.PI / 2) * 0.9;
-      object.position.y = startY - progress * progress * 0.6;
+      object.rotation.x = -progress * (Math.PI / 2) * 0.9;
+      object.position.y = ground.y - progress * progress * 0.2;
     });
     object.visible = false;
   }
 
-  private fxHost(side: Side): FxHost {
-    return { layer: side.field, animate: (seconds, step) => this.host.world.animate(seconds, step) };
+  private get fx(): FxHost {
+    return { layer: this.squads, animate: (seconds, step) => this.host.world.animate(seconds, step) };
   }
 
   private showHud(): void {
-    const left = this.sides.get('left');
-    const right = this.sides.get('right');
+    const left = this.sides.get(this.onScreen('left'));
+    const right = this.sides.get(this.onScreen('right'));
     if (!left || !right) return;
     const fighterOf = (side: Side) => ({ name: side.fighter.name, side: side.fighter.side, life: side.life });
-    this.host.hud.show({ left: fighterOf(left), right: fighterOf(right), hit: this.hit });
+    const hit = this.hit && { ...this.hit, half: this.onScreen(this.hit.half) };
+    this.host.hud.show({ left: fighterOf(left), right: fighterOf(right), hit });
   }
 
   // ---- Cada fotograma ----
 
   private tick(seconds: number): void {
+    this.elapsed += seconds;
     for (const side of this.sides.values()) {
       for (const { model } of side.figures) {
         model.glb?.update(seconds);
         if (model.rotor) model.rotor.rotation.y += seconds * ROTOR_SPEED;
       }
-      side.shake = Math.max(0, side.shake - seconds * 2.5);
+      side.punch = Math.max(0, side.punch - seconds * PUNCH.fade);
+      side.shake = Math.max(0, side.shake - seconds * SHAKE.fade);
     }
   }
 
   /**
-   * Las dos mitades, cada una con su camara, abriendose desde el centro; entre ellas, una raya oscura.
-   * En una pantalla apaisada, una al lado de la otra; de pie (el movil), una encima de la otra.
+   * Las dos mitades, cada una con su camara sobre el tablero, abriendose desde el centro; entre ellas,
+   * una raya oscura. En una pantalla apaisada, una al lado de la otra; de pie (el movil), una encima de la otra.
    */
   private draw(renderer: THREE.WebGLRenderer): void {
     if (!this.isShowing || this.opening <= 0) return;
     const size = renderer.getSize(new THREE.Vector2());
     const layout = splitScreen(size.x, size.y, this.opening);
+    const uids = [...this.sides.values()].map((side) => side.fighter.uid);
+    const showAgain = this.host.board.hideForFilming(uids);
+    this.squads.visible = true;
     renderer.setScissorTest(true);
     renderer.setClearColor(GAP_COLOR, 1);
     renderer.setScissor(layout.gap.x, layout.gap.y, layout.gap.w, layout.gap.h);
@@ -372,26 +435,47 @@ export class BattleView implements BattleStage {
     for (const half of ['left', 'right'] as const) this.drawHalf(renderer, half, layout[half]);
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, size.x, size.y);
+    this.squads.visible = false;
+    showAgain();
+  }
+
+  /** Que lado del guion sale en esa mitad de la pantalla (los dos se cambian si se mira desde el otro lado). */
+  private onScreen(half: BattleHalf): BattleHalf {
+    return this.otherSide ? other(half) : half;
   }
 
   private drawHalf(renderer: THREE.WebGLRenderer, half: BattleHalf, { view, shown }: HalfLayout): void {
-    const side = this.sides.get(half);
+    const side = this.sides.get(this.onScreen(half));
     if (!side || shown.w <= 0 || shown.h <= 0) return;
     this.placeCamera(side, view.w / Math.max(view.h, 1));
     renderer.setViewport(view.x, view.y, view.w, view.h);
     renderer.setScissor(shown.x, shown.y, shown.w, shown.h);
-    renderer.render(this.scene, side.camera);
+    renderer.render(this.host.world.scene, side.camera);
   }
 
-  /** La camara de una mitad, de frente a su trozo de terreno (y temblando si acaba de recibir un critico). */
+  private poseOf(side: Side, framing: HalfFraming) {
+    const half = this.halfOf(side);
+    const line = { attacker: this.squadSpot('left', framing.otherSide), target: this.squadSpot('right', framing.otherSide) };
+    return halfPose(this.squadSpot(half, framing.otherSide), this.squadSpot(other(half), framing.otherSide), line, framing);
+  }
+
+  /** La camara de una mitad: se acerca con la escena, mira hacia donde dispara, se acerca de golpe al recibir y tiembla con un critico. */
   private placeCamera(side: Side, aspect: number): void {
-    const jolt = side.shake * 0.12;
+    const closeness = Math.min(this.elapsed / TIMES.scene, 1);
+    side.view.place(
+      this.poseOf(side, {
+        closeness: closeness * (2 - closeness),
+        lean: side.lean,
+        punch: side.punch,
+        pitch: side.pitch,
+        otherSide: this.otherSide,
+      }),
+    );
+    const jolt = side.shake * SHAKE.size;
+    side.camera.position.add(
+      new THREE.Vector3(Math.sin(this.elapsed * SHAKE.speed) * jolt, Math.cos(this.elapsed * SHAKE.speed * 1.3) * jolt, 0),
+    );
     side.camera.aspect = aspect;
-    side.camera.position
-      .copy(side.field.position)
-      .add(CAMERA_AT)
-      .add(new THREE.Vector3(Math.sin(side.shake * 40) * jolt, 0, 0));
-    side.camera.lookAt(side.field.position.clone().add(CAMERA_LOOK));
     side.camera.updateProjectionMatrix();
   }
 }

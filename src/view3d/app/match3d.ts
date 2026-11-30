@@ -43,8 +43,7 @@ import { OnlinePlay } from '../systems/net/onlinePlay';
 import { TurnClock } from '../systems/net/turnClock';
 import { notifyTurn } from '../systems/net/turnNotice';
 import { backToMenu, type StartedGame } from './gameStart';
-import { battleLookupOf, battleScenesNow, startBattleScene, startCloseup } from './battleScene';
-import { settings } from '../../settings';
+import { battleLookupOf, battleScenesNow, startBattleScene } from './battleScene';
 import type { GroupMode } from '../../controls/inputCommands';
 import type { Point3 } from '../ports/camera';
 import type { ClickMods } from '../../controls/selection';
@@ -169,9 +168,6 @@ export function playMatch(
     get battleScenes() {
       return battleScenesNow();
     },
-    get battleStyle() {
-      return settings.battleStyle;
-    },
     battle: battleLookupOf(
       () => state,
       () => seat.team,
@@ -187,7 +183,6 @@ export function playMatch(
     ...scene.stages,
     sounds,
     battle,
-    closeup: startCloseup(scene, () => camera.pose),
     day,
     get board() {
       return boardLookupOf(state, seat.team);

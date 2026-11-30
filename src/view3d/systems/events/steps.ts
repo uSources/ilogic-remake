@@ -30,9 +30,6 @@ export type AnimationStep =
   | { kind: 'scorch'; at: Spot }
   /** La escena de combate a pantalla partida (ports/battle.ts); acaba cuando acaba la escena (o la saltan). */
   | { kind: 'battle'; script: BattleScript }
-  /** La escena de combate de cerca (systems/battle/closeup.ts): la camara se acerca a las dos y, al acabar, vuelve. */
-  | { kind: 'closeup'; attacker: number; target: number }
-  | { kind: 'closeupEnd' }
   /** Estos pasos a la vez; acaba cuando acaba el mas largo. */
   | { kind: 'together'; steps: readonly AnimationStep[] };
 

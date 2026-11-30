@@ -435,19 +435,30 @@ nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
 
 ## Escena de combate
 
-Decidido con el usuario (29-11-2026): al atacar, la pantalla se parte en dos (de pie, en el móvil,
-de arriba abajo) y sale una escena aparte, también en los ataques de la IA (se cambia en Opciones,
-«Escenas de combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca).
+Decidido con el usuario (29-11-2026 y 30-11-2026): al atacar, la pantalla se parte en dos (de pie, en
+el móvil, de arriba abajo), también en los ataques de la IA (se cambia en Opciones, «Escenas de
+combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca). Se probaron una escena
+aparte (un trozo de terreno con cielo en degradado) y acercar la cámara del tablero con bandas negras;
+ninguna convenció: la primera **no tenía la vida del mapa** y la segunda era poco. Se quedó esta:
 
-- A la izquierda (arriba) el atacante, a la derecha (abajo) quien recibe, cada uno con **una figura
-  por cada 10 de vida** (las tocadas cuentan entera), en dos filas, de perfil, mirándose, sobre un
-  trozo grande de **su terreno de verdad** (su casilla y su decorado detrás), con cielo en degradado.
-- Se abre desde la raya oscura del centro; disparan todas una detrás de otra, llegan los proyectiles
-  a la otra mitad, saltan chispas, la vida cuenta hacia abajo y **caen tumbándose** las figuras que
-  sobran, con una explosión pequeña. Con un crítico tiembla la cámara y el daño sale en oro.
+- **El mapa de verdad**: cada mitad es una cámara sobre el tablero pegada a una de las dos unidades;
+  se ve lo que hay alrededor (casillas vecinas, edificios, humo, el cielo con nubes, el clima, los
+  animalitos, que se van a donde se pelea). Nada inventado.
+- **Escuadras**: mientras dura, cada unidad es **una figura por cada 10 de vida** (las tocadas cuentan
+  entera) en su casilla, en filas de cuatro a lo largo de la línea del ataque (vistas de lado no se
+  tapan), corridas media figura, la primera fila la más cerca de la cámara (caen las de atrás).
+  Encima de un edificio, delante de él, no dentro. Su pieza y las chapas se esconden mientras tanto.
+- **Cámara viva**, de lado a la línea del ataque y baja (sube si algo la tapa): el atacante dispara
+  hacia la derecha y quien recibe, hacia la izquierda; si desde ese lado la cámara caería fuera del
+  mapa o algo la tapa, mira desde el otro y las mitades se cambian (siguen mirándose). Se acerca
+  despacio mientras dura, mira hacia el enemigo al disparar, **se acerca de golpe** al recibir y, con
+  un crítico, **tiembla y se para un instante**.
+- Se disparan de verdad de una casilla a la otra (el proyectil sale de una mitad y entra en la otra),
+  saltan chispas, la vida cuenta hacia abajo y **caen tumbándose** las figuras que sobran, con una
+  explosión pequeña.
 - Encima, en HTML: el nombre de cada una en su color y su barra de vida, el daño en grande en la mitad
-  que lo recibe y cómo saltarla (clic, Enter o Esc; con el dedo, tocar). La interfaz de la partida se
-  esconde mientras tanto.
+  que lo recibe (en oro si es crítico) y cómo saltarla (clic, Enter o Esc; con el dedo, tocar). La
+  interfaz de la partida se esconde mientras tanto.
 
 ## Montañas
 

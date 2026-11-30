@@ -5,8 +5,8 @@ import { seededRng } from '@core/util/random';
 import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
 import { battleScriptOf, figuresOf, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
-import type { BattleScenes, BattleStyle } from '../src/settings';
-import { blendPose, closeupPose } from '../src/view3d/systems/battle/closeup';
+import type { BattleScenes } from '../src/settings';
+import { cameraSide, halfPose, inFrontOf, squadSlots } from '../src/view3d/systems/battle/battleShots';
 import { blankState, diceFrom, ENEMY, fight, PLAYER, unitTypeNamed } from './helpers';
 
 const SHOOTER = 1;
@@ -28,13 +28,7 @@ const lookupOf = (visible: Record<number, boolean>): PieceLookup => ({
 });
 const BOTH_SEEN = lookupOf({ [SHOOTER]: true, [TARGET]: true });
 const BATTLE: BattleLookup = { sideOf: (team) => (team === PLAYER ? 'own' : 'enemy'), nameOf: (unitType) => unitType };
-const dayWith = (battleScenes: BattleScenes, battleStyle: BattleStyle = 'split'): DayLookup => ({
-  viewer: PLAYER,
-  incomeSpots: () => [],
-  battleScenes,
-  battleStyle,
-  battle: BATTLE,
-});
+const dayWith = (battleScenes: BattleScenes): DayLookup => ({ viewer: PLAYER, incomeSpots: () => [], battleScenes, battle: BATTLE });
 
 describe('la escena de combate: el guion', () => {
   it('una figura por cada 10 de vida (o lo que quede)', () => {
@@ -97,29 +91,53 @@ describe('la escena de combate: cuando sale', () => {
   });
 });
 
-describe('la escena de combate de cerca', () => {
-  it('con «De cerca», el ataque de siempre entre la camara que se acerca y la que vuelve', () => {
-    const steps = stepsOf(attackEvent(), BOTH_SEEN, dayWith('always', 'closeup'));
-    expect(steps[0]).toEqual({ kind: 'closeup', attacker: SHOOTER, target: TARGET });
-    expect(steps.at(-1)).toEqual({ kind: 'closeupEnd' });
-    const inner = steps.flatMap((step) => (step.kind === 'together' ? step.steps : [step])).map((step) => step.kind);
-    expect(inner).toContain('projectile');
+describe('la escena de combate: como se filma en el tablero', () => {
+  const own = { x: 0, y: 0, z: 0 };
+  const enemy = { x: 1, y: 0, z: 0 };
+  const TO_CAMERA = { x: 0, z: 1 };
+
+  it('la escuadra cabe en su casilla, mirando al enemigo, en dos filas a lo largo de la linea del ataque', () => {
+    const slots = squadSlots(10, own, enemy, TO_CAMERA);
+    expect(slots).toHaveLength(10);
+    for (const slot of slots) {
+      expect(Math.abs(slot.x)).toBeLessThan(0.5);
+      expect(Math.abs(slot.z)).toBeLessThan(0.5);
+      expect(slot.heading).toBeCloseTo(Math.PI / 2);
+    }
+    // La primera fila, la mas cerca de la camara (las que caen, de la ultima).
+    expect(slots[0]!.z).toBeGreaterThan(slots[4]!.z);
+    expect(slots[4]!.z).toBeGreaterThan(slots[8]!.z);
+    expect(squadSlots(3, own, enemy, TO_CAMERA).map((slot) => slot.z)).toEqual([0, 0, 0]);
+    // Una fila, echada hacia atras (lejos del enemigo, que esta en +x).
+    const row = squadSlots(3, own, enemy, TO_CAMERA).map((slot) => slot.x);
+    expect(row[1]).toBeLessThan(0);
+    expect(row[2]! - row[1]!).toBeCloseTo(row[1]! - row[0]!);
   });
 
-  it('la camara mira al punto medio, de lado: la direccion del atacante al blanco es su derecha', () => {
-    const pose = closeupPose({ x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 });
-    expect(pose.target.x).toBeCloseTo(0.5);
-    // De lado a una linea a lo largo de x: la camara se pone en z (yaw 0 = delante, sin girar).
-    expect(Math.abs(pose.yaw)).toBeCloseTo(0);
-    expect(closeupPose({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }).yaw).toBeCloseTo(-Math.PI / 2);
+  it('las dos camaras miran de lado a la linea del ataque (a la derecha, del atacante a quien recibe), cada una a su escuadra', () => {
+    const line = { attacker: own, target: enemy };
+    const framing = { closeness: 0, lean: 0, punch: 0, pitch: 0.2, otherSide: false };
+    const left = halfPose(own, enemy, line, framing);
+    const right = halfPose(enemy, own, line, framing);
+    expect(left.yaw).toBeCloseTo(0);
+    expect(right.yaw).toBeCloseTo(0);
+    expect(left.target.x).toBeLessThan(0.5);
+    expect(right.target.x).toBeGreaterThan(0.5);
+    expect(halfPose(own, enemy, line, { ...framing, otherSide: true }).yaw).toBeCloseTo(Math.PI);
+    // La camara de siempre, a la izquierda del ataque (+z si va hacia +x); desde el otro lado, a la derecha.
+    expect(cameraSide(line, false)).toEqual({ x: -0, z: 1 });
+    expect(cameraSide(line, true).z).toBe(-1);
+    expect(inFrontOf(own, line, false).z).toBeGreaterThan(0);
   });
 
-  it('pasa de una pose a otra por el giro corto', () => {
-    const from = { target: { x: 0, y: 0, z: 0 }, distance: 10, yaw: 3, pitch: 1 };
-    const to = { target: { x: 2, y: 0, z: 2 }, distance: 4, yaw: -3, pitch: 0.3 };
-    const half = blendPose(from, to, 0.5);
-    expect(half.distance).toBe(7);
-    expect(half.target.x).toBe(1);
-    expect(Math.abs(half.yaw)).toBeGreaterThan(3);
+  it('se acerca con la escena y de golpe al recibir; al disparar mira hacia el enemigo', () => {
+    const line = { attacker: own, target: enemy };
+    const far = halfPose(own, enemy, line, { closeness: 0, lean: 0, punch: 0, pitch: 0.2, otherSide: false });
+    const near = halfPose(own, enemy, line, { closeness: 1, lean: 0, punch: 0, pitch: 0.2, otherSide: false });
+    const hit = halfPose(own, enemy, line, { closeness: 1, lean: 0, punch: 1, pitch: 0.2, otherSide: false });
+    const leaning = halfPose(own, enemy, line, { closeness: 1, lean: 1, punch: 0, pitch: 0.2, otherSide: false });
+    expect(near.distance).toBeLessThan(far.distance);
+    expect(hit.distance).toBeLessThan(near.distance);
+    expect(leaning.target.x).toBeGreaterThan(near.target.x);
   });
 });
