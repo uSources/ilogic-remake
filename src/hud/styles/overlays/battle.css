@@ -1,0 +1,234 @@
+/* Mientras se ve la escena, los paneles de la partida no (GameHud.tsx). */
+.game-hud {
+  display: contents;
+}
+.game-hud.covered {
+  visibility: hidden;
+}
+/* La escena de combate (overlays/Battle.tsx): encima de las dos mitades que dibuja el motor, arriba de
+   quien es cada una, su nombre y su vida; el daño en grande en la mitad que lo recibe y, abajo, como
+   saltarla. Como en la partida: sin fichas, texto con sombra sobre un degradado oscuro. */
+.battle {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  animation: battle-in 0.35s ease-out both;
+}
+.battle-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--menu-ink) 78%, transparent) 0, transparent 150px),
+    linear-gradient(0deg, color-mix(in srgb, var(--menu-ink) 60%, transparent) 0, transparent 90px);
+}
+.battle-side {
+  position: absolute;
+  top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
+}
+.battle-side.left {
+  left: 28px;
+}
+.battle-side.right {
+  right: 28px;
+  align-items: flex-end;
+}
+.battle-role {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.battle-side.blue .battle-role {
+  color: var(--menu-own);
+}
+.battle-side.red .battle-role {
+  color: var(--menu-danger);
+}
+.battle-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.05;
+  color: var(--panel);
+}
+.battle-life {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.battle-side.right .battle-life {
+  flex-direction: row-reverse;
+}
+.battle-segments {
+  display: flex;
+  gap: 3px;
+}
+.battle-side.right .battle-segments {
+  flex-direction: row-reverse;
+}
+.battle-segments i {
+  width: 12px;
+  height: 14px;
+  background: var(--menu-empty);
+  box-shadow: 0 2px 0 var(--menu-drop);
+}
+.battle-segments i.full {
+  background: var(--life-high);
+}
+.battle-life b {
+  font-family: var(--display);
+  font-size: 20px;
+  color: var(--panel);
+}
+/* El golpe, en el centro de la mitad que lo recibe: sale grande, se asienta, sube y se va. */
+.battle-hit {
+  position: absolute;
+  top: 31%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-shadow: 0 4px 0 var(--menu-drop-strong);
+  animation: battle-hit 1.4s ease-out both;
+}
+.battle-hit.left {
+  left: 25%;
+}
+.battle-hit.right {
+  left: 75%;
+}
+.battle-hit-line {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--panel);
+}
+.battle-hit-damage {
+  font-size: 72px;
+  line-height: 0.95;
+}
+.battle-hit.critical .battle-hit-line {
+  color: var(--menu-gold);
+}
+.battle-hit.critical .battle-hit-damage {
+  font-size: 96px;
+}
+.battle-hit-label {
+  font-size: 44px;
+}
+.battle-hit-reason {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--panel);
+}
+/* Como saltarla: con teclado y raton, o con el dedo. */
+.battle-skip.touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .battle-skip.keys {
+    display: none;
+  }
+  .battle-skip.touch {
+    display: block;
+  }
+}
+.battle-skip {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--menu-title);
+  text-shadow: 0 2px 0 var(--menu-drop);
+}
+@keyframes battle-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes battle-hit {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.25);
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.96);
+  }
+  22% {
+    transform: translateX(-50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -30px);
+  }
+}
+@media (max-width: 720px) {
+  .battle-side {
+    top: 14px;
+  }
+  .battle-side.left {
+    left: 16px;
+  }
+  .battle-side.right {
+    right: 16px;
+  }
+  .battle-name {
+    font-size: 22px;
+  }
+  .battle-segments i {
+    width: 9px;
+    height: 11px;
+  }
+  .battle-hit-damage {
+    font-size: 48px;
+  }
+  .battle-hit.critical .battle-hit-damage {
+    font-size: 64px;
+  }
+  .battle-hit-label {
+    font-size: 28px;
+  }
+  .battle-hit-reason {
+    font-size: 13px;
+  }
+}
+/* De pie (el movil): una mitad encima de la otra (el atacante arriba); quien recibe, abajo del todo. */
+@media (max-aspect-ratio: 1/1) {
+  .battle-side.right {
+    top: auto;
+    bottom: 44px;
+    left: 16px;
+    right: auto;
+    align-items: flex-start;
+  }
+  .battle-side.right .battle-life,
+  .battle-side.right .battle-segments {
+    flex-direction: row;
+  }
+  .battle-hit.left,
+  .battle-hit.right {
+    left: 50%;
+  }
+  .battle-hit.left {
+    top: 18%;
+  }
+  .battle-hit.right {
+    top: 64%;
+  }
+}

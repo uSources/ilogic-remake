@@ -81,6 +81,7 @@ function ForecastDetails({ forecast }: { forecast: ForecastVM }) {
           {forecast.lifeBefore} → {forecast.lifeAfter}
         </span>
       </div>
+      {forecast.critical && <GoldRow label={t('critical')} value={forecast.critical.replace(t('critical'), '').trim()} />}
       {forecast.flank > 0 && <GoldRow label={t('flank')} value={`+${Math.round(forecast.flank * 100)} %`} />}
       {forecast.bounty > 0 && forecast.killChance > 0 && <GoldRow label={t('bounty')} value={`+${fmtNum(forecast.bounty)}`} />}
       <CounterRows counter={forecast.counter} />
@@ -144,7 +145,8 @@ export function Forecast({ forecast }: { forecast: ForecastVM }) {
   const isDetailed = useAltHeld();
   if (isDetailed) return <ForecastCard forecast={forecast} />;
   const counter = counterBadge(forecast);
-  const lifeNote = `${t('hp')} ${Math.round(forecast.lifeBefore)} → ${Math.max(0, Math.round(forecast.lifeAfter))}`;
+  const life = `${t('hp')} ${Math.round(forecast.lifeBefore)} → ${Math.max(0, Math.round(forecast.lifeAfter))}`;
+  const lifeNote = forecast.critical ? `${forecast.critical} · ${life}` : life;
   return (
     <>
       <RisingFigure look={damageBadge(forecast)} anchor={forecast.anchor} label={t('forecast')} cls="damage" note={lifeNote} />

@@ -10,6 +10,7 @@ import type { MoveType, UnitType } from '../content';
 import type {
   ArmyLimit,
   AttackRecord,
+  CriticalKind,
   Dice,
   Engagement,
   GameEvent,
@@ -31,6 +32,8 @@ export interface HitModifier {
   /** Nombre corto (para depurar o enseñar el desglose). */
   readonly id: string;
   factor(s: GameState, fight: Engagement): number;
+  /** Si este modificador hace critico el ataque, por que (para decirlo en la prevision y al atacar). */
+  critical?(s: GameState, fight: Engagement): CriticalKind | null;
 }
 
 /** La parte (0..1) de la proteccion de la casilla del objetivo que no cuenta contra este atacante. */
@@ -248,6 +251,7 @@ export interface RuleModuleIds {
   abilities: true;
   veterancy: true;
   flank: true;
+  critical: true;
   weather: true;
   buildingIncome: true;
   upkeep: true;

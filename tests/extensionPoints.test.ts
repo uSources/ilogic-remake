@@ -53,14 +53,16 @@ describe('modificadores del acierto (HIT_MODIFIERS y los de los modulos)', () =>
     const fight = engagement(attacker, defender);
     const ids = hitModifiersOf(s).map((modifier) => modifier.id);
     expect(ids.slice(0, HIT_MODIFIERS.length)).toEqual(['power', 'cover']);
-    expect(ids).toEqual(['power', 'cover', 'guard', 'aura', 'veterancy', 'flank', 'weather']);
+    expect(ids).toEqual(['power', 'cover', 'guard', 'aura', 'veterancy', 'flank', 'weather', 'critical']);
     let chance = power(fighterType, defenderType) * tileProtection(s, defender);
     for (const modifier of hooksOf(s, 'hitModifiers')) chance *= modifier.factor(s, fight);
     expect(hitChance(s, fight)).toBe(chance);
   });
 
   it('sin los modulos solo quedan el poder y la proteccion', () => {
-    const s = blankState(settingsWith(defaultContent(), { fog: false, veterancy: false, flankBonus: 0, abilities: false, weather: false }));
+    const s = blankState(
+      settingsWith(defaultContent(), { fog: false, veterancy: false, flankBonus: 0, criticalBonus: 0, abilities: false, weather: false }),
+    );
     const fighterType = fighter();
     const attacker = newUnit(s, fighterType, 0, { x: 2, y: 2 });
     const defender = newUnit(s, fighterType, 1, { x: 3, y: 2 });
@@ -136,7 +138,7 @@ describe('modelos de daño (DamageModel)', () => {
   });
 
   it('la partida elige el suyo con damageModel (DAMAGE_MODELS), construido una vez con sus modulos', () => {
-    expect(Object.keys(DAMAGE_MODELS)).toEqual(['shotByShot', 'spread']);
+    expect(Object.keys(DAMAGE_MODELS)).toEqual(['shotByShot', 'spread', 'steady']);
     expect(damageModelOf(blankState(settingsWith(defaultContent(), { damageModel: 'shotByShot' })))).toBe(SHOT_BY_SHOT);
     const s = blankState(TEST_SETTINGS);
     expect(damageModelOf(s)).not.toBe(SHOT_BY_SHOT);

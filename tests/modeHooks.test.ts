@@ -188,7 +188,7 @@ describe('modos de juego: lo que fija un modo (core/modes.ts)', () => {
       isOn: () => true,
       hooks: { hitModifiers: [{ id: 'modeBonus', factor: () => 2 }] },
     };
-    const s = testModeState({ ruleModules: [modeModule] }, { flankBonus: 0 });
+    const s = testModeState({ ruleModules: [modeModule] }, { flankBonus: 0, criticalBonus: 0 });
     expect(s.ruleset.modules).toContain(modeModule);
     expect(isRuleOn(s, 'testBonus')).toBe(true);
     expect(isRuleOn(s, 'flank')).toBe(false);

@@ -433,6 +433,41 @@ nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
   (la ficha `.px`, `ConnectionStatus`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no
   sueltos en un componente.
 
+## Escena de combate
+
+Decidido con el usuario (29-11-2026 y 30-11-2026): al atacar, la pantalla se parte en dos (de pie, en
+el móvil, de arriba abajo), también en los ataques de la IA (se cambia en Opciones, «Escenas de
+combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca). Se probaron y no
+convencieron: una escena aparte con la cámara fija de frente (plana, vacía, sin la vida del mapa),
+acercar la cámara del tablero con bandas negras (poca cosa) y filmar sobre el mapa de verdad (la
+cámara sale rara: humo en cuadrados, encuadres cortados o desde arriba). Se quedó la escena aparte,
+cuidada:
+
+- **Un escenario por mitad**, con la luz y el cielo del tablero (el sol cartoon, las nubes de voxels y
+  el clima del día): un suelo grande del terreno de la unidad que se pierde en la niebla del horizonte,
+  su decorado alrededor (nunca delante de la cámara ni encima de la escuadra), al fondo el decorado de
+  lo que tiene cerca en el mapa (sin nada, el bosque del tema: el horizonte no queda pelado) y, si
+  está encima de un edificio, **el edificio detrás de ella**, en grande.
+- **Escuadras**: una figura por cada 10 de vida (las tocadas cuentan entera), en filas de cuatro a lo
+  largo de la línea del ataque, corridas media figura; la primera fila, la de delante (caen las de atrás).
+- **Cámara isométrica**, como la del tablero (30-11-2026; antes, en tres cuartos y baja, que dejaba
+  la escena menos de juego): en diagonal y desde arriba, de lejos y con poca perspectiva, así cada
+  mitad parece un trozo del mapa en grande y se leen todas las figuras y sus sombras; las dos mitades
+  de espejo, mirándose. Se mueve sola y suave: se acerca y gira despacio mientras dura, se adelanta al
+  disparar, **se acerca de golpe** al recibir y, con un crítico, **tiembla y todo se para un instante**.
+- **El corte entre las dos mitades**, en diagonal (elegido en el lienzo de diseño entre tres: corte
+  con filo de oro, rayo y este): una raya oscura con el **filo del color de cada bando**, azul en la
+  mitad de lo tuyo y rojo en la del enemigo. Sin estallido en el golpe (se probó y no gustó). La
+  escena se abre desde el corte hacia fuera.
+- Al disparar, cada figura retrocede y el disparo sale del cuadro; en la otra mitad entran los
+  disparos, saltan chispas, las que aguantan **se sacuden** y las que sobran **caen tumbándose hacia
+  atrás**, con una explosión.
+- Encima, en HTML y como en la partida (sin fichas: texto con sombra sobre degradados oscuros): de
+  quién es y qué hace («Tuyo · ataca», «Enemigo · recibe», en su color), el nombre en grande y la vida
+  en **barritas** (una por cada 10); el daño en grande en la mitad que lo recibe y, con un crítico,
+  «¡Crítico!» en oro y **por qué** («En pinza», «Desde lo alto»); abajo, cómo saltarla (clic, Enter o
+  Esc; con el dedo, tocar). La interfaz de la partida se esconde mientras tanto.
+
 ## Montañas
 
 Decidido con el usuario (16-11-2026): ya no hay acantilados sueltos, casilla a casilla. Las montañas

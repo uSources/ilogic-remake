@@ -13,7 +13,7 @@ import { Sky, type SkyLook } from './sky';
  * es lo unico que llega a la sombra. Asi la sombra no es gris sino azulada, como en un dibujo animado.
  */
 const SKY_FILL = 0x7f9cff;
-const GROUND_FILL = 0x8a6fae;
+export const GROUND_FILL = 0x8a6fae;
 const SKY_INTENSITY = 0.9;
 const SUN_COLOR = 0xffe6b8;
 const SUN_INTENSITY = 2.8;
@@ -23,7 +23,7 @@ export const SUN_DIRECTION: Readonly<THREE.Vector3> = new THREE.Vector3(-0.6, 1,
 const SHADOW_MAP_SIZE = 2048;
 
 /** La luz de un clima: el sol (color y fuerza), el relleno del cielo y como se ve el cielo. */
-interface Mood {
+export interface Mood {
   sun: number;
   sunIntensity: number;
   sky: number;
@@ -73,6 +73,9 @@ const WEATHER_MOODS: Readonly<Record<string, Mood>> = {
     look: { horizon: 0xe2c08e, zenith: 0xc89a62, cloud: 0xe8cfa4, sun: 0.5 },
   },
 };
+/** La luz de ese clima (id de weather.json; null: despejado), para otra escena que se vea igual (la de combate). */
+export const moodOf = (weather: string | null): Mood => (weather && WEATHER_MOODS[weather]) || CLEAR_MOOD;
+
 /** Lo que tarda (mas o menos, en segundos) en pasar la luz de un clima a la de otro. */
 const MOOD_SECONDS = 1.5;
 /** La niebla del fondo empieza pasado el mapa (nunca lo tapa) y a esta distancia mas ya es horizonte. */
@@ -100,6 +103,8 @@ export class World {
   private readonly silhouettes = new Silhouettes();
   /** Lo que se dibuja encima de la escena y de las siluetas, ya con su profundidad (contornos...). */
   private readonly overlays = new Set<Overlay>();
+  /** No se pinta la vista de siempre (algo la tapa entera: la escena de combate); las pasadas de encima, si. */
+  hideMain = false;
 
   constructor(private readonly parent: HTMLElement) {
     // Con stencil: lo usan las siluetas de las unidades tapadas (silhouettes.ts) y el contorno (unitOutline.ts).
@@ -126,7 +131,7 @@ export class World {
 
   /** La luz del clima de hoy (id de weather.json; null: despejado): se pasa a ella poco a poco. */
   setWeather(kind: string | null): void {
-    this.mood = (kind && WEATHER_MOODS[kind]) || CLEAR_MOOD;
+    this.mood = moodOf(kind);
   }
 
   /** Acerca la luz a la del clima, un poco en cada fotograma. */
@@ -208,8 +213,10 @@ export class World {
       this.placeFog();
       this.dome?.update(delta, this.camera.position);
       for (const listener of this.listeners) listener(delta);
-      this.renderer.render(this.scene, this.camera);
-      this.silhouettes.draw(this.renderer, this.scene, this.camera);
+      if (!this.hideMain) {
+        this.renderer.render(this.scene, this.camera);
+        this.silhouettes.draw(this.renderer, this.scene, this.camera);
+      }
       for (const overlay of this.overlays) overlay(this.renderer, this.scene, this.camera);
     });
   }

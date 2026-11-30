@@ -43,7 +43,7 @@ export type {
 } from './vm/menus';
 export type { MinimapVM } from './vm/minimap';
 export type { NotesVM } from './vm/notes';
-export type { HandoffVM, TurnBannerVM } from './vm/notices';
+export type { BattleSideVM, BattleVM, HandoffVM, TurnBannerVM } from './vm/notices';
 export type { AbilityVM, BuildingVM, ChosenStatVM, ChosenUnitVM, TileVM, UnitVM } from './vm/tile';
 export type { BreakdownLineVM, DayInfoVM, EconomyVM, TurnClockMood, TurnClockVM, WeatherVM } from './vm/topBar';
 

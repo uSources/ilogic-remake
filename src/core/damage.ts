@@ -5,7 +5,13 @@
  * sus modulos de reglas (`damageModelOf`, ruleModules/ruleset.ts). Esta debajo de las reglas y de los
  * modulos (solo usa model/) para que ruleset.ts no tenga que importar rules/.
  */
+import { MAX_LIFE } from './data';
 import type { DamageModel, DamageModelId, MatchSettings } from './model';
+
+/** La proteccion de la casilla, igual para todos (los modelos de siempre). */
+const fullCover = (cover: number): number => cover;
+/** El daño medio de los modelos de siempre: vida por acierto. */
+const lifeTimesChance = (life: number, chance: number): number => life * chance;
 
 /** El reparto despues de un disparo mas que acierta con probabilidad `chance`. */
 function afterOneMoreShot(distribution: readonly number[], chance: number): number[] {
@@ -34,6 +40,8 @@ export const SHOT_BY_SHOT: DamageModel = {
     for (let shot = 0; shot < life; shot++) distribution = afterOneMoreShot(distribution, chance);
     return distribution;
   },
+  mean: lifeTimesChance,
+  cover: fullCover,
 };
 
 /** Puntos con los que se muestrea el reparto del daño con `spreadAround`. */
@@ -59,6 +67,31 @@ export function spreadAround(spread: number): DamageModel {
       }
       return withoutHoles(distribution);
     },
+    mean: lifeTimesChance,
+    cover: fullCover,
+  };
+}
+
+/**
+ * [CAMBIO] El daño firme: el esperado (vida × acierto, redondeado) y, encima, una pizca de suerte a
+ * favor, de 0 a `luck` × la vida del atacante, cada cifra igual de probable (con 100 de vida y 0.09,
+ * de 0 a 9). La prevision lo puede decir casi exacto: se juega calculando, no a la suerte. Y la
+ * proteccion de la casilla cuenta segun la vida que le queda al defensor: entera protege del todo;
+ * a punto de caer, casi nada (a una unidad tocada no la salva esconderse).
+ */
+export function steadyWithLuck(luck: number): DamageModel {
+  const base = (life: number, chance: number) => Math.round(life * chance);
+  const luckOf = (life: number) => Math.round(life * luck);
+  return {
+    roll: (life, chance, dice) => base(life, chance) + Math.floor(dice.roll() * (luckOf(life) + 1)),
+    distribution(life, chance) {
+      const extra = luckOf(life);
+      const distribution = new Array<number>(base(life, chance) + extra + 1).fill(0);
+      for (let bonus = 0; bonus <= extra; bonus++) distribution[base(life, chance) + bonus] = 1 / (extra + 1);
+      return distribution;
+    },
+    mean: (life, chance) => base(life, chance) + luckOf(life) / 2,
+    cover: (cover, defenderLife) => 1 - (1 - cover) * Math.min(1, Math.max(0, defenderLife) / MAX_LIFE),
   };
 }
 
@@ -66,6 +99,7 @@ export function spreadAround(spread: number): DamageModel {
 export const DAMAGE_MODELS: { readonly [Id in DamageModelId]: (settings: Readonly<MatchSettings>) => DamageModel } = {
   shotByShot: () => SHOT_BY_SHOT,
   spread: (settings) => spreadAround(settings.damageSpread),
+  steady: (settings) => steadyWithLuck(settings.damageLuck),
 };
 
 /** Los nombres de los modelos de daño (los que valen en el ajuste `damageModel`). */

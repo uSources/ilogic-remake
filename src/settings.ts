@@ -31,6 +31,8 @@ export interface Settings {
   /** Velocidad de las animaciones de tus unidades y de las del enemigo. */
   speedOwn: Speed;
   speedEnemy: Speed;
+  /** La escena de combate a pantalla partida: en todos los ataques, solo en los tuyos o nunca. */
+  battleScenes: BattleScenes;
   /** Tamaño de la interfaz HTML (0.9, 1 o 1.25). */
   uiScale: number;
   /** Reducir el movimiento aunque el sistema no lo pida. */
@@ -56,6 +58,7 @@ const DEFAULTS: Settings = {
   autoNext: false,
   speedOwn: 'normal',
   speedEnemy: 'normal',
+  battleScenes: 'always',
   uiScale: 1,
   reduceMotion: false,
   alwaysThreat: false,
@@ -66,6 +69,9 @@ const DEFAULTS: Settings = {
 export const UI_SCALES = [0.9, 1, 1.25];
 const LANGS: Lang[] = ['es', 'en'];
 const SPEEDS: Speed[] = ['normal', 'fast', 'instant'];
+/** Cuando sale la escena de combate: en todos los ataques, solo en los de quien mira, o nunca. */
+export type BattleScenes = 'always' | 'mine' | 'never';
+export const BATTLE_SCENES: readonly BattleScenes[] = ['always', 'mine', 'never'];
 const TERRAIN_ARTS: Settings['terrainArt'][] = ['new', 'classic'];
 
 /** Lo guardado si es uno de los valores validos; si no (o no estaba, o es de otra version), `fallback`. */
@@ -85,6 +91,7 @@ export function parseSaved(saved: Partial<Settings>): Settings {
     autoNext: !!saved.autoNext,
     speedOwn: oneOf(saved.speedOwn, SPEEDS, DEFAULTS.speedOwn),
     speedEnemy: oneOf(saved.speedEnemy, SPEEDS, DEFAULTS.speedEnemy),
+    battleScenes: oneOf(saved.battleScenes, BATTLE_SCENES, DEFAULTS.battleScenes),
     uiScale: oneOf(saved.uiScale, UI_SCALES, DEFAULTS.uiScale),
     reduceMotion: !!saved.reduceMotion,
     alwaysThreat: !!saved.alwaysThreat,

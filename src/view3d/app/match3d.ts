@@ -43,6 +43,7 @@ import { OnlinePlay } from '../systems/net/onlinePlay';
 import { TurnClock } from '../systems/net/turnClock';
 import { notifyTurn } from '../systems/net/turnNotice';
 import { backToMenu, type StartedGame } from './gameStart';
+import { battleLookupOf, battleScenesNow, startBattleScene } from './battleScene';
 import type { GroupMode } from '../../controls/inputCommands';
 import type { Point3 } from '../ports/camera';
 import type { ClickMods } from '../../controls/selection';
@@ -164,14 +165,24 @@ export function playMatch(
       return seat.team;
     },
     incomeSpots: (team, source) => incomeSpotsOf(state, team, source),
+    get battleScenes() {
+      return battleScenesNow();
+    },
+    battle: battleLookupOf(
+      () => state,
+      () => seat.team,
+    ),
   };
   /** El ambiente: el fondo del tema, el clima, lo que suena cerca de donde mira la camara, los truenos y los animales. */
   const ambience = startAmbience(scene, state, audio);
   /** Los sonidos del tablero suenan desde su sitio, respecto a la camara. */
   const sounds = scene.soundStage(audio);
+  /** La escena de combate a pantalla partida, al atacar (Opciones, «Escenas de combate»). */
+  const battle = startBattleScene({ state: () => state, viewer: () => seat.team, scene, glbModels, sounds });
   const stages = {
     ...scene.stages,
     sounds,
+    battle,
     day,
     get board() {
       return boardLookupOf(state, seat.team);

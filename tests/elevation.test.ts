@@ -25,7 +25,8 @@ const elevatedMatch = (seed: number): GameState =>
 
 /** Una partida llana con elevacion y una colina a mano: nivel `level` en estas casillas. */
 function withHill(hill: readonly Pos[], level: number): GameState {
-  const s = blankState({ elevation: true });
+  // Sin criticos: desde dos niveles mas arriba lo seria, y aqui se mide solo lo que da la altura.
+  const s = blankState({ elevation: true, criticalBonus: 0 });
   const isHill = (pos: Pos) => hill.some((tile) => tile.x === pos.x && tile.y === pos.y);
   s.elevation = s.map.map((column, x) => column.map((_, y) => (isHill({ x, y }) ? level : 0)));
   return s;
@@ -76,7 +77,7 @@ describe('elevacion: lo que hace la altura', () => {
     const s = withHill([{ x: 5, y: 5 }], 2);
     const high = newUnit(s, TANK, 0, { x: 5, y: 5 });
     const low = newUnit(s, TANK, 1, { x: 6, y: 5 });
-    const flat = hitChance(blankState({ elevation: true }), engagement(high, low));
+    const flat = hitChance(blankState({ elevation: true, criticalBonus: 0 }), engagement(high, low));
     const step = s.settings.elevationHit;
     expect(hitChance(s, engagement(high, low))).toBeCloseTo(flat * (1 + 2 * step));
     expect(hitChance(s, engagement(low, high))).toBeCloseTo(flat * (1 - 2 * step));

@@ -7,7 +7,7 @@ import type { SelectionVM } from './vm/army';
 import type { CampaignItemVM, HomeVM, MenuVM, NetVM, OnlineVM, OptionsVM, SetupVM, StandingVM } from './vm/menus';
 import type { MinimapVM } from './vm/minimap';
 import type { NotesVM } from './vm/notes';
-import type { HandoffVM, MatchIntroVM, TurnBannerVM } from './vm/notices';
+import type { BattleVM, HandoffVM, MatchIntroVM, TurnBannerVM } from './vm/notices';
 import type { ChosenUnitVM, TileVM } from './vm/tile';
 import type { DayInfoVM, EconomyVM, TurnClockVM, WeatherVM } from './vm/topBar';
 
@@ -75,6 +75,8 @@ export interface UIState {
   toast: { text: string; id: number } | null;
   /** El cartel que cruza la pantalla al cambiar el turno o acabar la partida (con su id, para volver a empezar). */
   banner: (TurnBannerVM & { id: number }) | null;
+  /** La escena de combate que se esta viendo (null si no hay). */
+  battle: BattleVM | null;
   end: {
     /** Como ha acabado para quien mira. */
     outcome: EndOutcome;
@@ -184,6 +186,7 @@ export const initialState: UIState = {
   rename: null,
   toast: null,
   banner: null,
+  battle: null,
   weather: null,
   end: null,
   dayLimit: null,

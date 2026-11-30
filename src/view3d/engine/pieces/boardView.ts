@@ -79,6 +79,12 @@ export class BoardView {
     return this.units.get(uid);
   }
 
+  /** La casilla en la que esta la pieza de esa unidad (null si no hay pieza). */
+  tileOf(uid: number): Pos | null {
+    const piece = this.units.get(uid);
+    return piece ? { x: Math.round(piece.object.position.x), y: Math.round(piece.object.position.z) } : null;
+  }
+
   /** Encima de la barra de vida de la unidad que se ve en esa casilla (o a esa altura si no hay ninguna). */
   overheadOf(pos: Pos): THREE.Vector3 {
     const ground = this.groundOf(pos);

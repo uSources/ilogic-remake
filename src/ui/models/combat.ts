@@ -1,10 +1,14 @@
 import type { GameImages } from '../../atlas';
-import { combatForecast, engagement, flankBonusFor, killReward } from '../../core/rules';
-import type { GameState, Pos, TeamId, Unit } from '../../core/model';
+import { combatForecast, criticalOf, engagement, flankBonusFor, killReward } from '../../core/rules';
+import type { CriticalKind, GameState, Pos, TeamId, Unit } from '../../core/model';
+import { t } from '../../settings';
 import type { Anchor, ForecastVM } from '../../hud/store';
 import { AS_ACTIVE, unitKey } from '../sprites';
 
 /** Combate: prevision antes de atacar. */
+
+/** «¡Crítico! en pinza», «¡Crítico! desde lo alto». */
+export const criticalText = (kind: CriticalKind): string => `${t('critical')} ${t(`critical_${kind}`)}`;
 
 /** Prevision de combate de `attacker` (colocado en `from`) contra `target`, para el equipo que mira. */
 export function forecastVM(
@@ -17,7 +21,9 @@ export function forecastVM(
   anchor: Anchor,
   attackerAnchor: Anchor,
 ): ForecastVM {
-  const forecast = combatForecast(s, engagement(attacker, target, { from }));
+  const fight = engagement(attacker, target, { from });
+  const forecast = combatForecast(s, fight);
+  const critical = criticalOf(s, fight);
   return {
     // El atacante, en color aunque ya se haya movido: es el que va a disparar.
     attackerIcon: unitKey(textures, s, attacker, viewer, AS_ACTIVE),
@@ -31,6 +37,7 @@ export function forecastVM(
     anchor,
     attackerAnchor,
     flank: flankBonusFor(s, target),
+    critical: critical && criticalText(critical),
     bounty: killReward(s, target),
     counter: forecast.counter
       ? {

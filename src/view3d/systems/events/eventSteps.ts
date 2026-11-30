@@ -11,7 +11,8 @@ import { buildingTypeOf, unitTypeOf } from '../../../core/gameContent';
 import { posOf } from '../../../core/geom';
 import type { GameEvent, GameState, IncomeSource, Pos, TeamId } from '../../../core/model';
 import { buildingIncome, visibility } from '../../../core/rules';
-import { t } from '../../../settings';
+import { t, type BattleScenes } from '../../../settings';
+import { battleScriptOf, wantsBattle, type BattleLookup } from '../battle/battleScript';
 import type { PieceLookup, ShownPiece, Spot } from '../../ports/stage';
 import { captureSound, hitSound, shotSound, spawnSound, stepSounds, surfaceOf, unitSounds, type Surface } from '../sound/soundCues';
 import { feet, muzzle, sound, together, type AnimationStep } from './steps';
@@ -19,6 +20,9 @@ import { feet, muzzle, sound, together, type AnimationStep } from './steps';
 /** De lejos (mas de una casilla) el disparo va en arco. */
 const ARC_FROM = 1.5;
 const DAMAGE_COLOR = '#ff7a73';
+/** Un golpe critico: «¡Crítico! −45» en oro y mas chispas. */
+const CRITICAL_COLOR = '#ffd447';
+const CRITICAL_SPARKS = 1.8;
 /** Lo que deja cada forma de moverse al caer: la infanteria se va (queda la mancha); vehiculos y aviones, sus restos. */
 const LEAVES_WRECK: Readonly<Record<MovementMotion, boolean>> = { march: false, drive: true, fly: true };
 const GUN_SMOKE_PUFFS = 4;
@@ -47,6 +51,9 @@ const DEFAULT_SURFACE: Surface = 'grass';
 export interface DayLookup {
   readonly viewer: TeamId;
   incomeSpots(team: TeamId, source: IncomeSource): IncomeSpot[];
+  /** La escena de combate: cuando sale (la opcion del jugador; 'never' si no toca) y como se nombra a cada uno. */
+  readonly battleScenes?: BattleScenes;
+  readonly battle?: BattleLookup;
 }
 
 /** Lo que hace falta saber del tablero: el suelo de cada casilla (sus pasos), si quien mira la ve y como se mueve cada clase de unidad. */
@@ -144,14 +151,16 @@ function shotSteps(shooter: number, piece: ShownPiece, target: number, pieces: P
   ];
 }
 
-/** Lo que pasa al que recibe: chispas, una sacudida y el daño que sube. */
+/** Lo que pasa al que recibe: chispas, una sacudida y el daño que sube (si es critico, en oro y con «¡Crítico!»). */
 const hitSteps = (uid: number, piece: ShownPiece, hit: Hit): AnimationStep[] => [
   sound(hitSound(piece.motion, hit.damage), muzzle(uid)),
   together(
-    { kind: 'sparks', at: muzzle(uid), power: HIT_SPARKS },
+    { kind: 'sparks', at: muzzle(uid), power: hit.critical ? CRITICAL_SPARKS : HIT_SPARKS },
     { kind: 'shake', uid },
     { kind: 'lifeLoss', uid, from: hit.lifeBefore, to: Math.max(0, hit.lifeBefore - hit.damage) },
-    { kind: 'text', at: muzzle(uid), text: `−${hit.damage}`, color: DAMAGE_COLOR },
+    hit.critical
+      ? { kind: 'text', at: muzzle(uid), text: `${t('critical')} −${hit.damage}`, color: CRITICAL_COLOR }
+      : { kind: 'text', at: muzzle(uid), text: `−${hit.damage}`, color: DAMAGE_COLOR },
   ),
 ];
 
@@ -175,6 +184,8 @@ interface Hit {
   lifeBefore: number;
   damage: number;
   killed: boolean;
+  /** Fue critico (regla de los criticos): sale «¡Crítico!» y mas chispas. */
+  critical: boolean;
 }
 
 /** Un golpe de un lado al otro (si se ve alguno de los dos) y, si cae el que lo recibe, su caida. */
@@ -190,13 +201,41 @@ function exchangeSteps(shooter: number | null, target: number | null, hit: Hit, 
 
 /** Atacar: el golpe y, si el blanco sigue en pie y responde, el contraataque. */
 function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): AnimationStep[] {
+  const scenes = day?.battleScenes ?? 'never';
+  if (day?.battle && event.attacker !== null && wantsBattle(event, scenes, day.viewer, pieces)) {
+    return [{ kind: 'battle', script: battleScriptOf(event, event.attacker, day.battle) }, ...afterBattleSteps(event, pieces)];
+  }
   const { attackerLife, defenderLife } = event.combat;
-  const hit = { lifeBefore: defenderLife, damage: event.damage, killed: event.killed };
+  const hit = { lifeBefore: defenderLife, damage: event.damage, killed: event.killed, critical: !!event.combat.critical };
   const warCry = event.attacker !== null && day?.viewer === event.actor ? atVisiblePiece('voice_attack', event.attacker, pieces) : [];
   const attack = [...lifeBeforeSteps(event, pieces), ...warCry, ...exchangeSteps(event.attacker, event.target, hit, pieces)];
   if (event.counter <= 0 || event.killed) return attack;
-  const counterHit = { lifeBefore: attackerLife, damage: event.counter, killed: event.attackerKilled };
+  const counterHit = {
+    lifeBefore: attackerLife,
+    damage: event.counter,
+    killed: event.attackerKilled,
+    critical: !!event.combat.counterCritical,
+  };
   return [...attack, ...exchangeSteps(event.target, event.attacker, counterHit, pieces)];
+}
+
+/**
+ * Despues de la escena de combate, en el tablero: las dos vidas bajan a la vez a como quedan y caen
+ * las que no sobreviven (los disparos ya se han visto en la escena).
+ */
+function afterBattleSteps(event: EventOf<'attack'>, pieces: PieceLookup): AnimationStep[] {
+  const { attackerLife, defenderLife } = event.combat;
+  const losses = [
+    { uid: event.target, from: defenderLife, damage: event.damage, killed: event.killed },
+    { uid: event.attacker, from: attackerLife, damage: event.counter, killed: event.attackerKilled },
+  ];
+  const shown = losses.flatMap(({ uid, ...loss }) => {
+    const piece = uid === null ? null : pieces.pieceOf(uid);
+    return uid !== null && piece?.isVisible && loss.damage > 0 ? [{ uid, piece, ...loss }] : [];
+  });
+  const drains = shown.map(({ uid, from, damage }): AnimationStep => ({ kind: 'lifeLoss', uid, from, to: Math.max(0, from - damage) }));
+  const falls = shown.filter((loss) => loss.killed).flatMap(({ uid, piece }) => fallSteps(uid, piece));
+  return [...lifeBeforeSteps(event, pieces), ...(drains.length ? [together(...drains)] : []), ...falls];
 }
 
 /** Las dos chapas vuelven a la vida de antes del combate, para que cada una baje cuando le llega su golpe. */

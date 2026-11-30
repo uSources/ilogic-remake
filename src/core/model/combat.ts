@@ -17,6 +17,9 @@ export interface Fighter {
   readonly hitToday?: boolean;
 }
 
+/** Por que un ataque es critico (regla de los criticos): en pinza o desde lo alto. */
+export type CriticalKind = 'pincer' | 'highGround';
+
 /** Un combate: `attacker` dispara a `defender` (el contraataque, si lo hay, es el mismo al reves). */
 export interface Engagement {
   readonly attacker: Fighter;
@@ -49,4 +52,12 @@ export interface DamageModel {
   roll(life: number, chance: number, dice: Dice): number;
   /** La probabilidad de cada daño: `distribution[k]` = P(daño = k), sin tope. */
   distribution(life: number, chance: number): number[];
+  /** El daño medio (sin tope), para la IA. */
+  mean(life: number, chance: number): number;
+  /**
+   * Lo que deja pasar la proteccion `cover` (el factor de la casilla: 1 = ninguna) a un defensor con
+   * `defenderLife` puntos de vida: en unos modelos, la casilla protege igual a todos; en otros, menos
+   * a quien le queda poca vida.
+   */
+  cover(cover: number, defenderLife: number): number;
 }

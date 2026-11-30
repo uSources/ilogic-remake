@@ -19,6 +19,7 @@ function forecast(change: Partial<ForecastVM> = {}): ForecastVM {
     anchor: TILE,
     attackerAnchor: TILE,
     flank: 0,
+    critical: null,
     bounty: 0,
     counter: null,
     ...change,

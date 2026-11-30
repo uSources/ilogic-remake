@@ -3,6 +3,7 @@
  * (ports/stage.ts) y al sonido. No sabe de three.js: se prueba con puertos falsos.
  */
 import type { GameEvent } from '../../../core/model';
+import type { BattleStage } from '../../ports/battle';
 import type { EffectStage, PieceLookup, PieceStage, SoundStage } from '../../ports/stage';
 import { stepsOf, type BoardLookup, type DayLookup } from './eventSteps';
 import type { AnimationStep, AnimationStepKind, StepOf } from './steps';
@@ -12,6 +13,8 @@ export interface Stages {
   pieces: PieceStage;
   effects: EffectStage;
   sounds: SoundStage;
+  /** La escena de combate (sin ella, no se pone: los tests y lo que no la tiene). */
+  battle?: BattleStage;
 }
 
 type StepRunners = { readonly [K in AnimationStepKind]: (step: StepOf<K>, stages: Stages) => Promise<void> | void };
@@ -33,6 +36,7 @@ const STEP_RUNNERS: StepRunners = {
   text: (step, { effects }) => effects.text(step.at, step.text, step.color),
   puff: (step, { effects }) => effects.puff(step.puff, step.at, step.count),
   scorch: (step, { effects }) => effects.scorch(step.at),
+  battle: (step, { battle }) => battle?.play(step.script),
   together: async (step, stages) => void (await Promise.all(step.steps.map((inner) => runStep(inner, stages)))),
 };
 

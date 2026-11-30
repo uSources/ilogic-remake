@@ -36,3 +36,31 @@ export interface TurnBannerVM {
   /** El clima de hoy, si ha cambiado: su icono, junto a lo grande. */
   weather: string | null;
 }
+
+/** Una de las dos unidades de la escena de combate (overlays/Battle.tsx): su nombre, su color y su vida. */
+export interface BattleSideVM {
+  name: string;
+  tone: 'blue' | 'red';
+  /** De quien es y que hace («Tuyo · ataca», «Enemigo · recibe»). */
+  role: string;
+  life: number;
+  /** Las barritas de la vida (una por cada 10): llenas las que quedan. */
+  segments: boolean[];
+}
+
+/**
+ * La escena de combate a pantalla partida (la dibuja el motor; esto es lo que se lee encima): las dos
+ * unidades y el ultimo golpe, en la mitad que lo recibe («−45» o «¡Crítico! −45»).
+ */
+export interface BattleVM {
+  left: BattleSideVM;
+  right: BattleSideVM;
+  hit: {
+    half: 'left' | 'right';
+    /** «−45». */
+    damage: string;
+    /** Con un critico, «¡Crítico!» y por que («En pinza»); sin el, null. */
+    critical: { label: string; reason: string } | null;
+    id: number;
+  } | null;
+}

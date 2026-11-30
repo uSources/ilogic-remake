@@ -1,4 +1,4 @@
-import type { AttackRecordParts } from './combat';
+import type { AttackRecordParts, CriticalKind } from './combat';
 import type { Pos } from './geometry';
 import type { StandingOrder } from './standingOrder';
 import type { DefeatReason } from './defeat';
@@ -179,4 +179,7 @@ export interface CombatInfo {
   hit: number;
   /** Lo mismo para el contraataque, o null si no lo hubo. */
   counterHit: number | null;
+  /** Si el ataque fue critico y por que (regla de los criticos), y lo mismo para el contraataque; null si no. */
+  critical?: CriticalKind | null;
+  counterCritical?: CriticalKind | null;
 }

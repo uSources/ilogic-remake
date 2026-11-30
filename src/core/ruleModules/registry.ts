@@ -13,6 +13,7 @@ import { BUILDING_INCOME } from './buildingIncome';
 import { COMMAND_POINTS } from './commandPoints';
 import { ELEVATION } from './elevation';
 import { COUNTERATTACK } from './counterattack';
+import { CRITICAL } from './critical';
 import { FLANK } from './flank';
 import { FOREST_HIDES } from './forestHides';
 import type { RuleModule, RuleModuleId } from './hooks';
@@ -48,6 +49,7 @@ export const RULE_MODULES: readonly RuleModule[] = [
   BOUNTY,
   ELEVATION,
   RELIEF,
+  CRITICAL,
 ];
 
 /**

@@ -11,7 +11,7 @@ import { canFight, firesAfterMove, isAlive, areEnemies, isOnMap } from '../util/
 import type { HitModifier } from '../ruleModules/hooks';
 import { damageModelOf, hooksOf } from '../ruleModules/ruleset';
 import { rank } from './rank';
-import type { ActionRejection, CombatInfo, Dice, Engagement, GameState, Pos, Unit } from '../model';
+import type { ActionRejection, CombatInfo, CriticalKind, Dice, Engagement, GameState, Pos, Unit } from '../model';
 import { reachableTiles, type MoveRange } from './movement';
 import { buildingAt } from './queries';
 import { sightOf, type Sight } from './visibility';
@@ -84,11 +84,12 @@ export function tileProtection(s: GameState, pos: Pos): number {
 }
 
 /**
- * Proteccion de la casilla que le queda al defensor frente a este atacante: la de la casilla, menos
- * la parte que perfora el atacante (la mayor de las que aporten los modulos; piercing).
+ * Proteccion de la casilla que le queda al defensor frente a este atacante: la de la casilla (segun
+ * el modelo de daño, que puede contarla segun la vida del defensor), menos la parte que perfora el
+ * atacante (la mayor de las que aporten los modulos; piercing).
  */
 function coverLeft(s: GameState, { attacker, defender }: Engagement): number {
-  const protection = tileProtection(s, defender.at);
+  const protection = damageModelOf(s).cover(tileProtection(s, defender.at), defender.life);
   const piercing = Math.max(0, ...hooksOf(s, 'coverPiercing').map((rule) => rule.ignoredCover(s, attacker.unit)));
   return protection + (1 - protection) * piercing;
 }
@@ -112,6 +113,15 @@ export const HIT_MODIFIERS: readonly HitModifier[] = [
  */
 export const hitModifiersOf = (s: GameState): HitModifier[] => [...HIT_MODIFIERS, ...hooksOf(s, 'hitModifiers')];
 
+/** [CAMBIO] Si el ataque es critico y por que (lo dice el modificador del acierto que lo hace: la regla de los criticos), o null. */
+export function criticalOf(s: GameState, fight: Engagement): CriticalKind | null {
+  for (const modifier of hitModifiersOf(s)) {
+    const kind = modifier.critical?.(s, fight);
+    if (kind) return kind;
+  }
+  return null;
+}
+
 /** Probabilidad de acierto de cada "disparo" (uno por punto de vida del atacante). Puede pasar de 1. */
 export function hitChance(s: GameState, fight: Engagement): number {
   return hitModifiersOf(s).reduce((chance, modifier) => chance * modifier.factor(s, fight), 1);
@@ -124,7 +134,7 @@ export function cappedHitChance(s: GameState, fight: Engagement): number {
 
 /** Dano esperado (para la IA y para mostrarlo en pantalla). */
 export function expectedDamage(s: GameState, fight: Engagement): number {
-  return Math.min(fight.defender.life, fight.attacker.life * cappedHitChance(s, fight));
+  return Math.min(fight.defender.life, damageModelOf(s).mean(fight.attacker.life, cappedHitChance(s, fight)));
 }
 
 // ---- El ataque ----
@@ -153,5 +163,7 @@ export function combatInfoBefore(s: GameState, fight: Engagement): CombatInfo {
     defenderRank: rank(defender.unit),
     hit: cappedHitChance(s, fight),
     counterHit: canCounter(s, fight) ? cappedHitChance(s, reversed(fight)) : null,
+    critical: criticalOf(s, fight),
+    counterCritical: canCounter(s, fight) ? criticalOf(s, reversed(fight)) : null,
   };
 }
