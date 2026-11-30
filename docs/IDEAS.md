@@ -64,10 +64,19 @@ cosa en su PR:
 ## Campaña: la guerra por el mapamundi
 
 35. **La campaña como una guerra entera, no misiones sueltas.** Idea del usuario (24-11-2026); los
-    conceptos de pantalla están en el lienzo de diseño «Ilogic · Rediseño de Jugar en línea», página
-    «Campaña: mapamundi».
+    conceptos de pantalla están en el lienzo de diseño «Ilogic · Rediseño de Jugar en línea»,
+    páginas «Conquista» (en estilo C) y «Campaña: mapamundi» (los primeros bocetos).
     - **El mapamundi**: el mundo partido en territorios (regiones), cada uno de un bando o neutral.
       Cada territorio es un mapa de batalla. Lo que se gana o se pierde se pinta en el mapamundi.
+    - **El mapamundi es un tablero 3D** (decidido el 30-11-2026; la A de la página «Conquista»): una
+      isla en el mar, como el tablero de la partida, siempre a la vista. Se elige y se ordena como en
+      la partida: las cuatro esquinas, el bocadillo con tallo que sale de los territorios y las mismas
+      teclas. En el lienzo está la vuelta entera dibujada así. Propuestas de esos bocetos: la cámara
+      no sale de la isla (el cuartel general es la cámara en tu capital, y la batalla empieza con el
+      territorio levantándose de la isla y la cámara bajando hasta él); la niebla son nubes de voxels
+      sobre los territorios; las líneas de suministro se ven con la tecla L, como un plano de metro;
+      el modo se llama «Conquista» y va el primero en Jugar; y si un ataque no toma la Base en 15
+      días, los equipos vuelven.
     - **Turnos de guerra**: en cada uno se elige qué territorio atacar (uno vecino de los tuyos) o
       dónde defender, y se juega esa batalla con las reglas de siempre.
     - **Recursos**: cada territorio da presupuesto por turno de guerra; las **capitales** dan mucho
@@ -111,7 +120,8 @@ cosa en su PR:
       unidades asignadas y su objetivo), así que lo nuevo es la capa de encima: el mapamundi, sus
       turnos, el cuartel general y la inteligencia, en `src/core` y guardada aparte de la partida.
     - **Preguntas abiertas**: ¿la fábrica como entrada de refuerzos? ¿se
-      puede cambiar alguna unidad de un equipo? ¿cuántas batallas por turno de guerra? ¿cuánto dura una guerra? ¿la campaña de 6
+      puede cambiar alguna unidad de un equipo? ¿cuántas batallas por turno de guerra? ¿se puede
+      resolver una sin jugarla (la IA juega los dos bandos)? ¿cuánto dura una guerra? ¿la campaña de 6
       misiones de ahora se queda como tutorial antes de la guerra?
 
 ## Equilibrio
@@ -302,3 +312,11 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
     lo cerrado solo se leían en la nota.
   - B, «la elegida se abre en la lista»: lo que se cuenta de la elegida iba en la propia lista. Se lee
     en el mismo sitio, pero la lista salta al moverse.
+- **Otras formas del mapamundi de la Conquista** (lienzo, página «Conquista», 30-11-2026). Se eligió
+  la A, el mundo como tablero 3D, que se elige y se ordena como la partida (idea 35).
+  - B, «plano desde arriba, con la lista de frentes»: el mapa plano, como el minimapa, y lo que pasa
+    en cada frente en una lista de texto aparte. Se parece menos a la partida, y los frentes se leen
+    en la lista en vez de verse en el mapa.
+  - C, «plano de metro»: solo las líneas de tren y cuántas paradas hay hasta cada sitio; el terreno
+    no se ve. Lo bueno, ver las líneas de un vistazo, sigue en la A como capa con la tecla L
+    (propuesta).
