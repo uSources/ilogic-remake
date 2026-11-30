@@ -7,13 +7,13 @@ import { usesCommandPoints, type BuyOption } from '../../../core/rules';
 import type { UnitType } from '../../../core/content';
 import type { GameState } from '../../../core/model';
 import type { BuyFactsVM, MenuItemVM } from '../../../hud/store';
-import { fmtList, fmtNum, nameOf, t } from '../../../settings';
+import { fillIn, fmtList, fmtNum, nameOf, t } from '../../../settings';
 import { abilitiesVM, buyBlockedText, strongAgainst, unitStatsText, weakAgainst } from '../../../ui/hudModels';
 import { unitIconKey } from '../../../ui/sprites';
 
 /** «Fuerte contra Soldado, Jeep y Bazuca» (o nada, si no hay ninguna). */
 function matchupLine(key: 'buyStrong' | 'buyWeak', units: readonly UnitType[]): string[] {
-  return units.length ? [t(key).replace('{list}', fmtList(units.map(nameOf)))] : [];
+  return units.length ? [fillIn(t(key), { list: fmtList(units.map(nameOf)) })] : [];
 }
 
 /** De que va, una linea por cosa: mueve, alcance y vision (y mando y habilidades); contra que es fuerte; contra que es debil. */
@@ -34,13 +34,13 @@ function buyFacts(s: GameState, option: BuyOption, funds: number): BuyFactsVM {
   const about = aboutUnit(s, option.unitType);
   if (option.blocked === 'funds') {
     const missing = fmtNum(-left);
-    return { note: t('buyMissing').replace('{n}', missing), about, balance: t('buyShort').replace('{n}', missing) };
+    return { note: fillIn(t('buyMissing'), { n: missing }), about, balance: fillIn(t('buyShort'), { n: missing }) };
   }
   if (option.blocked) {
     const why = buyBlockedText(s, option.blocked);
     return { note: why, about, balance: why };
   }
-  return { note: left === 0 ? t('buyEmpties') : null, about, balance: t('buyLeft').replace('{n}', fmtNum(left)) };
+  return { note: left === 0 ? t('buyEmpties') : null, about, balance: fillIn(t('buyLeft'), { n: fmtNum(left) }) };
 }
 
 /** Una unidad de la lista: su retrato (gris si no se puede), su nombre, su precio y lo que se dice de ella. `funds`, el dinero de quien compra. */
