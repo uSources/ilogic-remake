@@ -49,15 +49,37 @@ Dos cosas valen para todas las fases. Lo que está en el lienzo se hace como est
 no dibuja se pregunta con capturas, sin suponerlo. Antes de cada fase se comparan las capturas de
 antes y después con su tablero.
 
-### Fase 2. Escaramuza y Campaña
-El lienzo no las dibuja, así que primero se dibujan en el lienzo, con la lista a la izquierda y la
-vista del mapa a la derecha, como en la pausa. Se tocan cuando el usuario las elija. Hoy son la
-tarjeta crema de antes, y se nota al salir de Inicio.
+### Fase 2. Escaramuza y Campaña (hecha)
+Se dibujaron tres formas de cada una en el lienzo, en su página «Escaramuza y Campaña». El usuario
+eligió la A de Escaramuza y la C de Campaña. Las dos van como la pausa: a la izquierda, lo pequeño
+en oro, el título en grande y la lista; a la derecha, en su ficha oscura, lo que se va a jugar
+(`MenuScreen.tsx`, `styles/menus/screen.css`). El velo de detrás oscurece hasta la ficha.
+- **Escaramuza** (A, «todo en la lista»): Empezar, «Modo ◂ Normal ▸» con lo que da debajo,
+  «Rival ◂ La IA ▸» y Atrás. En Personalizada, sus nueve opciones salen debajo del rival, más
+  pequeñas y apartadas con una raya.
+  - Cada valor se cambia con ← → o con ◂ ▸, y pulsar el nombre es un paso adelante
+    (`ChoiceEntry.tsx`, pieza nueva).
+  - A la derecha, el mapa, de qué es, su código (se puede escribir) y «Otro mapa» (R).
+- **Campaña** (C, «el camino de misiones»): las misiones son puntos unidos por una raya, en oro lo
+  ya andado.
+  - Las hechas llevan ✓ en oro; las abiertas, su número en un aro dorado (más grande la elegida); las
+    cerradas, un candado.
+  - Las cerradas salen apagadas, con «termina la anterior para abrirla» (`disabled` de `TextEntry`,
+    el mismo de la fase 4).
+  - Debajo de cada nombre va su objetivo y cómo está («hecha en 9 días»); arriba, «1 de 6 hechas».
+  - A la derecha, la ficha de la elegida: su mapa, de qué va, el objetivo en oro, la mejor marca y
+    «Jugar ▸».
+  - Las flechas saltan las cerradas y llegan a «Atrás».
+- En el móvil, la ficha va debajo de la lista. En Escaramuza, los valores de las nueve opciones van a
+  la derecha y, si no caben al lado del nombre, bajan debajo.
+- Descartadas (en `docs/IDEAS.md`, con el porqué): Escaramuza B («los modos son la lista») y C
+  («lista corta y las reglas a la vista»); Campaña A («lista y ficha de la elegida») y B («la elegida
+  se abre en la lista»).
 
 ### Fase 3. La partida: arriba y abajo (tablero «Partida: tu turno») (hecha)
-- Arriba a la izquierda, «Tu turno» con el punto del bando (o «Turno enemigo» en rojo). Debajo, el
-  día, el clima (no está en el tablero, pero no se quita) y el dinero con lo que entra al día. El día
-  y el dinero tienen su desglose al pasar el ratón.
+- Arriba a la izquierda, «Tu turno» con el punto del bando (o «Turno enemigo», con el punto rojo).
+  Debajo, el día, el clima (no está en el tablero, pero no se quita) y el dinero con lo que entra al
+  día. El día y el dinero tienen su desglose al pasar el ratón.
 - Arriba a la derecha, el enemigo: sus edificios y, sin niebla, sus unidades (`standingVM`, el mismo
   de «Cómo va»). Al lado, el botón de pausa con su tecla. Sustituye al ☰.
 - Abajo a la derecha, en fila, «Acabar turno ▸» en texto (antes «Fin del turno») y el minimapa en
@@ -67,26 +89,78 @@ tarjeta crema de antes, y se nota al salir de Inicio.
 - Abajo a la izquierda, lo que hay bajo el cursor (`TileTip.tsx`), en dos columnas de texto. Una es
   el sitio, con sus chapas; la otra, la unidad, con retrato, de quién es y su vida en diez pastillas.
   Sale al momento (ya no tapa nada) y con Alt crece.
-- La línea de ayuda de arriba del tablero («Clic o Enter: elegir…») **no se ha puesto**. En el
-  lienzo nombra teclas que en el juego hacen otra cosa (Q es la orden de atacar, no girar la
-  cámara), y la interfaz 0.12.0 quitó las líneas de ayuda fijas. Queda por decidir con el usuario.
+- La línea de ayuda de arriba del tablero («Clic o Enter: elegir…») **se descarta** (decidido con el
+  usuario el 26-11-2026; el porqué, en `docs/IDEAS.md`, «Descartado»). En el lienzo nombra teclas que
+  en el juego hacen otra cosa (Q es la orden de atacar, no girar la cámara), y la interfaz 0.12.0
+  quitó las líneas de ayuda fijas.
 
-### Fase 4. Unidad elegida y previsión (tableros 8 y 9)
-- **Unidad elegida**: lo que puede hacer, en una lista de texto junto a ella: Atacar con cuántos
-  hay al alcance, Esperar, Capturar apagado y con el porqué, Cancelar. Su ficha va abajo a la
-  izquierda, con vida, movimiento, munición y lo que sabe hacer. Tocar un enemigo sigue atacando.
-- **Previsión**: abajo en el centro va tu unidad contra la suya, con la vida de antes y la de después,
-  «Le quitas 55 %» en grande y lo que te devuelve. Encima, «Atacar · Otro objetivo · Cancelar».
-  Sustituye a las chapas de `Forecast.tsx`.
+### Lo que sale de las casillas (hecho; decidido con el usuario el 26-11-2026)
+En el lienzo, la página «Lo que sale de las casillas» tiene tres formas: A, el bocadillo con tallo;
+B, la corona de texto; C, el cartel que se levanta. Se eligió **A** con **las cifras de B** para la
+previsión.
+- **A** (`common/Callout.tsx`, `game/TileMenu.tsx`): sirve para todo lo que sale de una casilla y se
+  maneja igual que la pausa (lista de texto, flecha dorada, Intro). Sale rápido y siempre se ve de
+  qué casilla viene.
+  - Hoy salen así las fichas de la unidad, su rueda y el aviso de elegir casilla.
+  - Colocación: `placeCallout` (`common/placement.ts`, con tests).
+- La previsión: el daño sube como cifra grande sobre el enemigo y lo que te devuelve sale a los pies
+  de tu unidad. Con Alt, el detalle va en el bocadillo con tallo rojo.
+- La compra en la fábrica no va en el bocadillo: con diez unidades no cabe encima ni debajo de la
+  casilla. Va a la derecha, como en el tablero 10 (fase 5).
 
-### Fase 5. Fábrica (tablero 10)
-Una lista a la derecha con retrato, nombre y precio. La elegida va en grande y, debajo, dice de qué
-va y con cuánto te quedas. Sustituye al abanico (`BuyFan.tsx`).
+### Fase 4. Unidad elegida y previsión (tableros 8 y 9) (hecha; decidido con el usuario el 26-11-2026)
+El bocadillo con tallo ya cubría lo que hace la unidad, y las cifras que suben, la previsión. Se
+añadió lo de los tableros que faltaba:
+- «Atacar» con cuántos hay a tiro, primero y solo si hay alguno (`chipChoices`,
+  `systems/turn/unitOptions.ts`). Tocar un enemigo sigue atacando y tocar una casilla, moviendo.
+- «Capturar» apagado con el porqué (`captureBlockAt` del núcleo): solo en las que capturan y solo si
+  el bocadillo ya sale por otra cosa. Lo apagado es `disabled` de `TextEntry`: se ve, pero no se
+  señala ni se elige.
+- Elegir «Atacar» lleva a «Elige a quién atacar» (tablero 9; `systems/turn/targetPick.ts`): ← → pasan
+  de un enemigo a otro con su previsión, Intro ataca, Esc vuelve, y con el ratón se señala pasando
+  por encima y se ataca tocando. El bocadillo no tapa a los enemigos a tiro (`placeCallout`, `avoid`).
+- Abajo a la izquierda, la ficha de la unidad elegida (`ChosenUnit.tsx`, `chosenUnitVM`): retrato,
+  nombre, vida, «Mueve · Alcance · Visión» y, en dorado, lo que sabe hacer. Sin nada elegido, lo de
+  bajo el cursor, como antes.
+- No se pusieron «Esperar», «Cancelar», la munición ni el combustible (`docs/IDEAS.md`,
+  «Descartado»). La línea de ayuda del tablero 8 («Lo azul es hasta dónde llega…») tampoco, por lo
+  mismo que en la fase 3: queda por decidir con el usuario.
 
-### Fase 6. Cambio de turno (tablero 11)
-Una franja oscura en el centro con «Día 12», «Turno de Rojo» y «Rojo está pensando…», que late.
-Falta decidir con capturas si sustituye a la banderola (el cartel del día, en 3D) o va además de
-ella.
+
+### Fase 5. Fábrica (tablero 10) (hecha)
+- Una lista a la derecha con retrato, nombre y precio (`game/BuyList.tsx`). Se comparó con capturas
+  con la misma lista en el bocadillo con tallo y el usuario eligió la derecha. Con las diez unidades
+  de la fábrica, el bocadillo no cabe encima ni debajo de la casilla, se aparta y la tapa.
+- La elegida va en grande. Al pie dice de qué va (mueve, alcance y visión; contra qué es fuerte y
+  débil) y con cuánto te quedas.
+- Lo que no te llega sale apagado y con lo que falta. Se puede señalar igual, para leer de qué va.
+- Lo decide `systems/turn/buyItems.ts`, con tests.
+- Se maneja con flechas, Enter y Esc, como la pausa (`systems/turn/buyKeys.ts`, un `KeyPanel`).
+- Mientras se compra, se van de la derecha el enemigo y la pausa de arriba, «Acabar turno» y el
+  minimapa. En el móvil, la lista es una hoja abajo.
+- Sustituye al abanico (`BuyFan.tsx` y `fanAround`, quitados; `IDEAS.md`, «Descartado»).
+
+### Fase 6. Cambio de turno (tablero 11) (hecha; decidido con el usuario el 28-11-2026)
+- Una franja oscura cruza la pantalla con «Día 12», de quién es el turno en grande con el punto de su
+  color y, en el turno de otro, «El enemigo está pensando…», que late (`TurnBanner` en
+  `overlays/Notices.tsx`; lo que dice, `ui/models/turnBanner.ts`, con tests). Los bandos no tienen
+  nombre de color en el juego: dice «Tu turno», «Turno aliado» o «Turno enemigo», como arriba.
+- Sustituye a la banderola de tela (no era 3D: era un cartel de la interfaz), elegido con capturas.
+  También sale al final, con «¡Victoria!» o «Derrota».
+- Entra y se va en 1,8 s, también en el turno enemigo: quedarse todo su turno tapaba lo que hace
+  (`docs/IDEAS.md`, «Descartado»). El turno de otro se anuncia con su `turnStart`.
+
+### Fase 7. En línea (tablero 5, «En línea») (hecha)
+- Hecho (28-11-2026): el menú, como el lienzo y con la forma de Escaramuza (`MenuScreen`): la lista
+  «Buscar rival» (en vivo), «Por turnos» y «Crear sala», el código que te han pasado y «Atrás»; a la
+  derecha, la conexión y «Mis partidas» en su ficha oscura. Cada ritmo es una entrada que busca
+  directamente (antes, un botón y un enlace que cambiaba el ritmo). «Atrás» va en la lista, como en
+  Escaramuza, en vez del «◂ Jugar» de arriba del lienzo.
+- Crear sala, la sala y buscando rival: el lienzo no las dibuja en este estilo (las de la página
+  «Jugar en línea» son del diseño anterior). Decidido con el usuario (28-11-2026): como Escaramuza,
+  la lista a la izquierda y la ficha a la derecha (el mapa; los equipos). Las reglas de crear sala
+  son una fila más (◂ Normal ▸), como el modo de Escaramuza. La línea de la conexión en la partida,
+  en la pastilla oscura.
 
 Las fases 3 a 6 cambian piezas que el plan de la interfaz 2 («mesa de juego»,
 `docs/PLAN-INTERFAZ-2.md`) puso sobre el tablero. Al hacerlas, se apunta en `docs/ESTETICA.md` lo

@@ -2,7 +2,6 @@ import type { turn as es } from '../es/turn';
 import type { Translation } from '../translation';
 
 export const turn: Translation<typeof es> = {
-  yourTurn: 'YOUR TURN',
   handoffTitle: 'Next player',
   handoffTeam: "It's the turn of team",
   handoffHint: 'Hand over the device. Nobody else should look at the screen until the button is pressed.',
@@ -43,6 +42,8 @@ export const turn: Translation<typeof es> = {
   turnTitleOwn: 'Your turn',
   turnTitleAlly: "Ally's turn",
   turnTitleEnemy: "Enemy's turn",
+  allyThinking: 'Your ally is thinking…',
+  enemyThinking: 'The enemy is thinking…',
   dayTitle: 'Day',
   perDay: 'a day',
   unitsCount: '{n} units',

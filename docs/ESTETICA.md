@@ -255,21 +255,31 @@ Antes de inventar un color, usar uno de estos: así todas las unidades parecen d
 
 ## Interfaz
 
-Decidido con el usuario (16-11-2026): **caja de juguete**, a juego con el tablero de bloques. Plan
-y estado: `docs/PLAN-INTERFAZ.md`.
+Decidido con el usuario: primero (16-11-2026) una **caja de juguete** de fichas crema con borde de
+tinta y sombra dura (`docs/PLAN-INTERFAZ.md`); desde el 26-11-2026, **texto claro sobre el tablero y
+fichas oscuras translúcidas** (`docs/PLAN-ESTILO-C.md`). El 29-11-2026 se pasó a oscuro lo que quedaba
+en crema (Novedades, Aprender, Opciones, la misión, lo elegido, los avisos, la carga, el reloj del
+turno, renombrar una escuadra, el cambio de jugador, «¡Rival encontrado!» y los créditos): **no queda
+nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
 
-- **Fichas de plástico**: fondo crema (`--panel`), borde de tinta de 3 px (`--ink`, un morado casi
-  negro), esquinas redondas (`--radius` 16 px; botones 10 px; pastillas del todo) y una sombra dura
-  debajo (`--lift`), sin difuminar. Al pulsar, la ficha baja hasta su sombra.
-- **Colores**: azul de bando para lo propio y lo principal (`--blue-btn`), rojo para lo enemigo y lo
-  peligroso (`--red-btn`), dorado oscuro para resaltar texto (`--gold`) y amarillo para los números
-  de las esquinas. Texto en tinta sobre crema; blanco solo sobre azul o rojo.
+- **La ficha oscura** (`.px`, `menu-card`): `--card` (la tinta del menú al 60 %, con el tablero
+  desenfocado detrás) o `--card-solid` (casi opaca, para lo que se lee encima de la partida), sin
+  borde ni sombra, esquinas de `--card-radius` (18 px). Lo de dentro que se señala o se pulsa, algo
+  más claro (`--card-raise`, `--card-hover`), y las rayas en `--card-line`. Campos, botones y
+  teclas, con esquinas de `--radius-sm` (10 px); las etiquetas pequeñas (un número, «Nuevo»), de 4–6 px.
+- **Colores**: texto claro (`--panel`) y, más suave, `--menu-title` (lo que se lee) y `--menu-note`
+  (lo de debajo); oro (`--menu-gold`) para lo elegido y los títulos pequeños; azul de bando para lo
+  propio y el botón principal (`--blue-btn`), rojo para lo enemigo y lo peligroso (`--menu-danger`).
+  Sobre el tablero sin ficha, el texto lleva la sombra dura `--menu-drop`. Blanco solo sobre azul o rojo.
 - **Letras**: Fredoka (redonda, para títulos, botones y cifras) y Nunito (texto). La letra píxel de
   2013 queda para el logo.
 - **Iconos**: los de píxel que ya hay, nítidos (`image-rendering: pixelated`), dentro de las fichas.
-- **Retratos de unidades**: no son dibujos, son el propio modelo 3D renderizado en tres cuartos y pasado a
-  pixel art de 64x64 (`npm run retratos` y `tools/art/retratos_pixel.py`). Así la ficha y el tablero
-  muestran lo mismo; si cambia un modelo, hay que volver a renderizarlo.
+- **Retratos de unidades**: no son dibujos, son el propio modelo 3D renderizado y pasado a pixel art de
+  64x64 (`npm run retratos` y `tools/art/retratos_pixel.py`). Así la ficha y el tablero muestran lo
+  mismo; si cambia un modelo, hay que volver a renderizarlo. Desde el 28-11-2026 (elegido con el usuario
+  entre los dibujos de 2013 y cinco ángulos): **en tres cuartos desde arriba**, como se ven en el
+  tablero, y **algo más vivos** que el render (más luz, contraste y color, sin quemar los blancos).
+  Los dibujos de 2013 gustaban, pero cada unidad nueva pediría dibujarla a mano además del modelo.
 - **Las esquinas, en texto** (estilo C desde el 26-11-2026; antes, cuatro fichas crema). Nada de
   bandejas ni de líneas de ayuda: lo demás sale junto a lo que se toca y cuando hace falta (fichas,
   rueda, compra), y lo de vez en cuando va en la pausa (ver amenaza, ver órdenes) o en la rueda
@@ -284,6 +294,11 @@ y estado: `docs/PLAN-INTERFAZ.md`.
     siguiente), y al lado el minimapa en una ficha oscura.
   - Abajo a la izquierda, lo que hay bajo el cursor: el sitio con sus chapas y la unidad con su
     retrato, de quién es y su vida en diez pastillas.
+  - Con una unidad propia elegida, en ese sitio va **su ficha** (tablero 8 del lienzo «Todo en estilo
+    C», decidido con el usuario el 26-11-2026; `ChosenUnit.tsx`): retrato grande, nombre, «Vida» en
+    pastillas, «Mueve · Alcance · Visión» en texto y, en dorado, lo que sabe hacer (captura
+    edificios, sus habilidades). Con Alt, su escuadra, su orden y lo que lleva. Sin munición ni
+    combustible: el juego no los tiene.
   - Una sombra baja del borde de arriba y otra sube del de abajo: así el texto se lee sobre la hierba
     o la nieve.
 - **Sobre el tablero, chapas y bloques** (`docs/PLAN-INTERFAZ-2.md`, fases 2 y 3; probado en el
@@ -309,17 +324,61 @@ y estado: `docs/PLAN-INTERFAZ.md`.
     mismo amarillo (21-11-2026). Con Alt, la unidad crece con el resto, en las mismas chapas y líneas
     de texto pequeño. Hasta el 26-11-2026 era una ficha crema junto a la casilla, que salía al parar
     el ratón.
-  - La previsión de combate, **chapas de plástico** (`Badge`): la del daño encima de la barra de vida
-    del enemigo y la del contraataque a los pies de tu unidad (encima, junto al enemigo de al lado,
-    chocaban). Comprobadas con la interfaz a 0,9 y a 1,25 (las escalas de Opciones).
-  - El cartel del día, una **banderola de tela** en el color del bando colgada de una barra de
-    madera, con cola de golondrina: cae, se balancea y vuelve a subir. Dice «Día 4» en grande, «Tu
-    turno» debajo y, si el clima cambia, su icono grande en una ficha.
+  - **Lo que sale de una casilla** (decidido con el usuario el 26-11-2026; lienzo «Lo que sale de las
+    casillas», A). Va en un **bocadillo con tallo**: un tallo dorado sube de lo alto de la casilla,
+    con un punto donde la toca, y en su punta se abre una ficha oscura translúcida con la lista en
+    texto (`Callout.tsx`, `TileMenu.tsx`). Así salen lo que hace la unidad, su rueda y el aviso de
+    elegir casilla.
+    - La ficha va a la derecha si cabe; si no, a la izquierda. Si arriba no cabe, va debajo y el
+      tallo baja. Nunca tapa a un enemigo a tiro (se toca para atacarle): si donde iba tapa alguno, va
+      a otro de los cuatro sitios, aunque tenga que moverse un poco para caber. Antes que tapar un
+      enemigo, tapa un poco lo de abajo (la ficha de la elegida o «Acabar turno»), que mientras la
+      unidad está elegida no hace falta.
+    - Sale en un cuarto de segundo: el tallo crece, la ficha se abre desde su punta con un rebote
+      corto y las líneas entran una detrás de otra.
+    - Antes eran fichas redondas crema en fila y una rueda de fichas alrededor de la casilla.
+    - Lo que hace la unidad elegida (tablero 8, decidido con el usuario el 26-11-2026) es solo lo que
+      no se hace tocando el tablero. «Atacar», si hay enemigos a tiro, va primero y dice cuántos («2
+      al alcance»). «Capturar» sale **apagado**, con el porqué en su nota («no hay edificio aquí», «ya
+      es de los tuyos»): título lila grisáceo (`--menu-off`), icono en gris y sin flecha, porque no
+      se puede señalar ni elegir (`TextEntry`, `disabled`). Solo sale en las que capturan y si el
+      bocadillo ya sale por otra cosa: un soldado sin nada más que hacer no lo abre.
+    - Al elegir «Atacar», el bocadillo pasa a **«Elige a quién atacar»** (tablero 9): «Atacar»,
+      «Otro objetivo» (si hay más de uno) y «Atrás», cada uno con su tecla en pequeño a la derecha
+      (Intro, ← →, Esc; en el móvil no salen). La previsión sube sobre el enemigo señalado. Con el
+      ratón se señala pasando por encima y se ataca tocándolo; con el teclado, ← → pasan de uno a
+      otro, del más cercano al más lejano.
+  - La previsión de combate, **cifras que suben de la casilla**, sin ficha (lo que gustó de la B del
+    lienzo). Encima del enemigo va el daño en grande (blanco, o dorado si lo más probable es
+    destruirlo), con la calavera y el % si puede caer, y la vida que le quedaría. A los pies de tu
+    unidad, «↩ −10», en rojo si puede caer. Con Alt, el detalle sale en el bocadillo con tallo rojo
+    del enemigo. Antes eran chapas de plástico crema (`Badge`).
+  - El cambio de turno y el final, una **franja oscura que cruza la pantalla** (estilo C, lienzo «Todo
+    en estilo C», tablero 11; 28-11-2026, elegida con capturas frente a la banderola de tela). Bordes
+    finos del color del bando que se apagan hacia los lados; encima, «Día 4» pequeño en oro; en
+    grande, el punto del bando y «Tu turno», «Turno enemigo» o «¡Victoria!» (con el icono del clima
+    si ha cambiado); debajo, en el turno de otro, «El enemigo está pensando…», que late. Entra, se
+    queda un momento y se va (1,8 s): no tapa lo que hace el enemigo, que sigue diciendo la barra
+    de arriba.
   - Lo que sube del tablero (el daño, lo que cobra cada edificio, la captura),
     **chapas de crema** con el número en su color y borde de tinta, como las del HUD.
-  - La compra, **fichas en abanico** alrededor de la fábrica (retrato, nombre y precio; lo que no se
-    puede pagar, apagado y con lo que falta en rojo) y en el centro la chapa de la señalada: mover,
-    alcance y visión con sus iconos y los retratos de contra qué es buena.
+  - La compra, una **lista de texto a la derecha** (estilo C, lienzo «Todo en estilo C», tablero 10;
+    26-11-2026, elegida con capturas frente al bocadillo con tallo). El tablero se oscurece desde la
+    derecha y se van de ese lado el enemigo y la pausa de arriba, «Acabar turno» y el minimapa.
+    - Arriba, el nombre del edificio en grande y, a su derecha, «Tienes» y el dinero en dorado.
+    - Cada unidad, como una entrada del menú de texto: retrato, nombre y precio a la derecha. La
+      señalada crece, lleva la flecha dorada y su precio va en dorado.
+    - Lo que no te llega sale con el nombre y el precio en gris, el retrato gris y «faltan 2000» en
+      rojo claro debajo. Se puede señalar igual, para leer de qué va.
+    - Lo que te deja sin dinero lleva debajo «te quedarías a 0».
+    - Al pie, separado por una raya, el nombre de la señalada en mayúsculas pequeñas. Debajo, de qué
+      va: mueve, alcance y visión, contra qué es fuerte y contra qué es débil. Por último, «Te quedan
+      1000» en dorado (o lo que falta, en rojo).
+    - Flechas, Enter y Esc, como la pausa.
+    - En el móvil es una hoja abajo, a lo ancho.
+    - El bocadillo no sirve aquí: con las diez unidades de la fábrica no cabe encima ni debajo de la
+      casilla, así que se aparta, la tapa y el tallo no se ve.
+    - Antes eran fichas en abanico alrededor de la fábrica (`IDEAS.md`, «Descartado»).
 - **El menú clásico de texto** (estilo C; Inicio desde el 25-11-2026; la pausa y el final, el
   26-11-2026; plan: `docs/PLAN-ESTILO-C.md`). Va sin fichas crema: títulos grandes en Fredoka,
   claros y con sombra negra, sobre el tablero 3D, que se oscurece del lado del texto (en la pausa,
@@ -328,36 +387,51 @@ y estado: `docs/PLAN-INTERFAZ.md`.
   Lo que se lee aparte («Cómo va», la gráfica del final) va en una ficha oscura translúcida con la
   etiqueta en mayúsculas pequeñas. Lo tuyo, en azul claro (`--menu-own`), y lo enemigo, en rojo
   claro. Los resultados: la victoria en dorado, la derrota en rojo y el empate en lila.
+  - Lo que no se puede elegir ahora sale apagado, en gris lila (`--menu-off`), sin flecha y con el
+    porqué en la nota.
+  - Un valor que se cambia va al lado del título, más pequeño y en oro, entre ◂ y ▸ («Rival ◂ La IA ▸»,
+    `ChoiceEntry`).
+  - **Escaramuza y Campaña** (26-11-2026), como la pausa: a la izquierda, lo pequeño en oro, el título
+    en grande y la lista; a la derecha, en la ficha oscura, el mapa que se va a jugar (en el móvil,
+    debajo). El velo oscurece hasta la ficha.
+  - En Escaramuza, las opciones de Personalizada van debajo del rival, más pequeñas, con una raya a
+    la izquierda y los valores en columna.
+  - En Campaña, las misiones son un **camino**: un punto por misión unido por una raya, en oro lo ya
+    andado. Las hechas, ✓ en oro; las abiertas, su número en un aro dorado (más grande la elegida);
+    las cerradas, un candado de píxeles en gris.
 - **Jugar en línea** (24-11-2026, decidido con el usuario): las pantallas son las del lienzo de diseño
   «Ilogic · Rediseño de Jugar en línea» (página «Jugar en línea»); lo que cambie se cambia allí
   primero. A ellas se llega por una tarjeta más de Inicio, «En línea», con azul contra rojo (un
   soldado y un tanque de cada bando, el rojo de espejo para que mire al azul, y «VS» dorado en
   medio: `Army`, `Versus` y `Faceoff`, `common/Army.tsx`, los de «¡Rival encontrado!»), una chapa
   amarilla «¡Te toca en N!» si te toca en alguna y cuántas siguen «en marcha».
-  - **El menú**: una barra arriba (volver a Inicio con su tecla, el título y una pastilla con un punto
-    verde si el servidor contesta) y tres tarjetas de igual ancho que llenan el alto: «Buscar rival»
-    (marco dorado al elegirla, los dos ejércitos sobre azul noche, «1 contra 1, en vivo» y de qué va,
-    el botón azul grande y debajo, como enlace, el otro ritmo), «Con amigos» (un dibujo crema con un
-    eslabón y «Pasa un enlace o un código de 6 letras», «Tu sala, tus reglas», «Crear sala» crema y
-    «¿Te han pasado un código?» con su cuadro blanco) y «Mis partidas» (una chapa roja con cuántas te
-    tocan; cada fila, un cuadrado con el tanque de quien juega, qué pasa, la sala y el día, y su
-    botón: azul «Jugar» si te toca, crema si no; la que te toca, blanca con borde dorado; la × es
-    una chapa redonda en la esquina, y solo la llevan las que se pueden quitar).
-  - **La sala**: la barra (salir de la sala, «Tu sala», la conexión), el código en **teclas de
-    juguete** blancas, una por letra (se lee y se dicta sin confundirse), con «Compartir enlace» (o
-    «Copiar enlace») y «Copiar código» al lado, y una ficha por equipo en fila con su color a la
-    izquierda y su tanque, frente a frente con «VS»: la tuya azul, las demás rojas; quien aún no ha
-    llegado es un hueco de raya con un «?» que late y «Jugar este asiento con la IA» en dorado.
-  - **Buscando rival**: centrado, el ritmo en una pastilla dorada con su punto latiendo, «Buscando
-    rival…» y cuánto se lleva; tu ficha (azul arriba, «Ejército azul · Listo») contra un hueco de raya
-    con un «?» grande que late, «VS» en medio, y los botones grandes debajo.
-  - **En el móvil** (390 de ancho), una cosa encima de otra: la barra solo con iconos (la flecha y el
-    punto), lo que te toca arriba del todo, las tarjetas sin dibujo (en «Buscar rival», los dos
-    tanques pequeños junto al título) y, en la sala y buscando, las fichas a lo ancho con su color a la
-    izquierda. Crear sala sigue siendo el panel de «Nueva partida».
-- Todo sale de las variables de `src/hud/styles/base/base.css` y de las piezas de
-  `src/hud/common/toy.tsx` (`Pill`, `Chip`, `Badge`): un color o una forma nuevos se añaden ahí, no sueltos en
-  un componente.
+  - **El menú** (28-11-2026, la página «Todo en estilo C» del lienzo, «En línea»): como Escaramuza,
+    sobre el tablero de Inicio oscurecido hasta la ficha. A la izquierda, «Jugar» pequeño en oro,
+    «En línea» en grande y la lista de texto: «Buscar rival» (en vivo) y «Por turnos», cada uno con
+    sus reglas debajo, y «Crear sala»; debajo, «¿Te han pasado un código?» con su cuadro de letras
+    grandes y raya dorada y «Entrar ▸» en oro; al final, «Atrás». A la derecha, la conexión
+    en texto con su punto y, en su ficha oscura, «Mis partidas»: cada sala en una línea, con
+    su tanque (o el soldado gris si se espera), cómo está, su código y «Entrar ▸» (en oro si te
+    toca) y una × redonda para quitarla; arriba, la chapa roja «1 te toca».
+  - **Crear sala** (28-11-2026), como Escaramuza: «Crear partida», los equipos, quién juega cada
+    asiento, las reglas como un valor más («Reglas ◂ Normal ▸», con lo que dan debajo; en
+    «Personalizada», sus opciones apartadas debajo), los relojes y «Atrás»; el mapa en su ficha.
+  - **La sala** (28-11-2026), como Escaramuza: «Sala U94R2G» pequeño en oro y «Tu sala» en grande;
+    «Invita con este código» con el código en letras doradas, una por tecla oscura con su raya
+    (se lee y se dicta sin confundirse); la lista («Copiar enlace» o «Compartir enlace», «Copiar
+    código», «Jugar este asiento con la IA», «Salir de la sala») y cuándo empieza debajo. A la
+    derecha, la conexión y los equipos en su ficha, uno debajo de otro con «VS» en medio: el tuyo
+    con su tanque en azul y «Dentro» en verde; quien aún no ha llegado, un hueco de raya con un «?»
+    que late.
+  - **Buscando rival** (28-11-2026), igual: el ritmo pequeño en oro con su punto que late,
+    «Buscando rival…» y cuánto se lleva; la lista (jugar contra la IA, cancelar, salir); a la
+    derecha, tú («Ejército azul · Listo») contra «Por llegar».
+  - **En la partida**, la conexión y a quién se espera van igual, en texto con su punto bajo la barra.
+  - **En el móvil** (390 de ancho), una cosa encima de otra, como Escaramuza: la lista y, debajo, la
+    conexión y la ficha a lo ancho.
+- Todo sale de las variables de `src/hud/styles/base/base.css` y de las piezas de `src/hud/common/`
+  (la ficha `.px`, `ConnectionStatus`, `PixelSkull`): un color o una forma nuevos se añaden ahí, no
+  sueltos en un componente.
 
 ## Montañas
 

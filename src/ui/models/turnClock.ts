@@ -1,5 +1,5 @@
 /**
- * El reloj del turno de una partida en linea (la pastilla bajo el dia): que se enseña segun de quien
+ * El reloj del turno de una partida en linea (la ficha oscura bajo el dia): que se enseña segun de quien
  * es el turno y lo que le queda. Lo cuenta, segundo a segundo, view3d/systems/net/turnClock.ts.
  */
 import type { Side, TurnClockMood, TurnClockVM } from '../../hud/store';
@@ -47,7 +47,7 @@ function captionOf(turn: ClockedTurn, mood: TurnClockMood): string {
   return t(turn.side === 'ally' ? 'onlineClockAlly' : 'onlineClockEnemy');
 }
 
-/** La pastilla del reloj para ese turno. */
+/** La ficha del reloj para ese turno. */
 export function turnClockVM(turn: ClockedTurn): TurnClockVM {
   const mood = moodOf(turn);
   const left = turn.totalSeconds > 0 ? Math.min(1, turn.secondsLeft / turn.totalSeconds) : 0;

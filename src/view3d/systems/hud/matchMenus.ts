@@ -23,8 +23,7 @@ import { backToMenu } from '../../app/gameStart';
 import type { MenuView } from '../turn/turnControls';
 
 /**
- * Las opciones de la pausa, en el orden en que salen (el lienzo «Todo en estilo C», «Pausa en la
- * partida»). Terminar el turno no esta: su boton y su tecla ya estan siempre en la partida.
+ * Las opciones de la pausa, en el orden en que salen. Terminar el turno no esta: su boton y su tecla ya estan siempre en la partida.
  */
 type PauseChoice = 'resume' | 'threat' | 'intents' | 'options' | 'help' | 'quit' | 'surrender';
 const PAUSE_CHOICES: readonly PauseChoice[] = ['resume', 'threat', 'intents', 'options', 'help', 'quit', 'surrender'];

@@ -1,0 +1,54 @@
+/* Como va la conexion (common/ConnectionStatus.tsx): texto claro sobre el tablero, con la sombra dura
+   de los textos del menu, y su punto verde (conectado), dorado que late (conectando) o rojo (sin
+   conexion). En En línea y en la partida. */
+.conn-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--panel);
+  text-shadow: 0 2px 0 var(--menu-drop);
+}
+.conn-status i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--menu-good);
+  box-shadow: 0 2px 0 var(--menu-drop);
+}
+.conn-status.connecting i,
+.conn-status.reconnecting i {
+  background: var(--menu-gold);
+  animation: conn-pulse 1.6s ease-in-out infinite;
+}
+.conn-status.offline i,
+.conn-status.closed i {
+  background: var(--menu-danger);
+}
+/* En la partida, bajo la barra de arriba y en medio (topbar.css). */
+.conn-status.netline {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+}
+@keyframes conn-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conn-status i {
+    animation: none;
+  }
+}

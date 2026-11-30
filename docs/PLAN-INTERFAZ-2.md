@@ -2,6 +2,9 @@
 
 Fecha: 16-11-2026. Es solo el plan: cada fase se implementa en su propia PR desde `main`.
 
+> Historia: las piezas `Pill`, `Chip` y `Badge` que cita ya no existen (29-11-2026): la interfaz va en
+> fichas oscuras y texto (`docs/ESTETICA.md`, «Interfaz»).
+
 ## Contexto
 
 La 0.12.0 dejó la partida con una interfaz «caja de juguete» y solo cuatro piezas fijas: dinero, día

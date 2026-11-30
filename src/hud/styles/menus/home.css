@@ -16,11 +16,21 @@ html.reduce-motion #game.menu-stage canvas {
 /* El velo solo oscurece el lado del menu: la izquierda o, en una pantalla alta, arriba (la Base sale
    a la derecha o abajo: WIDE_ASPECT en menuBackdrop.ts). */
 .menu-veil.side {
-  background: linear-gradient(90deg, var(--night-veil) 0%, rgba(18, 21, 28, 0.7) 32%, rgba(18, 21, 28, 0) 62%);
+  background: linear-gradient(
+    90deg,
+    var(--night-veil) 0%,
+    color-mix(in srgb, var(--veil-ink) 70%, transparent) 32%,
+    color-mix(in srgb, var(--veil-ink) 0%, transparent) 62%
+  );
 }
 @media (max-aspect-ratio: 6/5) {
   .menu-veil.side {
-    background: linear-gradient(180deg, var(--night-veil) 0%, rgba(18, 21, 28, 0.7) 45%, rgba(18, 21, 28, 0.1) 80%);
+    background: linear-gradient(
+      180deg,
+      var(--night-veil) 0%,
+      color-mix(in srgb, var(--veil-ink) 70%, transparent) 45%,
+      color-mix(in srgb, var(--veil-ink) 10%, transparent) 80%
+    );
   }
 }
 .home {
@@ -51,7 +61,7 @@ html.reduce-motion #game.menu-stage canvas {
   font-weight: 700;
   font-size: 18px;
   color: var(--menu-tab);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
   cursor: pointer;
 }
 .home-tab.current {
@@ -76,18 +86,11 @@ html.reduce-motion #game.menu-stage canvas {
   width: 320px;
   height: 128px;
   flex: none;
-  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--shadow-ink) 50%, transparent));
 }
-/* Te toca en una partida en linea: la chapa amarilla de «¡Te toca!» (la de los numeros, toy.css). */
+/* Te toca en una partida en linea: «¡Te toca!» en el amarillo de aviso, debajo de «En línea». */
 .home .text-entry.urgent .text-entry-note {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 1px 10px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: #ffd23f;
-  color: var(--ink);
-  text-shadow: none;
+  color: var(--alert);
 }
 .home-foot {
   display: flex;
@@ -104,16 +107,16 @@ html.reduce-motion #game.menu-stage canvas {
   padding: 6px 10px;
   font-family: var(--display);
   font-size: 14px;
-  color: var(--muted);
+  color: var(--menu-note);
   cursor: pointer;
-  text-shadow: 1px 1px 0 #000;
+  text-shadow: 1px 1px 0 var(--shadow-ink);
 }
 .link:hover,
 .link.sel {
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .link.sel {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--menu-gold);
 }
 .credits-box {
   position: absolute;

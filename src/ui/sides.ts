@@ -35,7 +35,7 @@ const paintOf = (side: OwnerSide | 'unknown'): Paint => (isFriendly(side) ? 'fri
 const SIDE_PAINT = {
   friendly: { canvas: '#3aa8ff', canvasUnit: '#8fd0ff', fill: 'var(--blue)', text: 'var(--blue)' },
   enemy: { canvas: '#ff4d45', canvasUnit: '#ff8a80', fill: 'var(--red)', text: 'var(--red-soft)' },
-  neutral: { canvas: '#c9d2e3', canvasUnit: '#c9d2e3', fill: 'var(--muted)', text: 'var(--muted)' },
+  neutral: { canvas: '#c9d2e3', canvasUnit: '#c9d2e3', fill: 'var(--menu-off)', text: 'var(--menu-off)' },
 } as const;
 export type PaintPlace = keyof (typeof SIDE_PAINT)['friendly'];
 

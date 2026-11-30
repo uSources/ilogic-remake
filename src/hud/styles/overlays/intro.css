@@ -9,7 +9,7 @@
   gap: 28px;
   padding: 24px;
   box-sizing: border-box;
-  background: linear-gradient(90deg, #1d3a6e 0 50%, #6e1f1d 50% 100%);
+  background: linear-gradient(90deg, var(--blue-deep) 0 50%, var(--red-deep) 50% 100%);
   pointer-events: auto;
 }
 .match-intro .intro-title {
@@ -18,7 +18,7 @@
   font-weight: 700;
   font-size: clamp(32px, 6vw, 52px);
   color: var(--panel);
-  text-shadow: 0 4px 0 #000;
+  text-shadow: 0 4px 0 var(--shadow-ink);
   text-align: center;
   animation: intro-drop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
@@ -35,8 +35,7 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 6px 0 #000;
-  border-top-width: 14px;
+  border-top: 10px solid;
   animation: intro-in-left 0.5s ease-out both;
 }
 .match-intro .intro-card.blue {
@@ -58,30 +57,25 @@
   font-family: var(--display);
   font-weight: 700;
   font-size: clamp(22px, 3vw, 28px);
-  color: var(--ink);
+  color: var(--panel);
 }
 .match-intro .intro-tag {
   font-weight: 800;
   font-size: 14px;
-  border-radius: 999px;
-  padding: 4px 12px;
   text-align: center;
 }
 .match-intro .intro-tag.starts {
-  background: var(--ink);
-  color: var(--panel);
+  color: var(--menu-gold);
 }
 .match-intro .intro-tag.blue {
-  background: var(--sel);
-  color: var(--blue-lo);
+  color: var(--menu-own);
 }
 .match-intro .intro-tag.red {
-  background: #ffe1de;
-  color: var(--red-lo);
+  color: var(--menu-danger);
 }
 .match-intro .intro-vs {
   font-size: clamp(36px, 6vw, 64px);
-  text-shadow: 0 4px 0 #000;
+  text-shadow: 0 4px 0 var(--shadow-ink);
   animation: intro-pop 0.4s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
 .match-intro .intro-chips {
@@ -91,15 +85,18 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 6px 18px;
 }
+/* Lo que se juega, en texto claro separado por puntos (como los desgloses de la partida). */
 .match-intro .intro-chips li {
   font-weight: 800;
   font-size: 15px;
-  color: var(--ink);
-  background: var(--panel);
-  border-radius: 999px;
-  padding: 7px 16px;
+  color: var(--menu-tab);
+}
+.match-intro .intro-chips li + li::before {
+  content: '·';
+  margin-right: 18px;
+  color: var(--menu-note);
 }
 .match-intro .intro-loading {
   width: min(320px, 80vw);
@@ -107,25 +104,25 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  color: #e8dff5;
+  color: var(--menu-tab);
   font-weight: 700;
 }
 .match-intro .intro-loading .label {
-  color: #e8dff5;
+  color: var(--menu-tab);
 }
 .match-intro .intro-loading .bar {
   width: 100%;
   height: 12px;
   padding: 2px;
   box-sizing: border-box;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--shadow-ink) 45%, transparent);
 }
 .match-intro .intro-loading .bar span {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: #f5c04a;
+  border-radius: 6px;
+  background: var(--menu-gold);
   transition: width 0.2s ease-out;
 }
 /* En un movil de pie, una tarjeta encima de otra. */
@@ -135,7 +132,7 @@
     gap: 8px;
   }
   .match-intro {
-    background: linear-gradient(180deg, #1d3a6e 0 50%, #6e1f1d 50% 100%);
+    background: linear-gradient(180deg, var(--blue-deep) 0 50%, var(--red-deep) 50% 100%);
     gap: 18px;
   }
   .match-intro .intro-card {

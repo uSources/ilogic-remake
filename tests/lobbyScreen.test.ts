@@ -171,7 +171,7 @@ describe('LobbyScreen', () => {
       [t('onlineYou'), t('onlineArmyBlue'), t('onlineIn')],
       [t('onlineWaitingFriend'), t('onlineArmyRed'), null],
     ]);
-    expect(lobby.rows()).toEqual([['leave'], ['copy'], ['copyCode'], ['ai-1']]);
+    expect(lobby.rows()).toEqual([['copy'], ['copyCode'], ['ai-1'], ['leave']]);
     await settle(POLL_MS);
     expect(unanswered).toHaveLength(1);
   });
@@ -219,7 +219,7 @@ describe('LobbyScreen', () => {
     expect(vm?.seats[1]).toMatchObject({ who: t('onlineRival'), status: t('onlineRivalComing'), isYou: false });
     expect(vm?.searchingSince).toEqual(expect.any(Number));
     expect(readOnlineRooms()[0]?.searchedAt).toBe(vm?.searchingSince);
-    expect(lobby.rows()).toEqual([['ai-1', 'cancelSearch', 'leave']]);
+    expect(lobby.rows()).toEqual([['ai-1'], ['cancelSearch'], ['leave']]);
     expect(readOnlineRooms()).toMatchObject([{ code: CODE, search: 'live' }]);
 
     lobby.pick('cancelSearch');

@@ -1,4 +1,4 @@
-/* Barra de arriba (TopBar.tsx), como el menu clasico (lienzo «Todo en estilo C», «Partida: tu turno»):
+/* Barra de arriba (TopBar.tsx), como el menu clasico:
    texto claro con sombra negra sobre una sombra que baja del borde, sin fichas. A la izquierda, de
    quien es el turno en grande y, debajo, el dia, el clima y el dinero; a la derecha, el enemigo y la
    pausa. */
@@ -11,7 +11,11 @@
   align-items: flex-start;
   gap: 18px;
   padding: 22px 28px 48px;
-  background: linear-gradient(180deg, rgba(18, 21, 28, 0.75) 0%, rgba(18, 21, 28, 0) 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--veil-ink) 75%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 0%, transparent) 100%
+  );
   pointer-events: none;
 }
 .top .spacer {
@@ -32,7 +36,7 @@
   font-size: 34px;
   line-height: 1.1;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
 }
 /* El punto del bando: azul lo propio y lo aliado, rojo lo enemigo. */
 .turn-dot {
@@ -41,12 +45,12 @@
   flex: none;
   border-radius: 50%;
   background: var(--blue-btn);
-  box-shadow: 0 0 0 3px rgba(61, 139, 255, 0.35);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue-btn) 35%, transparent);
 }
 .turn-title.side-enemy .turn-dot,
 .rival-name .turn-dot {
   background: var(--red-btn);
-  box-shadow: 0 0 0 3px rgba(239, 75, 67, 0.35);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 35%, transparent);
 }
 .turn-line {
   display: flex;
@@ -56,7 +60,7 @@
   font-size: 16px;
   font-weight: 800;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 0 var(--menu-drop-strong);
 }
 .turn-line > * {
   pointer-events: auto;
@@ -95,7 +99,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 0 var(--menu-drop-strong);
 }
 .rival-name {
   display: flex;
@@ -123,7 +127,7 @@
   padding: 0 14px;
   border: 0;
   border-radius: 12px;
-  background: rgba(14, 17, 24, 0.55);
+  background: color-mix(in srgb, var(--menu-ink) 55%, transparent);
   color: var(--panel);
   cursor: pointer;
   pointer-events: auto;
@@ -138,7 +142,7 @@
   color: var(--menu-gold);
 }
 .pause-btn:hover:not(:disabled) {
-  background: rgba(14, 17, 24, 0.75);
+  background: color-mix(in srgb, var(--menu-ink) 75%, transparent);
 }
 .pause-btn:disabled {
   opacity: 0.5;

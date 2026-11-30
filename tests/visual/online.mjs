@@ -472,8 +472,7 @@ async function playOnline(browser, gameUrl, server) {
 async function searchRivals(browser, gameUrl, server) {
   const c = await openPlayer(browser, 'C', gameUrl, server);
   await openOnline(c, 'C', 'note');
-  await menuAction(c, 'onlinePick', 'pace-daily');
-  await menuAction(c, 'onlinePick', 'search');
+  await menuAction(c, 'onlinePick', 'search-daily');
   const daily = await until(c, searchingLobby, null, 'el vestibulo de la busqueda de C');
   check(!daily.canInvite, 'buscando rival no se invita: no hay enlace que repartir');
   check((daily.seats[1]?.handToAiId ?? null) !== null, `C puede jugar contra la IA mientras espera («${daily.handToAiLabel}»)`);
@@ -484,8 +483,7 @@ async function searchRivals(browser, gameUrl, server) {
 
   const d = await openPlayer(browser, 'D', gameUrl, server);
   await openOnline(d, 'D');
-  await menuAction(d, 'onlinePick', 'pace-daily');
-  await menuAction(d, 'onlinePick', 'search');
+  await menuAction(d, 'onlinePick', 'search-daily');
   // Al emparejar, la carga de la partida de los dos es «¡Rival encontrado!» (se ve un rato corto: se captura al verla).
   const [introD, introC] = await Promise.all([
     until(d, foundIntro, null, '«¡Rival encontrado!» en D', MATCH_START_MS).then(async (intro) => {
@@ -515,9 +513,8 @@ async function searchRivals(browser, gameUrl, server) {
 
   const e = await openPlayer(browser, 'E', gameUrl, server);
   await openOnline(e, 'E');
-  await menuAction(e, 'onlinePick', 'pace-live');
   await shot(e, 'menu-en-vivo');
-  await menuAction(e, 'onlinePick', 'search');
+  await menuAction(e, 'onlinePick', 'search-live');
   const live = await until(e, searchingLobby, null, 'el vestibulo de la busqueda en vivo de E');
   check(live.code !== daily.code && live.searching !== daily.searching, `E busca en vivo en su propia sala («${live.searching}»)`);
   await shot(e, 'buscando-en-vivo');

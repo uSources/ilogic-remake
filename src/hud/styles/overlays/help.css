@@ -2,7 +2,7 @@
 .help-veil {
   position: absolute;
   inset: 0;
-  background: rgba(5, 8, 12, 0.6);
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

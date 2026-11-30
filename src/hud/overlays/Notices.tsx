@@ -2,7 +2,7 @@ import { t } from '../../settings';
 import { WeatherIcon } from '../common/WeatherIcon';
 import type { UIState } from '../state';
 
-/** Avisos que salen solos y se van (sus animaciones, en styles/): carga, aviso corto y cartel. */
+/** Avisos que salen solos y se van (sus animaciones, en styles/): carga, aviso corto y cartel del turno. */
 
 /** Un aviso dura al menos esto, en segundos... */
 const TOAST_MIN_SECONDS = 2.4;
@@ -32,18 +32,22 @@ export function Toast({ toast }: { toast: NonNullable<UIState['toast']> }) {
 }
 
 /**
- * El cartel del dia, de tu turno o del final: una banderola de tela de juguete en el color del bando
- * que cae colgada de su barra, se balancea y se va (docs/PLAN-INTERFAZ-2.md, fase 6). Lleva lo grande
- * («Día 4»), lo pequeño («Tu turno») y, si el clima ha cambiado, su icono grande.
+ * El cartel del cambio de turno y del final: una franja
+ * oscura cruza la pantalla con el dia en oro, de quien es el turno en grande con el punto de su color
+ * (y el clima, si ha cambiado) y, en el turno de otro, que esta pensando. Entra, se queda un momento y
+ * se va: no tapa lo que hace el enemigo (lo sigue diciendo la barra de arriba).
  */
-export function Banner({ banner }: { banner: NonNullable<UIState['banner']> }) {
+export function TurnBanner({ banner }: { banner: NonNullable<UIState['banner']> }) {
   return (
-    <div class={`banner ${banner.tone === 'red' ? 'red' : ''}`} aria-live="polite">
-      <span class="banner-rod" />
-      <div class="banner-cloth">
-        <span class="b">{banner.big}</span>
-        {banner.weather && <WeatherIcon id={banner.weather} cls="px-icon banner-weather" />}
-        <span class="s">{banner.small}</span>
+    <div class={`turn-banner ${banner.tone}`} role="status">
+      <div class="turn-banner-text">
+        <span class="turn-banner-day">{banner.eyebrow}</span>
+        <span class="turn-banner-title">
+          <i class="turn-banner-dot" aria-hidden="true" />
+          {banner.title}
+          {banner.weather && <WeatherIcon id={banner.weather} cls="px-icon turn-banner-weather" />}
+        </span>
+        {banner.note && <span class="turn-banner-note">{banner.note}</span>}
       </div>
     </div>
   );

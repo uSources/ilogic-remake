@@ -1,12 +1,17 @@
 /* Pausa (Pause.tsx), como el menu clasico de Inicio: el tablero desenfocado detras, oscuro a la
-   izquierda, donde va la lista; «Cómo va» arriba a la derecha (lienzo «Todo en estilo C», «Pausa»). */
+   izquierda, donde va la lista; «Cómo va» arriba a la derecha. */
 .veil.pause-veil {
   align-items: flex-start;
   justify-content: space-between;
   gap: 32px;
   padding: 60px 80px 28px;
   overflow-y: auto;
-  background: linear-gradient(90deg, var(--night-veil) 0%, rgba(18, 21, 28, 0.65) 40%, rgba(18, 21, 28, 0.25) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--night-veil) 0%,
+    color-mix(in srgb, var(--veil-ink) 65%, transparent) 40%,
+    color-mix(in srgb, var(--veil-ink) 25%, transparent) 100%
+  );
   backdrop-filter: blur(6px) brightness(0.8);
 }
 .pause {
@@ -27,7 +32,7 @@
   letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .pause-title {
   margin: 0;
@@ -36,7 +41,7 @@
   font-size: 64px;
   line-height: 1;
   color: var(--panel);
-  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 4px 0 var(--menu-drop-strong);
 }
 .pause-info {
   max-width: 520px;
@@ -44,7 +49,7 @@
   font-weight: 700;
   line-height: 1.35;
   color: var(--menu-title);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 /* Con las dos clases: textlist.css va despues y pondria sus tamaños. */
 .text-list.pause-list {
@@ -63,7 +68,7 @@
   gap: 12px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: rgba(14, 17, 24, 0.6);
+  background: var(--card);
 }
 .pause-standing-title {
   font-family: var(--display);
@@ -104,7 +109,7 @@
     flex-direction: column;
     justify-content: flex-start;
     padding: 24px 16px 16px;
-    background: rgba(18, 21, 28, 0.82);
+    background: color-mix(in srgb, var(--veil-ink) 82%, transparent);
   }
   .pause {
     min-height: auto;
@@ -142,7 +147,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, rgba(11, 18, 32, 0.25) 0%, rgba(11, 18, 32, 0.6) 55%, rgba(5, 8, 14, 0.92) 100%);
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    color-mix(in srgb, var(--deep-ink) 25%, transparent) 0%,
+    color-mix(in srgb, var(--deep-ink) 60%, transparent) 55%,
+    color-mix(in srgb, var(--scrim) 92%, transparent) 100%
+  );
 }
 .credits-box .cr-main {
   display: flex;
@@ -150,7 +160,7 @@
   gap: 8px;
   font-family: var(--display);
   font-size: 18px;
-  color: var(--text);
+  color: var(--panel);
 }
 .credits-box .heart {
   image-rendering: pixelated;
@@ -159,7 +169,7 @@
 .credits-box .cr-place {
   font-family: var(--display);
   font-size: 13px;
-  color: var(--gold);
+  color: var(--menu-gold);
   letter-spacing: 1px;
 }
 @keyframes beat {

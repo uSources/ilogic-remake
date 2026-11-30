@@ -1,4 +1,4 @@
-/* [CAMBIO] Cambiar el nombre de una escuadra. */
+/* Cambiar el nombre de una escuadra: en la ficha oscura, el campo como el del codigo de Escaramuza. */
 
 .rename {
   display: flex;
@@ -10,11 +10,16 @@
 .rename input {
   font-family: var(--body);
   font-size: 18px;
-  padding: 6px 8px;
-  border: 3px solid var(--ink);
+  padding: 6px 10px;
+  border: 2px solid var(--card-line);
   border-radius: var(--radius-sm);
-  background: var(--slot);
-  color: var(--text);
+  background: var(--card);
+  color: var(--panel);
+  outline: none;
+  user-select: text;
+}
+.rename input:focus {
+  border-color: var(--menu-gold);
 }
 .rename-buttons {
   display: flex;

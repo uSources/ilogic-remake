@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: var(--ink);
+  background: var(--night);
 }
 .handoff {
   display: flex;
@@ -26,5 +26,5 @@
 }
 .handoff-hint {
   margin: 0;
-  color: var(--muted);
+  color: var(--menu-note);
 }

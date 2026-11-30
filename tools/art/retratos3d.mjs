@@ -1,5 +1,5 @@
 // Renders de las unidades desde sus modelos 3D (los GLB de public/assets/models/units/), en el
-// playground (units3d.html). Cada una sale en tres cuartos desde delante, con fondo magenta para
+// playground (units3d.html). Cada una sale en tres cuartos desde arriba (como en el tablero), con fondo magenta para
 // quitarlo luego en tools/art/retratos_pixel.py, que lo convierte en pixel art para la interfaz.
 //
 //   npm run retratos     → tools/art/retratos/3d/<lado>_<Unidad>.png  (own = azul, enemy = rojo)
@@ -37,7 +37,7 @@ async function responds() {
   }
 }
 
-/** Lo que se ve en el playground, sin suelo, cielo ni niebla, sobre magenta, encuadrado en tres cuartos. */
+/** Lo que se ve en el playground, sin suelo, cielo ni niebla, sobre magenta, en tres cuartos desde arriba. */
 function frameUnit(id, side) {
   const { world, stage, catalog } = window.ilogicPlayground;
   if (!catalog.units.includes(id)) throw new Error(`No hay unidad ${id}`);
@@ -50,7 +50,8 @@ function frameUnit(id, side) {
   // Las baldosas (planos bajo cada modelo) son hijas de los modelos y no salen en el retrato.
   for (const child of stage.object.children[1].children) if (child.isMesh) child.visible = false;
   const { center, radius } = stage.bounds();
-  const dir = { x: 0.6, y: 0.25, z: 0.9 };
+  // Desde arriba y en tres cuartos, como se ve en el tablero (elegido con el usuario, 28-11-2026).
+  const dir = { x: 0.75, y: 0.7, z: 0.75 };
   const length = Math.hypot(dir.x, dir.y, dir.z);
   const distance = radius * 3.2;
   world.camera.position.set(

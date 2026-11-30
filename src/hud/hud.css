@@ -1,4 +1,4 @@
-/* Interfaz "caja de juguete" (docs/ESTETICA.md, "Interfaz"): fichas redondeadas, letra redonda. */
+/* La interfaz (docs/ESTETICA.md, "Interfaz"): texto claro sobre el tablero, fichas oscuras, letra redonda. */
 
 /* La hoja va por partes en styles/ (una por panel o pantalla). El orden de los @import es el orden
    de la cascada de la hoja original: una regla de abajo gana a una de arriba con la misma
@@ -6,9 +6,9 @@
 @import './styles/base/base.css';
 @import './styles/base/panel.css';
 @import './styles/base/toy.css';
+@import './styles/base/status.css';
 @import './styles/game/topbar.css';
 @import './styles/game/breakdown.css';
-@import './styles/game/popmenu.css';
 @import './styles/game/forecast.css';
 @import './styles/overlays/notices.css';
 @import './styles/overlays/loading.css';
@@ -17,11 +17,11 @@
 @import './styles/game/side.css';
 @import './styles/overlays/help.css';
 @import './styles/base/touch.css';
-@import './styles/legacy.css';
 @import './styles/game/mission.css';
 @import './styles/base/reduce-motion.css';
 @import './styles/menus/common.css';
 @import './styles/menus/home.css';
+@import './styles/menus/screen.css';
 @import './styles/menus/newgame.css';
 @import './styles/menus/campaign.css';
 @import './styles/menus/options.css';
@@ -38,3 +38,5 @@
 @import './styles/game/turnclock.css';
 @import './styles/menus/page.css';
 @import './styles/menus/textlist.css';
+@import './styles/game/callout.css';
+@import './styles/game/buy.css';

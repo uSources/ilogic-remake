@@ -7,8 +7,8 @@ import type { SelectionVM } from './vm/army';
 import type { CampaignItemVM, HomeVM, MenuVM, NetVM, OnlineVM, OptionsVM, SetupVM, StandingVM } from './vm/menus';
 import type { MinimapVM } from './vm/minimap';
 import type { NotesVM } from './vm/notes';
-import type { HandoffVM, MatchIntroVM } from './vm/notices';
-import type { TileVM } from './vm/tile';
+import type { HandoffVM, MatchIntroVM, TurnBannerVM } from './vm/notices';
+import type { ChosenUnitVM, TileVM } from './vm/tile';
 import type { DayInfoVM, EconomyVM, TurnClockVM, WeatherVM } from './vm/topBar';
 
 /**
@@ -30,6 +30,10 @@ export interface UIState {
   campaign: {
     items: CampaignItemVM[];
     selected: number;
+    /** «Volver» señalado (la ficha sigue con la mision `selected`). */
+    backSel: boolean;
+    /** «1 de 6 hechas». */
+    progress: string;
     brief: string;
     objective: string;
   };
@@ -57,6 +61,8 @@ export interface UIState {
   /** Clima (null si la partida no tiene). */
   weather: WeatherVM | null;
   tile: TileVM | null;
+  /** La unidad elegida (sola): su ficha, abajo a la izquierda, en lugar de lo de bajo el cursor. */
+  chosen: ChosenUnitVM | null;
   /** [CAMBIO] Panel de lo elegido (con dos o mas unidades; null = no se enseña). */
   selection: SelectionVM | null;
   /**
@@ -67,8 +73,8 @@ export interface UIState {
   /** La escuadra que se esta renombrando (null = ninguna). */
   rename: { id: number; name: string; max: number } | null;
   toast: { text: string; id: number } | null;
-  /** El cartel que cae: lo grande («Día 4»), lo pequeño («Tu turno»), su color y el clima si ha cambiado (su id). */
-  banner: { small: string; big: string; tone: 'blue' | 'red'; weather: string | null; id: number } | null;
+  /** El cartel que cruza la pantalla al cambiar el turno o acabar la partida (con su id, para volver a empezar). */
+  banner: (TurnBannerVM & { id: number }) | null;
   end: {
     /** Como ha acabado para quien mira. */
     outcome: EndOutcome;
@@ -134,11 +140,19 @@ export const initialState: UIState = {
   },
   online: {
     mode: 'menu',
-    focus: 'search',
-    search: { pace: 'live', title: '', note: '', other: { pace: 'daily', id: 'pace-daily', label: '' } },
+    focus: 'search-live',
+    searches: [],
     rooms: [],
     code: { text: '', error: null },
-    create: { seats: [], presets: [], preset: 'normal', presetNote: '', options: [], timers: [], thumb: '', mapInfo: '' },
+    create: {
+      seats: [],
+      rules: { id: 'preset', group: '', label: '', choices: [], index: 0 },
+      presetNote: '',
+      options: [],
+      timers: [],
+      thumb: '',
+      mapInfo: '',
+    },
     lobby: null,
     error: null,
     busy: false,
@@ -147,7 +161,7 @@ export const initialState: UIState = {
   net: null,
   turnClock: null,
   options: null,
-  campaign: { items: [], selected: 0, brief: '', objective: '' },
+  campaign: { items: [], selected: 0, backSel: false, progress: '', brief: '', objective: '' },
   mission: null,
   funds: 0,
   economy: null,
@@ -160,6 +174,7 @@ export const initialState: UIState = {
   menu: null,
   forecast: null,
   tile: null,
+  chosen: null,
   selection: null,
   endTurn: { pending: 0, armed: false },
   rename: null,

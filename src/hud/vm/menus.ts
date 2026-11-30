@@ -1,4 +1,4 @@
-import type { Anchor, BySide, StatChipVM } from './common';
+import type { Anchor, BySide } from './common';
 
 /** Menus: emergente de la partida (unidad, compra, carga, pausa) y pantallas del menu principal. */
 
@@ -7,28 +7,27 @@ export interface MenuItemVM {
   label: string;
   /** Texto a la derecha (precio, tecla...). */
   hint?: string;
+  /** La tecla que hace lo mismo, pequeña junto al titulo (en lo que sale de una casilla, ademas de `hint`). */
+  key?: string;
   /** Clave de imagen del juego (sprite de unidad, icono de la interfaz). */
   icon?: string | null;
-  /** Sin dibujo: un simbolo corto en su lugar (fichas y rueda). */
-  glyph?: string;
+  /** Apagada: se ve, pero no se elige; el porque va en su nota (`hint`) o, en la compra, en `buy`. */
   disabled?: boolean;
   danger?: boolean;
   /** Linea de detalle que se muestra al pie cuando esta seleccionado. */
   detail?: string;
-  /** En la compra: lo esencial de la unidad, en iconos (la chapa de la ficha señalada). */
+  /** En la compra: lo que se dice de la unidad ademas de su nombre (`label`) y su precio (`hint`). */
   buy?: BuyFactsVM;
 }
 
-/** Lo esencial de una unidad que se compra, en iconos, y cuanto dinero falta si no llega. */
+/** Lo que dice la compra de una unidad: debajo de su nombre y, señalada, de que va y con cuanto te quedas. */
 export interface BuyFactsVM {
-  /** Mover, alcance y vision (`unitStatChips`). */
-  stats: StatChipVM[];
-  /** Los retratos de las unidades contra las que es mejor (las que mas acierta). */
-  strongAgainst: string[];
-  /** Lo que falta para pagarla («−2000»), si es el dinero lo que no llega; null si llega. */
-  missing: number | null;
-  /** Por que no se puede si no es por el dinero (sin sitio en el ejercito); null si no es eso. */
-  why: string | null;
+  /** Debajo del nombre, si hace falta: lo que falta («faltan 2000»), por que no cabe en el ejercito o que te deja a 0. */
+  note: string | null;
+  /** De que va, una linea por cosa: lo que mueve, alcance y vision; contra que es fuerte; contra que es debil. */
+  about: string[];
+  /** Con cuanto dinero te quedas si la compras («Te quedan 1000»); si no se puede, lo que falta o por que. */
+  balance: string;
 }
 
 export interface MenuVM {
@@ -42,7 +41,11 @@ export interface MenuVM {
   standing?: StandingVM;
   items: MenuItemVM[];
   selected: number;
+  /** La casilla del tablero de la que sale (la que lo vuelve a montar al cambiar) y su recuadro en pantalla. */
+  at: { x: number; y: number };
   anchor: Anchor;
+  /** Lo que el bocadillo no tapa si puede: los enemigos a tiro, con sitio encima para la cifra que sube. */
+  avoid?: Anchor[];
 }
 
 /**
@@ -174,6 +177,8 @@ export interface CampaignItemVM {
   thumb: string;
   kind: string;
   best: number | null;
+  /** Debajo del nombre: su objetivo y como esta («Base · hecha en 9 días», «Capturar · la siguiente»). */
+  note: string;
 }
 
 /** Un asiento de una sala por la red, como se ve en el vestibulo. */
@@ -242,27 +247,29 @@ export interface OnlineLobbyVM {
 /** «Buscar rival»: lo que se buscara con el ritmo elegido y el enlace para buscar con el otro. */
 export interface OnlineSearchVM {
   pace: string;
-  /** «1 contra 1, en vivo». */
+  /** El foco de su entrada (`search-live`, `search-daily`): elegirla busca rival con ese ritmo. */
+  id: string;
+  /** «Buscar rival», «Por turnos». */
   title: string;
   /** «Reglas normales, mapa de 20×20 al azar y 2 min por turno. Los dos conectados a la vez.» */
   note: string;
-  /** El otro ritmo: su id, el foco de su enlace y lo que dice («o una partida por turnos (1 día por turno)»). */
-  other: { pace: string; id: string; label: string };
 }
 
 /** La pantalla de «Jugar en línea»: el menu (buscar rival, crear, entrar con el codigo y mis partidas), crear una partida o el vestibulo. */
 export interface OnlineVM {
   mode: 'menu' | 'create' | 'lobby';
   focus: string;
-  search: OnlineSearchVM;
+  /** Buscar rival, una entrada por ritmo: en vivo y por turnos. */
+  searches: OnlineSearchVM[];
   rooms: OnlineRoomVM[];
   /** El cuadro del codigo (o el enlace) de una sala, y por que no vale lo escrito. */
   code: { text: string; error: string | null };
   /** Crear partida: quien juega cada asiento, las reglas (ajustes y, en «Personalizada», sus opciones), los relojes y el mapa. */
   create: {
     seats: OptionRowVM[];
-    presets: PresetVM[];
-    preset: string;
+    /** Las reglas, como una fila mas: Normal, Rápida o Personalizada. */
+    rules: OptionRowVM;
+    /** Lo que da el ajuste elegido («Mapa 32×32, sin límite de días»). */
     presetNote: string;
     options: OptionRowVM[];
     timers: OptionRowVM[];

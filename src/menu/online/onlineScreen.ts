@@ -52,7 +52,7 @@ const ownSearchRooms = (): string[] =>
 
 export class OnlineScreen implements OnlineScreens {
   private mode: Mode = 'menu';
-  focus = 'search';
+  focus = 'search-live';
   error: string | null = null;
   busy = false;
   readonly rooms = new RoomWatch();

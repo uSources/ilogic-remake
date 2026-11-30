@@ -1,5 +1,4 @@
-/* Final de la partida (EndScreen.tsx), como el menu clasico de Inicio (lienzo «Todo en estilo C»,
-   «Victoria»): sobre el tablero, oscuro a la izquierda, lo jugado, el resultado en grande, sus cifras y
+/* Final de la partida (EndScreen.tsx), como el menu clasico de Inicio: sobre el tablero, oscuro a la izquierda, lo jugado, el resultado en grande, sus cifras y
    la lista de que hacer; a la derecha, la grafica de los ejercitos en su ficha oscura. */
 .endscreen {
   position: absolute;
@@ -11,7 +10,12 @@
   padding: 60px 80px 28px;
   overflow-y: auto;
   pointer-events: auto;
-  background: linear-gradient(90deg, rgba(18, 21, 28, 0.93) 0%, rgba(18, 21, 28, 0.72) 42%, rgba(18, 21, 28, 0.1) 75%);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--veil-ink) 93%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 72%, transparent) 42%,
+    color-mix(in srgb, var(--veil-ink) 10%, transparent) 75%
+  );
 }
 .end-main {
   min-height: 100%;
@@ -32,7 +36,7 @@
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: var(--menu-title);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .end-title {
   margin: 0;
@@ -41,7 +45,7 @@
   font-size: clamp(56px, 9vw, 104px);
   line-height: 1.05;
   color: var(--menu-title);
-  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.75);
+  text-shadow: 0 6px 0 color-mix(in srgb, var(--shadow-ink) 75%, transparent);
 }
 .endscreen.won .end-title {
   color: var(--menu-gold);
@@ -54,7 +58,7 @@
   font-weight: 600;
   font-size: 24px;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
 }
 @keyframes endIn {
   from {
@@ -85,7 +89,7 @@
   font-weight: 700;
   font-size: 40px;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
 }
 .end-best {
   margin-top: -14px;
@@ -93,7 +97,7 @@
   font-weight: 700;
   font-size: 18px;
   color: var(--menu-title);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  text-shadow: 0 2px 0 var(--menu-drop);
 }
 .end-best.new {
   color: var(--menu-gold);
@@ -116,7 +120,7 @@
   gap: 10px;
   padding: 18px 20px;
   border-radius: 18px;
-  background: rgba(14, 17, 24, 0.6);
+  background: var(--card);
   animation: endIn 0.5s ease-out 0.2s both;
 }
 .end-chart-title {
@@ -132,7 +136,7 @@
   height: 110px;
 }
 .end-chart .chart .grid {
-  stroke: rgba(255, 247, 232, 0.12);
+  stroke: color-mix(in srgb, var(--panel) 12%, transparent);
   stroke-width: 1;
 }
 .end-chart .chart path {
@@ -180,14 +184,14 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 20px;
+  padding: 4px 0;
   border: 0;
-  border-radius: 999px;
-  background: rgba(14, 17, 24, 0.72);
+  background: none;
   font-family: var(--display);
   font-weight: 700;
   font-size: 20px;
   color: var(--panel);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -201,7 +205,7 @@
     flex-direction: column;
     justify-content: flex-start;
     padding: 24px 16px 16px;
-    background: rgba(18, 21, 28, 0.82);
+    background: color-mix(in srgb, var(--veil-ink) 82%, transparent);
   }
   .end-main {
     min-height: auto;

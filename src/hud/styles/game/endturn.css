@@ -17,7 +17,11 @@
   right: 0;
   bottom: 0;
   height: 200px;
-  background: linear-gradient(0deg, rgba(18, 21, 28, 0.8) 0%, rgba(18, 21, 28, 0) 100%);
+  background: linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--veil-ink) 80%, transparent) 0%,
+    color-mix(in srgb, var(--veil-ink) 0%, transparent) 100%
+  );
   pointer-events: none;
 }
 .end-dock {
@@ -38,7 +42,7 @@
   font-size: 30px;
   line-height: 1;
   color: var(--panel);
-  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 3px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }
@@ -73,7 +77,7 @@
   font-size: 13px;
   font-weight: 800;
   color: var(--menu-gold);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  text-shadow: 0 2px 0 var(--menu-drop-strong);
   cursor: pointer;
   pointer-events: auto;
 }

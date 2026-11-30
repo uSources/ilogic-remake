@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newUnit } from '@core/measure';
 import { GameSession, humanController, passiveController, type Controller } from '@core/session';
 import type { GameEvent, GameState } from '@core/model';
-import { shownTeamNumber } from '@core/teams';
+import { shownTeamNumber, teamState } from '@core/teams';
 import { ui } from '../src/hud/store';
 import { HotSeat, type ScreenPass } from '../src/view3d/systems/turn/hotSeat';
 import { localRunner } from '../src/view3d/systems/turn/matchRunner';
@@ -269,6 +269,63 @@ describe('el clic que acierta, las fichas y la rueda', () => {
     expect(soldier.turnState).toBe('done');
   });
 
+  it('con enemigos a tiro, «Atacar» dice cuantos y «Capturar» sale apagada con el porque', async () => {
+    const { s, soldier, controls } = await myTurn();
+    newUnit(s, SOLDIER, ENEMY, { x: 7, y: 5 });
+    newUnit(s, SOLDIER, ENEMY, { x: 5, y: 8 });
+    await controls.tap(soldier);
+    const items = controls.menu()?.items ?? [];
+    expect(items.map((item) => [item.id, !!item.disabled, item.hint])).toEqual([
+      ['attack', false, '2 al alcance'],
+      ['capture', true, 'no hay edificio aquí'],
+    ]);
+    expect(controls.menu()?.selected).toBe(0);
+  });
+
+  it('«Atacar»: ← → pasan de un enemigo a otro con su prevision e Intro ataca al señalado', async () => {
+    const { s, soldier, events, controls } = await myTurn();
+    const near = newUnit(s, SOLDIER, ENEMY, { x: 7, y: 5 });
+    const far = newUnit(s, SOLDIER, ENEMY, { x: 5, y: 8 });
+    await controls.tap(soldier);
+    controls.acceptMenu();
+    expect(controls.isPickingTarget).toBe(true);
+    expect(controls.menu()).toMatchObject({ kind: 'prompt', title: 'Elige a quién atacar' });
+    expect(controls.menu()?.items.map((item) => item.id)).toEqual(['attack', 'nextTarget', 'back']);
+    expect(controls.forecastAt(null)?.target.uid).toBe(near.uid);
+    controls.targetCommand({ kind: 'move', dx: 1, dy: 0 });
+    expect(controls.forecastAt(null)?.target.uid).toBe(far.uid);
+    controls.targetCommand({ kind: 'ok', repeat: false });
+    await settle();
+    const attacks = events.played.flat().filter((event) => event.kind === 'attack');
+    expect(attacks).toEqual([expect.objectContaining({ target: far.uid })]);
+    expect(controls.isPickingTarget).toBe(false);
+  });
+
+  it('eligiendo a quien atacar, Esc o tocar fuera de los enemigos vuelve a la unidad sin atacar', async () => {
+    const { s, soldier, events, controls } = await myTurn();
+    newUnit(s, SOLDIER, ENEMY, { x: 7, y: 5 });
+    await controls.tap(soldier);
+    controls.acceptMenu();
+    expect(controls.menu()?.items.map((item) => item.id)).toEqual(['attack', 'back']);
+    controls.targetCommand({ kind: 'back' });
+    expect(controls.menu()?.kind).toBe('chips');
+    controls.acceptMenu();
+    await controls.tap({ x: 20, y: 20 });
+    expect(controls.menu()?.kind).toBe('chips');
+    expect(events.played).toEqual([]);
+  });
+
+  it('eligiendo a quien atacar, tocar un enemigo a tiro le ataca', async () => {
+    const { s, soldier, events, controls } = await myTurn();
+    newUnit(s, SOLDIER, ENEMY, { x: 7, y: 5 });
+    const far = newUnit(s, SOLDIER, ENEMY, { x: 5, y: 8 });
+    await controls.tap(soldier);
+    controls.acceptMenu();
+    await controls.tap(far);
+    const attacks = events.played.flat().filter((event) => event.kind === 'attack');
+    expect(attacks).toEqual([expect.objectContaining({ target: far.uid })]);
+  });
+
   it('la rueda (clic derecho en la unidad): esperar, ordenes y disolver al final; sin moverse no hay deshacer', async () => {
     const { soldier, controls } = await myTurn();
     controls.context(soldier);
@@ -513,20 +570,64 @@ describe('ordenes y escuadras', () => {
   });
 });
 
-describe('comprar con fichas', () => {
-  it('tocar una fabrica propia abre la rejilla (sin «Cancelar»); un toque compra y tocar fuera cierra', async () => {
-    const { s, controls } = await myTurn();
-    s.buildings.push({ type: 'Factory', owner: PLAYER, x: 3, y: 3, capture: null });
+describe('comprar en la lista', () => {
+  /** Mi turno con una fabrica propia en (3,3) y `funds` de dinero. */
+  async function withFactory(funds: number) {
+    const turn = await myTurn();
+    turn.s.buildings.push({ type: 'Factory', owner: PLAYER, x: 3, y: 3, capture: null });
+    teamState(turn.s, PLAYER).funds = funds;
+    return turn;
+  }
+  const boughtCar = (s: GameState) => s.units.some((unit) => unit.type === 'Car' && unit.x === 3 && unit.y === 3);
+
+  it('tocar una fabrica propia abre la lista (sin «Cancelar»); un toque compra y tocar fuera cierra', async () => {
+    const { s, controls } = await withFactory(5000);
     await controls.tap({ x: 3, y: 3 });
     const menu = controls.menu();
     expect(menu?.kind).toBe('buy');
+    expect(controls.isBuying).toBe(true);
     expect(menu?.items.map((item) => item.id)).not.toContain('cancel');
     await controls.tap({ x: 9, y: 9 });
     expect(controls.menu()).toBeNull();
     await controls.tap({ x: 3, y: 3 });
     pick(controls, 'buyCar');
     await settle();
-    expect(s.units.some((unit) => unit.type === 'Car' && unit.x === 3 && unit.y === 3)).toBe(true);
+    expect(boughtCar(s)).toBe(true);
+  });
+
+  it('arriba, lo que tienes; señalada, la primera que te llega', async () => {
+    const { controls } = await withFactory(5000);
+    await controls.tap({ x: 3, y: 3 });
+    const menu = controls.menu();
+    expect(menu?.subtitle).toBe('5000');
+    expect(menu?.items[menu.selected]?.id).toBe('buyCar');
+  });
+
+  it('las flechas señalan sin pasar de la primera ni de la ultima, e Intro compra la señalada', async () => {
+    const { s, controls } = await withFactory(5000);
+    await controls.tap({ x: 3, y: 3 });
+    const count = controls.menu()?.items.length ?? 0;
+    for (let press = 0; press <= count; press++) controls.stepBuy(1);
+    expect(controls.menu()?.selected).toBe(count - 1);
+    for (let press = 0; press <= count; press++) controls.stepBuy(-1);
+    expect(controls.menu()?.selected).toBe(0);
+    controls.stepBuy(controls.menu()?.items.findIndex((item) => item.id === 'buyCar') ?? 0);
+    controls.acceptMenu();
+    await settle();
+    expect(boughtCar(s)).toBe(true);
+    expect(controls.isBuying).toBe(false);
+  });
+
+  it('Intro en una que no te llega no compra: suena que no y la lista sigue abierta', async () => {
+    const { s, controls, sounds } = await withFactory(5000);
+    await controls.tap({ x: 3, y: 3 });
+    controls.stepBuy(-2);
+    expect(controls.menu()?.items[controls.menu()?.selected ?? 0]?.disabled).toBe(true);
+    controls.acceptMenu();
+    await settle();
+    expect(sounds.heard).toContain('buy_denied');
+    expect(s.units.filter((unit) => unit.team === PLAYER)).toHaveLength(1);
+    expect(controls.isBuying).toBe(true);
   });
 });
 

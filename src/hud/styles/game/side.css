@@ -2,10 +2,7 @@
    translucida como las del menu clasico. */
 .px.minimap {
   padding: 8px;
-  border: 0;
   border-radius: 12px;
-  background: rgba(14, 17, 24, 0.6);
-  box-shadow: none;
 }
 .mm-wrap {
   position: relative;
@@ -41,8 +38,8 @@
 .mm-view {
   position: absolute;
   box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 3px #0b1220;
+    0 0 0 2px var(--hi),
+    0 0 0 3px var(--deep-ink);
   pointer-events: none;
 }
 @media (max-height: 640px) {

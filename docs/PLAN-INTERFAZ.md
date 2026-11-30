@@ -1,7 +1,8 @@
 # Plan: interfaz limpia para la partida 3D
 
 > Historia: este plan ya está hecho. La interfaz siguió con [`PLAN-INTERFAZ-2.md`](PLAN-INTERFAZ-2.md)
-> («mesa de juego»).
+> («mesa de juego»). Desde el 29-11-2026 no quedan ni la pastilla (`Pill`) ni `styles/legacy.css`: la
+> interfaz va en fichas oscuras y texto (`docs/ESTETICA.md`, «Interfaz»).
 
 ## Estado (16-11-2026)
 

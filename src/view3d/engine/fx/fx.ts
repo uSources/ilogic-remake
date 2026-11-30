@@ -68,18 +68,18 @@ export async function sparks(host: FxHost, at: THREE.Vector3, power = 1): Promis
 const TEXT_FONT = "bold 36px 'Silkscreen', monospace";
 const TEXT_HEIGHT = 60;
 const TEXT_PADDING = 20;
-/** La chapa: tinta por fuera, crema por dentro (como las chapas del HUD) y la sombra dura debajo. */
+/** El borde de las letras, en tinta. */
 const CHIP_INK = '#2b2240';
-const CHIP_FILL = '#fff6e0';
-const CHIP_BORDER = 5;
-const CHIP_SHADOW = 6;
+/** La ficha oscura translucida de la interfaz (--card en base.css), con las esquinas de sus fichas. */
+const CHIP_FILL = 'rgba(14, 17, 24, 0.78)';
+const CHIP_RADIUS = 14;
 /** Alto de la chapa en el mundo (casillas); el ancho, el que pida el texto. */
 const TEXT_WORLD_HEIGHT = 0.36;
 
-/** Lo que ocupa la chapa de un texto: el alto, sin la sombra. */
-const CHIP_HEIGHT = TEXT_HEIGHT - CHIP_SHADOW;
+/** Lo que ocupa la ficha de un texto. */
+const CHIP_HEIGHT = TEXT_HEIGHT;
 
-/** El texto (en su color, con borde de tinta) sobre una chapa redonda, en un lienzo tan ancho como pida. */
+/** El texto (en su color, con borde de tinta) sobre su ficha oscura, en un lienzo tan ancho como pida. */
 function textTexture(text: string, color: string): THREE.CanvasTexture {
   const { canvas, draw } = newCanvas(1, TEXT_HEIGHT);
   draw.font = TEXT_FONT;
@@ -99,17 +99,11 @@ function textTexture(text: string, color: string): THREE.CanvasTexture {
   return texture;
 }
 
-/** La chapa redonda de ese ancho: tinta por fuera con su sombra debajo y crema por dentro. */
+/** La ficha oscura de ese ancho, como las de la interfaz: sin borde ni sombra. */
 function drawTextChip(draw: CanvasRenderingContext2D, width: number): void {
-  const radius = CHIP_HEIGHT / 2;
-  draw.fillStyle = CHIP_INK;
-  draw.beginPath();
-  draw.roundRect(0, CHIP_SHADOW, width, CHIP_HEIGHT, radius);
-  draw.roundRect(0, 0, width, CHIP_HEIGHT, radius);
-  draw.fill();
   draw.fillStyle = CHIP_FILL;
   draw.beginPath();
-  draw.roundRect(CHIP_BORDER, CHIP_BORDER, width - CHIP_BORDER * 2, CHIP_HEIGHT - CHIP_BORDER * 2, radius - CHIP_BORDER);
+  draw.roundRect(0, 0, width, CHIP_HEIGHT, CHIP_RADIUS);
   draw.fill();
 }
 

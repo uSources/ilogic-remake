@@ -198,12 +198,44 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
     forma de sacar unidades que comprar (la fábrica que saca refuerzos de la reserva, idea 35):
     ampliar `ProductionShortage` (`rules/production.ts`) con su motivo y repasar los sitios que
     suponen que lo que falta es dinero, de los que el compilador no avisa: `buyBlockedText`
-    (`ui/models/economy.ts`, cuyo `default` diría que el ejército está lleno), el «te faltan N» del
-    menú de compra (`view3d/systems/turn/menuItems.ts`) y lo que la IA se plantea aunque aún no lo
-    pueda pagar (`ai/production.ts`). Y renombrar `buyBlock` (`rules/economy.ts`), que ya pregunta a
+    (`ui/models/economy.ts`, cuyo `default` diría que el ejército está lleno), el «faltan N» y el «Te
+    quedan N» de la lista de compra (`view3d/systems/turn/buyItems.ts`) y lo que la IA se plantea
+    aunque aún no lo pueda pagar (`ai/production.ts`). Y renombrar `buyBlock` (`rules/economy.ts`), que ya pregunta a
     la producción de la partida y no solo a la compra (`productionBlock` o parecido).
 
 ## Descartado (y por qué)
+
+- **La banderola de tela del cambio de turno** (interfaz 2, «caja de juguete»; quitada el
+  28-11-2026). Caía de una barra de madera con el día y «Tu turno», en el color del bando. Era lo
+  último de plástico y tela en la partida, con todo lo demás ya en estilo C. La sustituye la franja
+  oscura del tablero 11, que además anuncia el turno del enemigo. Se comparó con capturas: la franja
+  sola y la franja solo en el turno enemigo (con la banderola en el tuyo).
+- **Una franja que se queda todo el turno del enemigo** (como dibuja el tablero 11, el mismo día).
+  Tapa el centro del tablero, justo donde se ven sus movimientos y ataques. Entra y se va; lo que
+  queda a la vista es «Turno enemigo» en la barra de arriba.
+- **Corona de texto para lo que sale de una casilla** (B del lienzo «Lo que sale de las casillas»,
+  26-11-2026). Las opciones saltaban en arco por encima de la casilla. Gustaba, pero con 5 o 6 opciones
+  y textos largos («Orden: defender allí») el arco se abre mucho, y con el teclado moverse por un arco
+  es raro. Se quedó el bocadillo con tallo (A). De la B se quedaron las cifras de la previsión, que
+  suben de la casilla.
+- **Cartel que se levanta de la casilla** (C, el mismo día). Va plantado en el tablero con su sombra,
+  pero al girar la cámara el palito y la sombra no siguen la perspectiva, y levantarse con rebote
+  cansa a la décima vez.
+- **«Esperar» y «Cancelar» en el bocadillo de la unidad** (tablero 8 del lienzo «Todo en estilo C»,
+  26-11-2026). Esperar ya es dejar la unidad (espera sola al soltarla) y está en la rueda; cancelar es
+  Esc o tocar fuera. Con ellos, el bocadillo saldría siempre, también cuando no hay nada que decidir.
+- **Munición y combustible en la ficha de la unidad elegida** (el mismo tablero): el juego no los
+  tiene.
+- **«Capturar» apagado en todas** (el mismo día). En las que no capturan (un tanque) no dice nada que
+  no se sepa, y en un soldado sin nada más que hacer abriría el bocadillo solo para decir que no
+  puede, cada vez que se mueve. Sale apagado en las que capturan y solo si el bocadillo ya sale.
+- **La compra en abanico** (fichas crema con retrato, nombre y precio alrededor de la fábrica, y en el
+  centro la chapa de la señalada; `BuyFan.tsx` y `fanAround`, de la interfaz 2, quitados el
+  26-11-2026). Era lo último del diseño anterior en la partida. Con las diez unidades de la fábrica
+  daba la vuelta entera, tapaba el tablero de alrededor y con las flechas no había un orden claro que
+  seguir. La sustituye la lista de texto a la derecha del tablero 10 (`docs/ESTETICA.md`). Tampoco va
+  en el bocadillo con tallo: con diez unidades no cabe encima ni debajo de la casilla, se aparta, la
+  tapa y el tallo no se ve (se comparó con capturas).
 
 - **Fábrica automática** (comprar sola al terminar el turno, con posturas, reserva y resumen): llenaba
   el mapa de unidades que luego había que mover y se gastaba el dinero. Saber qué comprar es parte
@@ -226,6 +258,16 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
   mete una pieza más que sube y baja. Se eligió la «mesa de juego» (`docs/PLAN-INTERFAZ-2.md`).
 - **Interfaz «Cuartel del general»** (dirección C, al estilo Advance Wars y Fire Emblem): vuelve a
   poner información fija en pantalla, justo lo que se quitó en la 0.12.0.
+- **Línea de ayuda fija sobre el tablero** («Clic o Enter: elegir…», del tablero «Partida: tu turno»
+  del lienzo del estilo C; descartada con el usuario el 26-11-2026). Nombra teclas que en el juego
+  hacen otra cosa (Q es la orden de atacar, no girar la cámara) y vuelve a poner texto fijo en
+  pantalla, lo que se quitó en la 0.12.0. Las teclas ya salen junto a lo que hacen (Esc en el botón
+  de pausa, Tab en «N sin mover») y en «Cómo se juega».
+- **Las fichas crema de la partida** (cambiadas en la fase 3 del estilo C, #217, el 26-11-2026). La
+  barra de arriba, «Fin del turno» y el botón ☰ eran fichas crema que no casaban con el texto sobre
+  el tablero de Inicio, la pausa y el final. La ficha de la casilla salía junto a ella al parar el
+  ratón 400 ms: tapaba lo de al lado y hacía esperar. Ahora va fija abajo a la izquierda y sale al
+  momento.
 - **Generales** (un general por equipo, con una ventaja fija, una barra que se cargaba con el combate y
   poderes como el ataque aéreo o el reconocimiento): casi no se usaban y la IA apenas los aprovechaba.
   Se quitaron del juego; siguen en el historial de git si algún día vuelven.
@@ -247,3 +289,16 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
   propio clic, que ya suena; y en plena partida el servidor no dice que alguien se va (solo el final,
   con `abandoned`), así que solo sonaría en el vestíbulo, donde casi no pasa. Los demás de la partida
   en línea sí suenan (`docs/ARQUITECTURA.md`, «Lo que suena»).
+- **Otras formas de Escaramuza en estilo C** (lienzo, página «Escaramuza y Campaña», 26-11-2026). Se
+  eligió la A: todo en una lista, con el modo como una opción más (`docs/PLAN-ESTILO-C.md`, fase 2).
+  - B, «los modos son la lista»: Normal, Rápida y Personalizada eran entradas, como en Inicio, y Enter
+    en una empezaba ya. Personalizada abría otra lista con sus nueve ajustes y su «Empezar», así que
+    había dos listas y dos «Volver».
+  - C, «lista corta y las reglas a la vista»: las nueve reglas siempre en otra ficha, también las de
+    Normal y Rápida. Eran dos fichas a la derecha, y para cambiar una regla había que entrar en ella.
+- **Otras formas de Campaña en estilo C** (el mismo lienzo). Se eligió la C, el camino de misiones,
+  que deja ver de un vistazo lo hecho, la siguiente y lo cerrado.
+  - A, «lista y ficha de la elegida»: una lista de texto como la de la pausa, sin camino. Lo hecho y
+    lo cerrado solo se leían en la nota.
+  - B, «la elegida se abre en la lista»: lo que se cuenta de la elegida iba en la propia lista. Se lee
+    en el mismo sitio, pero la lista salta al moverse.

@@ -7,12 +7,12 @@
   font-size: 20px;
 }
 .gold {
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .veil {
   position: absolute;
   inset: 0;
-  background: rgba(5, 8, 12, 0.62);
+  background: color-mix(in srgb, var(--scrim) 62%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -21,6 +21,6 @@
 }
 .sel.px-btn,
 .px-btn.sel {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--menu-gold);
   outline-offset: 2px;
 }

@@ -1,115 +1,8 @@
-/* Nueva partida */
-.newgame2 {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(900px, calc(100vw - 24px));
-  max-height: calc(100vh - 24px);
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 18px;
-}
-.newgame2 .htitle,
-.campaign2 .htitle,
-.pause .htitle {
-  font-family: var(--display);
-  font-size: 24px;
-  color: var(--gold);
-}
-.ng-body {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 20px;
-}
-.ng-preview {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.ng-map {
-  background: var(--ink);
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-sm);
-  aspect-ratio: 1;
-  display: flex;
-}
-.ng-map img {
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  object-fit: contain;
-}
-.ng-coderow {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.ng-coderow .ng-code {
-  flex: 1;
-  width: auto;
-  min-width: 0;
-}
-.ng-code.focus {
-  box-shadow: 0 0 0 3px var(--gold);
-}
-.ng-code::placeholder {
-  color: var(--muted);
-  letter-spacing: 2px;
-  font-family: var(--display);
-}
+/* Escaramuza y «Crear sala» (NewGame.tsx, Online.tsx), y lo que comparten con Opciones (los
+   botones de varias opciones, `seg`) y con el cambio de jugador (`px-btn start`). */
 .bad-note {
-  color: var(--red-soft);
+  color: var(--menu-danger);
   font-size: 14px;
-}
-.ng-side {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.presets {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-.preset {
-  padding: 12px 10px;
-  border: 3px solid var(--ink);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  color: var(--text);
-  font-family: var(--display);
-  font-size: 15px;
-  cursor: pointer;
-  box-shadow: inset 0 -3px 0 var(--lo);
-}
-.preset.on {
-  background: var(--blue-btn);
-  box-shadow: inset 0 -3px 0 var(--blue-lo);
-}
-.preset.sel {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
-}
-.ng-note {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.ng-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.ng-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px 10px;
-  background: var(--lo);
 }
 .seg-row {
   display: flex;
@@ -118,44 +11,43 @@
   gap: 10px;
   padding: 4px 6px;
   flex-wrap: wrap;
+  border-radius: var(--radius-sm);
 }
 .seg-row.sel {
-  background: var(--sel);
+  background: var(--card-raise);
 }
 .seg-label {
   font-size: 15px;
+  color: var(--menu-title);
 }
 .seg-row.sel .seg-label {
-  color: var(--gold);
+  color: var(--menu-gold);
 }
 .seg {
   display: flex;
-  border: 3px solid var(--ink);
+  gap: 2px;
+  padding: 2px;
   border-radius: var(--radius-sm);
+  background: var(--card-raise);
 }
 .seg button {
   padding: 5px 8px;
   border: 0;
-  border-left: 2px solid var(--ink);
-  background: var(--slot);
-  color: var(--muted);
+  border-radius: 8px;
+  background: none;
+  color: var(--menu-note);
   font-family: var(--body);
   font-size: 14px;
   cursor: pointer;
   white-space: nowrap;
 }
-.seg button:first-child {
-  border-left: 0;
+.seg button:hover {
+  color: var(--panel);
 }
 .seg button.on {
   background: var(--blue-btn);
-  color: #fff;
+  color: var(--hi);
   box-shadow: inset 0 -3px 0 var(--blue-lo);
-}
-.ng-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
 }
 .px-btn.start {
   font-size: 22px;
@@ -163,14 +55,151 @@
   justify-content: center;
 }
 @media (max-width: 720px) {
-  .ng-body {
-    grid-template-columns: 1fr;
-  }
-  .ng-map {
-    max-height: 40vh;
-  }
   .px-btn.start {
     padding: 12px 24px;
     font-size: 18px;
+  }
+}
+
+/* Escaramuza (NewGame.tsx), en el menu clasico de texto (screen.css): Empezar, el modo y el rival con
+   su valor al lado, las nueve opciones de Personalizada mas pequeñas y apartadas, y Volver; a la
+   derecha, la ficha del mapa. Con las dos clases: textlist.css va despues y pondria sus tamaños. */
+.text-list.setup-list {
+  --entry-size: 32px;
+  --entry-size-sel: 40px;
+  gap: 4px;
+}
+.setup-custom {
+  --entry-size: 20px;
+  --entry-size-sel: 24px;
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 4px 44px;
+  padding-left: 16px;
+  border-left: 3px solid color-mix(in srgb, var(--panel) 14%, transparent);
+}
+.setup-custom .text-entry {
+  gap: 10px;
+  padding: 2px 0;
+}
+.setup-custom .text-arrow {
+  width: 16px;
+  font-size: 20px;
+}
+/* Los valores de las nueve, en columna (el nombre mas largo, «Puntos de mando», cabe elegido). */
+.setup-custom .choice-name {
+  min-width: 200px;
+  text-align: left;
+}
+.setup-custom .choice-value {
+  font-size: 0.9em;
+}
+.setup-back {
+  --entry-size: 26px;
+  --entry-size-sel: 30px;
+  margin-top: 6px;
+}
+.setup-card {
+  width: 400px;
+}
+.setup-map {
+  width: 360px;
+  height: 360px;
+  border-radius: 8px;
+  background: var(--ink);
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.setup-map-info {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--menu-title);
+}
+.setup-code-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.setup-code {
+  width: 130px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 2px solid color-mix(in srgb, var(--panel) 20%, transparent);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--panel);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  outline: none;
+  user-select: text;
+}
+.setup-code::placeholder {
+  color: var(--menu-note);
+}
+.setup-code:focus,
+.setup-code.focus {
+  border-color: var(--menu-gold);
+}
+.setup-code.bad {
+  border-color: var(--menu-danger);
+}
+.setup-bad-code {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--menu-danger);
+}
+.setup-reroll {
+  --entry-size: 22px;
+  --entry-size-sel: 26px;
+}
+@media (max-width: 760px) {
+  .text-list.setup-list {
+    --entry-size: 28px;
+    --entry-size-sel: 34px;
+  }
+  .setup-custom {
+    --entry-size: 18px;
+    --entry-size-sel: 21px;
+    margin-left: 6px;
+    padding-left: 10px;
+  }
+  /* Sin sitio para la columna de 200: el nombre ocupa lo que sobra y los valores van a la derecha. */
+  .setup-custom .text-entry-text,
+  .setup-custom .choice-name {
+    flex: 1;
+    min-width: 0;
+  }
+  .setup-custom .text-entry-title {
+    flex-wrap: nowrap;
+  }
+  .setup-map {
+    width: min(100%, 320px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
+@media (max-height: 640px) {
+  .text-list.setup-list {
+    --entry-size: 28px;
+    --entry-size-sel: 34px;
+    gap: 0;
+  }
+  .setup-custom {
+    --entry-size: 18px;
+    --entry-size-sel: 21px;
+  }
+  .setup-custom .text-entry {
+    padding: 1px 0;
+  }
+  .setup-card {
+    gap: 8px;
+  }
+  .setup-map {
+    width: 260px;
+    height: 260px;
   }
 }
