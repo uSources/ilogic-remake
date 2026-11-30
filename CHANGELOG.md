@@ -7,6 +7,16 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
+## [Sin publicar]
+
+### Arreglos
+- «Cancelar búsqueda» vuelve siempre al menú. Antes, a veces se quedaba en «Buscando rival…», desconectado y con el aviso «No hay ninguna partida con ese código», aunque la búsqueda sí se había cancelado.
+
+<!-- en -->
+
+### Fixes
+- "Cancel search" always goes back to the menu. Before, it sometimes stayed on "Looking for an opponent…", disconnected and with the "There is no game with that code" notice, although the search had been cancelled.
+
 ## [0.19.0] - 2026-11-29 — Toda la interfaz, con el diseño del menú
 
 ### Novedades
@@ -30,7 +40,6 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 ### Arreglos
 - El final de la partida se maneja con el teclado (flechas, Tab y Enter). Antes las teclas iban al tablero: Esc abría la pausa de la partida acabada y E o Tab quitaban el final.
 - **El autoguardado vuelve a funcionar**: con él activado en Opciones, la partida se guarda al empezar cada turno tuyo, así no se pierde si el navegador se cierra sin avisar (pasa en el móvil). Desde que el juego es 3D, la opción no hacía nada.
-- «Cancelar búsqueda» vuelve siempre al menú. Antes, a veces se quedaba en «Buscando rival…», desconectado y con el aviso «No hay ninguna partida con ese código», aunque la búsqueda sí se había cancelado.
 
 <!-- en -->
 
@@ -55,7 +64,6 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 ### Fixes
 - The end screen works with the keyboard (arrows, Tab and Enter). Keys used to go to the board: Esc opened the pause of the finished game and E or Tab removed the end screen.
 - **Autosave works again**: with it on in Options, the game is saved at the start of each of your turns, so it isn't lost if the browser closes without warning (it happens on phones). Since the game went 3D, the option did nothing.
-- “Cancel search” always goes back to the menu. Before, it sometimes stayed on “Looking for an opponent…”, disconnected and with the “There is no game with that code” notice, although the search had been cancelled.
 
 ## [0.18.0] - 2026-11-26 — Buscar rival y un menú nuevo
 
