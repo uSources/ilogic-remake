@@ -437,25 +437,26 @@ nada crema ni arena, ni pastillas** (nada con las puntas del todo redondas).
 
 Decidido con el usuario (29-11-2026 y 30-11-2026): al atacar, la pantalla se parte en dos (de pie, en
 el móvil, de arriba abajo), también en los ataques de la IA (se cambia en Opciones, «Escenas de
-combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca). Se probaron una escena
-aparte (un trozo de terreno con cielo en degradado) y acercar la cámara del tablero con bandas negras;
-ninguna convenció: la primera **no tenía la vida del mapa** y la segunda era poco. Se quedó esta:
+combate»: siempre, mis ataques o nunca; con «Reducir el movimiento», nunca). Se probaron y no
+convencieron: una escena aparte con la cámara fija de frente (plana, vacía, sin la vida del mapa),
+acercar la cámara del tablero con bandas negras (poca cosa) y filmar sobre el mapa de verdad (la
+cámara sale rara: humo en cuadrados, encuadres cortados o desde arriba). Se quedó la escena aparte,
+cuidada:
 
-- **El mapa de verdad**: cada mitad es una cámara sobre el tablero pegada a una de las dos unidades;
-  se ve lo que hay alrededor (casillas vecinas, edificios, humo, el cielo con nubes, el clima, los
-  animalitos, que se van a donde se pelea). Nada inventado.
-- **Escuadras**: mientras dura, cada unidad es **una figura por cada 10 de vida** (las tocadas cuentan
-  entera) en su casilla, en filas de cuatro a lo largo de la línea del ataque (vistas de lado no se
-  tapan), corridas media figura, la primera fila la más cerca de la cámara (caen las de atrás).
-  Encima de un edificio, delante de él, no dentro. Su pieza y las chapas se esconden mientras tanto.
-- **Cámara viva**, de lado a la línea del ataque y baja (sube si algo la tapa): el atacante dispara
-  hacia la derecha y quien recibe, hacia la izquierda; si desde ese lado la cámara caería fuera del
-  mapa o algo la tapa, mira desde el otro y las mitades se cambian (siguen mirándose). Se acerca
-  despacio mientras dura, mira hacia el enemigo al disparar, **se acerca de golpe** al recibir y, con
-  un crítico, **tiembla y se para un instante**.
-- Se disparan de verdad de una casilla a la otra (el proyectil sale de una mitad y entra en la otra),
-  saltan chispas, la vida cuenta hacia abajo y **caen tumbándose** las figuras que sobran, con una
-  explosión pequeña.
+- **Un escenario por mitad**, con la luz y el cielo del tablero (el sol cartoon, las nubes de voxels y
+  el clima del día): un suelo grande del terreno de la unidad que se pierde en la niebla del horizonte,
+  su decorado alrededor (nunca delante de la cámara ni encima de la escuadra), al fondo el decorado de
+  lo que tiene cerca en el mapa (sin nada, el bosque del tema: el horizonte no queda pelado) y, si
+  está encima de un edificio, **el edificio detrás de ella**, en grande.
+- **Escuadras**: una figura por cada 10 de vida (las tocadas cuentan entera), en filas de cuatro a lo
+  largo de la línea del ataque, corridas media figura; la primera fila, la de delante (caen las de atrás).
+- **Cámara en tres cuartos**: desde delante y girada hacia donde mira la escuadra, baja, para que se
+  le vean las caras; las dos mitades de espejo, mirándose. Se mueve sola y suave: se acerca y gira
+  despacio mientras dura, se adelanta al disparar, **se acerca de golpe** al recibir y, con un
+  crítico, **tiembla y todo se para un instante**.
+- Al disparar, cada figura retrocede y el disparo sale del cuadro; en la otra mitad entran los
+  disparos, saltan chispas, las que aguantan **se sacuden** y las que sobran **caen tumbándose hacia
+  atrás**, con una explosión.
 - Encima, en HTML: el nombre de cada una en su color y su barra de vida, el daño en grande en la mitad
   que lo recibe (en oro si es crítico) y cómo saltarla (clic, Enter o Esc; con el dedo, tocar). La
   interfaz de la partida se esconde mientras tanto.

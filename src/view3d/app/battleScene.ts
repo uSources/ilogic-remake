@@ -3,8 +3,13 @@
  * interfaz (UIState.battle), el sonido, el terreno de cada unidad y la opcion del jugador; y la salta
  * con un clic, Enter, Espacio o Esc mientras se ve (esas teclas no llegan al tablero).
  */
-import type { GameState, TeamId } from '../../core/model';
-import { unitTypeOf } from '../../core/gameContent';
+import type { Building, GameState, Pos, TeamId } from '../../core/model';
+import { isOnBoard } from '../../core/mapGrid';
+import { posKey, samePos } from '../../core/geom';
+import type { BuildingLook } from '../systems/board/boardScene';
+import type { BattleSetting } from '../engine/battle/battleStage';
+import { pieceAt, type TerrainPiece, THEME_PIECES, TERRAIN_PIECES } from '../engine/terrain/pieces';
+import { themeOf, unitTypeOf } from '../../core/gameContent';
 import type { SoundStage } from '../ports/stage';
 import type { BattleFighter, BattleHudState } from '../ports/battle';
 import { ui, type BattleVM } from '../../hud/store';
@@ -15,6 +20,9 @@ import type { MatchScene } from '../engine/matchScene';
 import type { GlbLibrary } from '../engine/pieces/glbModels';
 import type { BattleLookup } from '../systems/battle/battleScript';
 import { hitSound, shotSound, unitSounds } from '../systems/sound/soundCues';
+
+/** Lo que se mira alrededor de cada unidad (casillas) para el fondo de su escenario. */
+const NEARBY_REACH = 3;
 
 /** Las teclas que saltan la escena (las demas no hacen nada mientras se ve). */
 const SKIP_KEYS = new Set(['Enter', 'NumpadEnter', 'Space', 'Escape']);
@@ -47,7 +55,6 @@ export function startBattleScene(host: BattleSceneHost): BattleView {
   const motionOf = (unitType: string) => unitTypeOf(host.state(), { type: unitType }).motion;
   const view = new BattleView({
     world: host.scene.world,
-    board: host.scene.battleBoard,
     library: host.glbModels,
     hud: { show: (state) => ui.set({ battle: state && battleVM(state) }) },
     sounds: {
@@ -55,9 +62,42 @@ export function startBattleScene(host: BattleSceneHost): BattleView {
       hit: (unitType, damage) => host.sounds.play(hitSound(motionOf(unitType), damage)),
       fall: (unitType) => host.sounds.play(unitSounds(unitType, motionOf(unitType)).down),
     },
+    settingOf: (fighter) => settingOf(host.state(), host.viewer(), fighter.at ?? host.scene.board.tileOf(fighter.uid) ?? { x: 0, y: 0 }),
+    weather: () => host.state().weather?.kind ?? null,
   });
   skipOnInput(view);
   return view;
+}
+
+/** Donde pelea una unidad: el terreno de su casilla, el edificio de encima y los terrenos con decorado que tiene cerca. */
+function settingOf(state: GameState, viewer: TeamId, pos: Pos): BattleSetting {
+  const terrain = pieceAt(state, pos);
+  const building = state.buildings.find((candidate) => samePos(candidate, pos));
+  const around = squareAround(state, pos, NEARBY_REACH).map((tile) => pieceAt(state, tile));
+  const nearby = [...new Set(around)].filter((piece) => piece !== terrain && piece.decor?.length);
+  // Sin nada con decorado cerca (una llanura), al fondo, el bosque del tema: el horizonte no queda pelado.
+  const backdrop = nearby.length ? nearby : [woodsOf(state)];
+  return { terrain, building: building ? buildingLookOf(state, viewer, building) : null, nearby: backdrop };
+}
+
+function buildingLookOf(state: GameState, viewer: TeamId, building: Building): BuildingLook {
+  const side = building.owner === null ? 'neutral' : sideOf(state, viewer, building.owner);
+  return { key: posKey(building), type: building.type, pos: building, side, capture: null, isOccupied: false };
+}
+
+/** El bosque del tema de la partida. */
+const woodsOf = (state: GameState): TerrainPiece => THEME_PIECES[themeOf(state).id]?.Woods ?? TERRAIN_PIECES.Woods!;
+
+/** Las casillas del mapa a `reach` o menos (en cuadrado) de `pos`. */
+function squareAround(state: GameState, pos: Pos, reach: number): Pos[] {
+  const tiles: Pos[] = [];
+  for (let dx = -reach; dx <= reach; dx++) {
+    for (let dy = -reach; dy <= reach; dy++) {
+      const tile = { x: pos.x + dx, y: pos.y + dy };
+      if (isOnBoard(state, tile)) tiles.push(tile);
+    }
+  }
+  return tiles;
 }
 
 /** Un clic o una de SKIP_KEYS salta la escena; mientras se ve, la entrada no llega al tablero. */

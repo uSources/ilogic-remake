@@ -79,19 +79,10 @@ export class BoardView {
     return this.units.get(uid);
   }
 
-  /**
-   * Esconde las chapas de todas las piezas y las piezas de `uids` (para filmar la escena de combate,
-   * que pone escuadras en su lugar); devuelve como dejarlo todo como estaba.
-   */
-  hideForFilming(uids: readonly number[]): () => void {
-    const hidden = [...this.units.values()].flatMap((piece) => [
-      piece.lifeBadge,
-      piece.orderBadge,
-      ...(uids.includes(piece.uid) ? [piece.object] : []),
-    ]);
-    const wasVisible = hidden.map((object) => object.visible);
-    for (const object of hidden) object.visible = false;
-    return () => hidden.forEach((object, index) => (object.visible = wasVisible[index]!));
+  /** La casilla en la que esta la pieza de esa unidad (null si no hay pieza). */
+  tileOf(uid: number): Pos | null {
+    const piece = this.units.get(uid);
+    return piece ? { x: Math.round(piece.object.position.x), y: Math.round(piece.object.position.z) } : null;
   }
 
   /** Encima de la barra de vida de la unidad que se ve en esa casilla (o a esa altura si no hay ninguna). */

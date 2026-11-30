@@ -6,7 +6,7 @@ import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
 import { battleScriptOf, figuresOf, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
 import type { BattleScenes } from '../src/settings';
-import { cameraSide, halfPose, inFrontOf, squadSlots } from '../src/view3d/systems/battle/battleShots';
+import { facingOf, halfPose, squadSlots, squadWidth } from '../src/view3d/systems/battle/battleShots';
 import { blankState, diceFrom, ENEMY, fight, PLAYER, unitTypeNamed } from './helpers';
 
 const SHOOTER = 1;
@@ -91,53 +91,38 @@ describe('la escena de combate: cuando sale', () => {
   });
 });
 
-describe('la escena de combate: como se filma en el tablero', () => {
-  const own = { x: 0, y: 0, z: 0 };
-  const enemy = { x: 1, y: 0, z: 0 };
-  const TO_CAMERA = { x: 0, z: 1 };
-
-  it('la escuadra cabe en su casilla, mirando al enemigo, en dos filas a lo largo de la linea del ataque', () => {
-    const slots = squadSlots(10, own, enemy, TO_CAMERA);
+describe('la escena de combate: como se filma', () => {
+  it('la escuadra va en filas de cuatro a lo largo de la linea del ataque; la primera, la de delante', () => {
+    const slots = squadSlots(10, 1, 1);
     expect(slots).toHaveLength(10);
-    for (const slot of slots) {
-      expect(Math.abs(slot.x)).toBeLessThan(0.5);
-      expect(Math.abs(slot.z)).toBeLessThan(0.5);
-      expect(slot.heading).toBeCloseTo(Math.PI / 2);
-    }
-    // La primera fila, la mas cerca de la camara (las que caen, de la ultima).
     expect(slots[0]!.z).toBeGreaterThan(slots[4]!.z);
     expect(slots[4]!.z).toBeGreaterThan(slots[8]!.z);
-    expect(squadSlots(3, own, enemy, TO_CAMERA).map((slot) => slot.z)).toEqual([0, 0, 0]);
-    // Una fila, echada hacia atras (lejos del enemigo, que esta en +x).
-    const row = squadSlots(3, own, enemy, TO_CAMERA).map((slot) => slot.x);
-    expect(row[1]).toBeLessThan(0);
-    expect(row[2]! - row[1]!).toBeCloseTo(row[1]! - row[0]!);
+    expect(new Set(slots.slice(0, 4).map((slot) => slot.z)).size).toBe(1);
+    // La de la derecha mira al otro lado: la misma escuadra, de espejo.
+    squadSlots(10, 1, -1).forEach((mirrored, index) => expect(mirrored.x + slots[index]!.x).toBeCloseTo(0));
   });
 
-  it('las dos camaras miran de lado a la linea del ataque (a la derecha, del atacante a quien recibe), cada una a su escuadra', () => {
-    const line = { attacker: own, target: enemy };
-    const framing = { closeness: 0, lean: 0, punch: 0, pitch: 0.2, otherSide: false };
-    const left = halfPose(own, enemy, line, framing);
-    const right = halfPose(enemy, own, line, framing);
-    expect(left.yaw).toBeCloseTo(0);
-    expect(right.yaw).toBeCloseTo(0);
-    expect(left.target.x).toBeLessThan(0.5);
-    expect(right.target.x).toBeGreaterThan(0.5);
-    expect(halfPose(own, enemy, line, { ...framing, otherSide: true }).yaw).toBeCloseTo(Math.PI);
-    // La camara de siempre, a la izquierda del ataque (+z si va hacia +x); desde el otro lado, a la derecha.
-    expect(cameraSide(line, false)).toEqual({ x: -0, z: 1 });
-    expect(cameraSide(line, true).z).toBe(-1);
-    expect(inFrontOf(own, line, false).z).toBeGreaterThan(0);
+  it('el ancho de la escuadra es de punta a punta, con lo que mide una figura', () => {
+    expect(squadWidth(squadSlots(1, 1, 1), 1)).toBe(1);
+    expect(squadWidth(squadSlots(4, 1, 1), 1)).toBeCloseTo(3 * 1.15 + 1);
   });
 
-  it('se acerca con la escena y de golpe al recibir; al disparar mira hacia el enemigo', () => {
-    const line = { attacker: own, target: enemy };
-    const far = halfPose(own, enemy, line, { closeness: 0, lean: 0, punch: 0, pitch: 0.2, otherSide: false });
-    const near = halfPose(own, enemy, line, { closeness: 1, lean: 0, punch: 0, pitch: 0.2, otherSide: false });
-    const hit = halfPose(own, enemy, line, { closeness: 1, lean: 0, punch: 1, pitch: 0.2, otherSide: false });
-    const leaning = halfPose(own, enemy, line, { closeness: 1, lean: 1, punch: 0, pitch: 0.2, otherSide: false });
-    expect(near.distance).toBeLessThan(far.distance);
-    expect(hit.distance).toBeLessThan(near.distance);
-    expect(leaning.target.x).toBeGreaterThan(near.target.x);
+  it('la camara mira en tres cuartos, desde delante y hacia donde mira su escuadra: cada mitad, de espejo', () => {
+    const framing = { progress: 0, lean: 0, punch: 0 };
+    const left = halfPose('left', 4, 1, framing);
+    const right = halfPose('right', 4, 1, framing);
+    expect(left.yaw).toBeGreaterThan(0.3);
+    expect(right.yaw).toBeCloseTo(-left.yaw);
+    expect(facingOf('left')).toBe(1);
+    expect(facingOf('right')).toBe(-1);
+  });
+
+  it('se acerca con la escena y de golpe al recibir; al disparar se adelanta hacia el enemigo', () => {
+    const at = (framing: Partial<{ progress: number; lean: number; punch: number }>) =>
+      halfPose('left', 4, 1, { progress: 0, lean: 0, punch: 0, ...framing });
+    expect(at({ progress: 1 }).distance).toBeLessThan(at({}).distance);
+    expect(at({ punch: 1 }).distance).toBeLessThan(at({}).distance);
+    expect(at({ lean: 1 }).target.x).toBeGreaterThan(at({}).target.x);
+    expect(halfPose('right', 4, 1, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
   });
 });
