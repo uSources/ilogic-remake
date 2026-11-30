@@ -450,16 +450,23 @@ cuidada:
   está encima de un edificio, **el edificio detrás de ella**, en grande.
 - **Escuadras**: una figura por cada 10 de vida (las tocadas cuentan entera), en filas de cuatro a lo
   largo de la línea del ataque, corridas media figura; la primera fila, la de delante (caen las de atrás).
-- **Cámara en tres cuartos**: desde delante y girada hacia donde mira la escuadra, baja, para que se
-  le vean las caras; las dos mitades de espejo, mirándose. Se mueve sola y suave: se acerca y gira
-  despacio mientras dura, se adelanta al disparar, **se acerca de golpe** al recibir y, con un
-  crítico, **tiembla y todo se para un instante**.
+- **Cámara isométrica**, como la del tablero (30-11-2026; antes, en tres cuartos y baja, que dejaba
+  la escena menos de juego): en diagonal y desde arriba, de lejos y con poca perspectiva, así cada
+  mitad parece un trozo del mapa en grande y se leen todas las figuras y sus sombras; las dos mitades
+  de espejo, mirándose. Se mueve sola y suave: se acerca y gira despacio mientras dura, se adelanta al
+  disparar, **se acerca de golpe** al recibir y, con un crítico, **tiembla y todo se para un instante**.
+- **El corte entre las dos mitades**, en diagonal (elegido en el lienzo de diseño entre tres: corte
+  con filo de oro, rayo y este): una raya oscura con el **filo del color de cada bando**, azul en la
+  mitad de lo tuyo y rojo en la del enemigo. Sin estallido en el golpe (se probó y no gustó). La
+  escena se abre desde el corte hacia fuera.
 - Al disparar, cada figura retrocede y el disparo sale del cuadro; en la otra mitad entran los
   disparos, saltan chispas, las que aguantan **se sacuden** y las que sobran **caen tumbándose hacia
   atrás**, con una explosión.
-- Encima, en HTML: el nombre de cada una en su color y su barra de vida, el daño en grande en la mitad
-  que lo recibe (en oro si es crítico) y cómo saltarla (clic, Enter o Esc; con el dedo, tocar). La
-  interfaz de la partida se esconde mientras tanto.
+- Encima, en HTML y como en la partida (sin fichas: texto con sombra sobre degradados oscuros): de
+  quién es y qué hace («Tuyo · ataca», «Enemigo · recibe», en su color), el nombre en grande y la vida
+  en **barritas** (una por cada 10); el daño en grande en la mitad que lo recibe y, con un crítico,
+  «¡Crítico!» en oro y **por qué** («En pinza», «Desde lo alto»); abajo, cómo saltarla (clic, Enter o
+  Esc; con el dedo, tocar). La interfaz de la partida se esconde mientras tanto.
 
 ## Montañas
 

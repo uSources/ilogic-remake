@@ -42,19 +42,19 @@ export function squadWidth(slots: readonly SquadSlot[], size: number): number {
 /** La camara de cada mitad. */
 export const HALF_CAMERA = {
   /** Lo que gira desde delante hacia donde mira la escuadra (radianes): tres cuartos. */
-  turn: 0.5,
+  turn: 0.785,
   /** Lo que gira mas mientras dura la escena (un paseo lento). */
-  drift: 0.12,
-  pitch: 0.13,
+  drift: 0.06,
+  pitch: 0.6,
   /** La distancia por cada casilla de ancho de la escuadra, y lo que se le suma (de lejos y ya cerca). */
-  perWidth: 1.25,
-  farExtra: 3.4,
-  nearExtra: 2.5,
+  perWidth: 2.3,
+  farExtra: 6.5,
+  nearExtra: 4.8,
   /** Lo que se acerca de golpe al recibir (por 1 de `punch`) y al disparar (por 1 de `lean`). */
-  punch: 0.9,
-  push: 0.5,
+  punch: 1.6,
+  push: 0.9,
   /** A que altura se mira (por lo que mide de alto la figura) y lo que se adelanta el punto mirado hacia el enemigo al disparar. */
-  lookHeight: 1.5,
+  lookHeight: 0.4,
   leanAhead: 0.8,
 } as const;
 

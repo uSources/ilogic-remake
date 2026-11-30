@@ -5,7 +5,7 @@
  * si se ven las dos unidades. Puro: se prueba sin navegador.
  */
 import { MAX_LIFE } from '../../../core/data';
-import type { GameEvent, TeamId } from '../../../core/model';
+import type { CriticalKind, GameEvent, TeamId } from '../../../core/model';
 import type { BattleScenes } from '../../../settings';
 import type { OwnerSide } from '../../../ui/sides';
 import type { BattleBlow, BattleFighter, BattleHalf, BattleScript } from '../../ports/battle';
@@ -35,7 +35,7 @@ function fighter(uid: number, unitType: string, team: TeamId, life: number, at: 
   return { uid, unitType, side: lookup.sideOf(team), name: lookup.nameOf(unitType), at, lifeBefore: life, figures: figuresOf(life) };
 }
 
-function blow(from: BattleHalf, lifeBefore: number, damage: number, critical: boolean): BattleBlow {
+function blow(from: BattleHalf, lifeBefore: number, damage: number, critical: CriticalKind | null): BattleBlow {
   const lifeAfter = Math.max(0, lifeBefore - damage);
   return { from, damage, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical };
 }
@@ -45,8 +45,8 @@ export function battleScriptOf(event: AttackEvent, attacker: number, lookup: Bat
   const { combat } = event;
   const left = fighter(attacker, combat.attackerType, combat.attackerTeam, combat.attackerLife, null, lookup);
   const right = fighter(event.target, combat.defenderType, combat.defenderTeam, combat.defenderLife, event.at, lookup);
-  const attack = blow('left', combat.defenderLife, event.damage, !!combat.critical);
+  const attack = blow('left', combat.defenderLife, event.damage, combat.critical ?? null);
   const answered = event.counter > 0 && !event.killed;
-  const counter = answered ? [blow('right', combat.attackerLife, event.counter, !!combat.counterCritical)] : [];
+  const counter = answered ? [blow('right', combat.attackerLife, event.counter, combat.counterCritical ?? null)] : [];
   return { left, right, blows: [attack, ...counter] };
 }

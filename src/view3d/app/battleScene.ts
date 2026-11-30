@@ -14,6 +14,7 @@ import type { SoundStage } from '../ports/stage';
 import type { BattleFighter, BattleHudState } from '../ports/battle';
 import { ui, type BattleVM } from '../../hud/store';
 import { nameOf, settings, t, type BattleScenes } from '../../settings';
+import { MAX_LIFE } from '../../core/data';
 import { isFriendly, sideOf } from '../../ui/sides';
 import { BattleView } from '../engine/battle/battleView';
 import type { MatchScene } from '../engine/matchScene';
@@ -38,15 +39,31 @@ export interface BattleSceneHost {
 
 const toneOf = (side: BattleFighter['side']): 'blue' | 'red' => (isFriendly(side) ? 'blue' : 'red');
 
+const OWNER_TEXT = { own: 'battleOwn', ally: 'battleAlly', enemy: 'battleEnemy', neutral: 'battleEnemy' } as const;
+/** Las barritas de vida de la escena, una por cada 10. */
+const LIFE_SEGMENTS = 10;
+
+/** De quien es y que hace en la escena («Tuyo · ataca»). */
+const roleOf = (fighter: BattleHudState['left'], half: 'left' | 'right'): string =>
+  `${t(OWNER_TEXT[fighter.side])} · ${t(half === 'left' ? 'battleAttacks' : 'battleReceives')}`;
+
+const capitalized = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 /** Lo que lee la interfaz de como va la escena. */
 function battleVM(state: BattleHudState): BattleVM {
-  const sideVM = (fighter: BattleHudState['left']) => ({ name: fighter.name, tone: toneOf(fighter.side), life: fighter.life });
+  const sideVM = (fighter: BattleHudState['left'], half: 'left' | 'right') => ({
+    name: fighter.name,
+    tone: toneOf(fighter.side),
+    role: roleOf(fighter, half),
+    life: fighter.life,
+    segments: Array.from({ length: LIFE_SEGMENTS }, (_, index) => fighter.life > (index * MAX_LIFE) / LIFE_SEGMENTS),
+  });
   const { hit } = state;
-  const hitText = hit && (hit.critical ? `${t('critical')} −${hit.damage}` : `−${hit.damage}`);
+  const critical = hit?.critical ? { label: t('critical'), reason: capitalized(t(`critical_${hit.critical}`)) } : null;
   return {
-    left: sideVM(state.left),
-    right: sideVM(state.right),
-    hit: hit && hitText ? { half: hit.half, text: hitText, critical: hit.critical, id: hit.id } : null,
+    left: sideVM(state.left, 'left'),
+    right: sideVM(state.right, 'right'),
+    hit: hit && { half: hit.half, damage: `−${hit.damage}`, critical, id: hit.id },
   };
 }
 

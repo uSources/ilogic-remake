@@ -6,6 +6,7 @@ import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
 import { battleScriptOf, figuresOf, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
 import type { BattleScenes } from '../src/settings';
+import { splitLayout } from '../src/view3d/engine/battle/splitComposite';
 import { facingOf, halfPose, squadSlots, squadWidth } from '../src/view3d/systems/battle/battleShots';
 import { blankState, diceFrom, ENEMY, fight, PLAYER, unitTypeNamed } from './helpers';
 
@@ -57,7 +58,7 @@ describe('la escena de combate: el guion', () => {
     expect(killed.blows[0]!.figuresAfter).toBe(0);
     const event = attackEvent();
     const critical = battleScriptOf({ ...event, combat: { ...event.combat, critical: 'pincer' } }, SHOOTER, BATTLE);
-    expect(critical.blows[0]!.critical).toBe(true);
+    expect(critical.blows[0]!.critical).toBe('pincer');
   });
 });
 
@@ -124,5 +125,25 @@ describe('la escena de combate: como se filma', () => {
     expect(at({ punch: 1 }).distance).toBeLessThan(at({}).distance);
     expect(at({ lean: 1 }).target.x).toBeGreaterThan(at({}).target.x);
     expect(halfPose('right', 4, 1, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
+  });
+});
+
+describe('la escena de combate: el corte en diagonal', () => {
+  it('apaisada, cada mitad pinta hasta pasado el centro (lo que se corre el corte, la raya y el filo)', () => {
+    const layout = splitLayout(1280, 800, 1);
+    expect(layout.portrait).toBe(false);
+    expect(layout.slant).toBeCloseTo(40);
+    expect(layout.views.left.x).toBe(0);
+    expect(layout.views.left.x + layout.views.left.w).toBeGreaterThan(640 + layout.slant);
+    expect(layout.views.right.x).toBeLessThan(640 - layout.slant);
+    expect(layout.views.right.x + layout.views.right.w).toBe(1280);
+  });
+
+  it('de pie, el atacante arriba y quien recibe abajo; con mas pixeles por punto, la raya mas ancha', () => {
+    const layout = splitLayout(390, 844, 2);
+    expect(layout.portrait).toBe(true);
+    expect(layout.views.left.y + layout.views.left.h).toBe(844);
+    expect(layout.views.right.y).toBe(0);
+    expect(layout.gap).toBe(2 * splitLayout(390, 844, 1).gap);
   });
 });

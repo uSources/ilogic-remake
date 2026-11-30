@@ -27,6 +27,7 @@ import { projectile, sparks, type FxHost } from '../fx/fx';
 import type { GlbLibrary } from '../pieces/glbModels';
 import { ROTOR_SPEED, unitFigure, type UnitFigure } from '../pieces/unitPiece';
 import { BattleStage, type BattleSetting } from './battleStage';
+import { SplitComposite } from './splitComposite';
 
 /** Lo que necesita la escena: el mundo (su pintado y su reloj), los modelos, la interfaz, el sonido, donde pelea cada uno y el clima. */
 export interface BattleViewHost {
@@ -39,10 +40,10 @@ export interface BattleViewHost {
   weather(): string | null;
 }
 
-/** Entre las dos mitades, una raya oscura de estos pixeles. */
-const GAP_PX = 6;
-const GAP_COLOR = 0x0e1118;
-const CAMERA_FOV = 36;
+/** El filo del corte de cada mitad: azul lo tuyo (y lo aliado), rojo lo enemigo. */
+const EDGE_BLUE = 0x3d8bff;
+const EDGE_RED = 0xef4b43;
+const CAMERA_FOV = 20;
 /** Lo que dura cada momento, en segundos (`scene`: lo que tarda la camara en acercarse del todo). */
 const TIMES = { open: 0.35, settle: 0.35, volley: 0.08, crossing: 0.12, between: 0.4, hold: 0.6, close: 0.3, critStop: 0.2, scene: 4.5 };
 /** Lo que se adelanta la camara al disparar y vuelve, en segundos. */
@@ -82,45 +83,8 @@ interface Side {
   life: number;
 }
 
-/** Un rectangulo de la pantalla en pixeles (y desde abajo, como en WebGL). */
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-/** Cada mitad: donde se dibuja entera (`view`) y lo que se ve de ella mientras se abre (`shown`). */
-interface HalfLayout {
-  view: Rect;
-  shown: Rect;
-}
-
-/**
- * Como se parte la pantalla (de `width` x `height`) con la escena abierta en `opening` (0 a 1): de lado a
- * lado si es apaisada (el atacante a la izquierda), de arriba abajo si es de pie (el atacante arriba).
- * `gap`: lo que se limpia en oscuro (las dos mitades y la raya de en medio, lo abierto ya).
- */
-function splitScreen(width: number, height: number, opening: number): { left: HalfLayout; right: HalfLayout; gap: Rect } {
-  if (width >= height) {
-    const half = (width - GAP_PX) / 2;
-    const shown = half * opening;
-    return {
-      left: { view: { x: 0, y: 0, w: half, h: height }, shown: { x: half - shown, y: 0, w: shown, h: height } },
-      right: { view: { x: half + GAP_PX, y: 0, w: half, h: height }, shown: { x: half + GAP_PX, y: 0, w: shown, h: height } },
-      gap: { x: half - shown, y: 0, w: shown * 2 + GAP_PX, h: height },
-    };
-  }
-  const half = (height - GAP_PX) / 2;
-  const shown = half * opening;
-  return {
-    left: { view: { x: 0, y: half + GAP_PX, w: width, h: half }, shown: { x: 0, y: half + GAP_PX, w: width, h: shown } },
-    right: { view: { x: 0, y: 0, w: width, h: half }, shown: { x: 0, y: half - shown, w: width, h: shown } },
-    gap: { x: 0, y: half - shown, w: width, h: shown * 2 + GAP_PX },
-  };
-}
-
 const other = (half: BattleHalf): BattleHalf => (half === 'left' ? 'right' : 'left');
+const isFriendly = (side: BattleFighter['side']): boolean => side === 'own' || side === 'ally';
 const smooth = (k: number): number => k * k * (3 - 2 * k);
 
 /** Lo que mide una figura: de lado a lado por el suelo (lo mas ancho) y de alto. */
@@ -141,6 +105,7 @@ export class BattleView implements Stage {
   private hits = 0;
   private finish: (() => void) | null = null;
   private stopTicking: (() => void) | null = null;
+  private readonly split = new SplitComposite();
 
   constructor(private readonly host: BattleViewHost) {
     host.world.addOverlay((renderer) => this.draw(renderer));
@@ -264,7 +229,7 @@ export class BattleView implements Stage {
     }
     this.hit = { half: other(blow.from), damage: blow.damage, critical: blow.critical, id: ++this.hits };
     this.showHud();
-    void this.impacts(target, blow.critical);
+    void this.impacts(target, !!blow.critical);
     if (blow.critical) await this.wait(TIMES.critStop);
     const lost = this.alive(target).slice(blow.figuresAfter);
     const standing = this.alive(target).slice(0, blow.figuresAfter);
@@ -396,29 +361,22 @@ export class BattleView implements Stage {
   }
 
   /**
-   * Las dos mitades, cada una con su escenario y su camara, abriendose desde el centro; entre ellas,
-   * una raya oscura. En una pantalla apaisada, una al lado de la otra; de pie (el movil), una encima de la otra.
+   * Las dos mitades, cada una con su escenario y su camara, juntas con el corte en diagonal (splitComposite.ts)
+   * y abriendose desde el. En una pantalla apaisada, una al lado de la otra; de pie (el movil), una encima de la otra.
    */
   private draw(renderer: THREE.WebGLRenderer): void {
     if (!this.isShowing || this.opening <= 0) return;
-    const size = renderer.getSize(new THREE.Vector2());
-    const layout = splitScreen(size.x, size.y, this.opening);
-    renderer.setScissorTest(true);
-    renderer.setClearColor(GAP_COLOR, 1);
-    renderer.setScissor(layout.gap.x, layout.gap.y, layout.gap.w, layout.gap.h);
-    renderer.clear();
-    for (const half of ['left', 'right'] as const) this.drawHalf(renderer, half, layout[half]);
+    const layout = this.split.layoutFor(renderer);
     renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, size.x, size.y);
-  }
-
-  private drawHalf(renderer: THREE.WebGLRenderer, half: BattleHalf, { view, shown }: HalfLayout): void {
-    const side = this.sides.get(half);
-    if (!side || shown.w <= 0 || shown.h <= 0) return;
-    this.placeCamera(side, half, view.w / Math.max(view.h, 1));
-    renderer.setViewport(view.x, view.y, view.w, view.h);
-    renderer.setScissor(shown.x, shown.y, shown.w, shown.h);
-    renderer.render(side.stage.scene, side.camera);
+    for (const half of ['left', 'right'] as const) {
+      const side = this.sides.get(half);
+      if (!side) return;
+      const view = layout.views[half];
+      this.placeCamera(side, half, view.w / Math.max(view.h, 1));
+      this.split.drawHalf(renderer, half, view, side.stage.scene, side.camera);
+    }
+    const edgeOf = (half: BattleHalf) => (isFriendly(this.sides.get(half)!.fighter.side) ? EDGE_BLUE : EDGE_RED);
+    this.split.compose(renderer, layout, this.opening, { left: edgeOf('left'), right: edgeOf('right') });
   }
 
   /** La camara de una mitad: se acerca con la escena, se adelanta al disparar, se acerca de golpe al recibir y tiembla con un critico. */

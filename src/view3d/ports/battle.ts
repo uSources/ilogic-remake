@@ -4,7 +4,7 @@
  * El guion (quien sale a cada lado, los golpes, cuantas figuras caen) lo decide systems/battle; lo
  * dibuja el motor (engine/battle) por este puerto.
  */
-import type { Pos } from '../../core/model';
+import type { CriticalKind, Pos } from '../../core/model';
 import type { OwnerSide } from '../../ui/sides';
 
 /** De que lado de la pantalla: el atacante, a la izquierda; quien recibe, a la derecha. */
@@ -35,8 +35,8 @@ export interface BattleBlow {
   readonly lifeAfter: number;
   /** Las figuras que le quedan a quien lo recibe. */
   readonly figuresAfter: number;
-  /** Fue critico (regla de los criticos): sale «¡Crítico!» y pega mas fuerte. */
-  readonly critical: boolean;
+  /** Si fue critico (regla de los criticos), por que: sale «¡Crítico!» y pega mas fuerte. */
+  readonly critical: CriticalKind | null;
 }
 
 /** La escena entera: las dos unidades y los golpes en orden (el ataque y, si lo hay, el contraataque). */
@@ -62,7 +62,7 @@ export interface BattleHudState {
   readonly left: BattleHudFighter;
   readonly right: BattleHudFighter;
   /** El daño que acaba de recibir uno de los dos («−45», en oro si es critico); null antes del primero. */
-  readonly hit: { readonly half: BattleHalf; readonly damage: number; readonly critical: boolean; readonly id: number } | null;
+  readonly hit: { readonly half: BattleHalf; readonly damage: number; readonly critical: CriticalKind | null; readonly id: number } | null;
 }
 
 /** La interfaz de la escena: la enseña (o la quita, con null) cada vez que cambia algo. */
