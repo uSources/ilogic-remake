@@ -162,7 +162,7 @@ const sampleOn = (record: GameRecord, day: number): DaySample | undefined => rec
 /** Cuantas partidas gana cada equipo (con una alianza, cada uno de los suyos) y por que acaban. */
 function winsOf(records: readonly GameRecord[], teams: readonly TeamId[]): { wins: PerTeam<number>; reasons: Record<string, number> } {
   const wins = teams.map(() => 0);
-  const reasons: Record<string, number> = { hq: 0, wipeout: 0, days: 0, timeout: 0 };
+  const reasons: Record<string, number> = { hq: 0, wipeout: 0, routed: 0, days: 0, timeout: 0 };
   for (const record of records) {
     for (const winner of record.winners) wins[winner]!++;
     reasons[record.reason] = (reasons[record.reason] ?? 0) + 1;
@@ -497,8 +497,8 @@ function outcomeRows({ outcome }: Report): string[] {
     tableRow([`Victorias ${teams}`, `${outcome.wins.join(' / ')} (${outcome.winRate.map(pct).join(' / ')})`]),
     tableRow(['Sin terminar', `${outcome.unfinished}: con ventaja clara ${outcome.adjudicated.join(' / ')}, igualadas ${outcome.even}`]),
     tableRow([
-      'Por Base / por quedarse sin nada / por puntos al limite de dias',
-      `${reasons.hq} / ${reasons.wipeout} / ${reasons.days ?? 0}`,
+      'Por Base / por quedarse sin nada / sin ejercito / por puntos al limite de dias',
+      `${reasons.hq} / ${reasons.wipeout} / ${reasons.routed ?? 0} / ${reasons.days ?? 0}`,
     ]),
     tableRow(['Dias (mediana, p10-p90, media)', `${days.median} (${days.p10}-${days.p90}), ${days.mean}`]),
   ];

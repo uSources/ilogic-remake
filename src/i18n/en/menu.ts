@@ -79,6 +79,7 @@ export const menu: Translation<typeof es> = {
   endChart: 'Army value',
   newBest: 'New best!',
   endWipeout: 'No units or buildings left',
+  endRouted: 'No army left and no way to rebuild it',
   endDays: 'On points when the day limit ran out',
   endSurrender: 'You surrendered',
   endEnemySurrender: 'The enemy surrendered',

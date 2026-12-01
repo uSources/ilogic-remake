@@ -5,7 +5,7 @@
  */
 import { usesCommandPoints, type BuyOption } from '../../../core/rules';
 import type { UnitType } from '../../../core/content';
-import type { GameState } from '../../../core/model';
+import type { GameState, TeamId } from '../../../core/model';
 import type { BuyFactsVM, MenuItemVM } from '../../../hud/store';
 import { fillIn, fmtList, fmtNum, nameOf, t } from '../../../settings';
 import { abilitiesVM, buyBlockedText, strongAgainst, unitStatsText, weakAgainst } from '../../../ui/hudModels';
@@ -29,7 +29,7 @@ export function aboutUnit(s: GameState, unitType: UnitType): string[] {
  * Lo que se dice de ella con el dinero `funds`: debajo de su nombre, lo que falta, por que no cabe en el
  * ejercito o que te deja a 0; y, señalada, con cuanto te quedas (o lo que falta, o por que no).
  */
-function buyFacts(s: GameState, option: BuyOption, funds: number): BuyFactsVM {
+function buyFacts(s: GameState, team: TeamId, option: BuyOption, funds: number): BuyFactsVM {
   const left = funds - option.cost;
   const about = aboutUnit(s, option.unitType);
   if (option.blocked === 'funds') {
@@ -37,14 +37,14 @@ function buyFacts(s: GameState, option: BuyOption, funds: number): BuyFactsVM {
     return { note: fillIn(t('buyMissing'), { n: missing }), about, balance: fillIn(t('buyShort'), { n: missing }) };
   }
   if (option.blocked) {
-    const why = buyBlockedText(s, option.blocked);
+    const why = buyBlockedText(s, team, option.blocked);
     return { note: why, about, balance: why };
   }
   return { note: left === 0 ? t('buyEmpties') : null, about, balance: fillIn(t('buyLeft'), { n: fmtNum(left) }) };
 }
 
-/** Una unidad de la lista: su retrato (gris si no se puede), su nombre, su precio y lo que se dice de ella. `funds`, el dinero de quien compra. */
-export function buyItem(s: GameState, option: BuyOption, funds: number): MenuItemVM {
+/** Una unidad de la lista: su retrato (gris si no se puede), su nombre, su precio y lo que se dice de ella. `team` compra y `funds` es su dinero. */
+export function buyItem(s: GameState, team: TeamId, option: BuyOption, funds: number): MenuItemVM {
   const { unitType } = option;
   return {
     id: `buy${unitType.id}`,
@@ -52,6 +52,6 @@ export function buyItem(s: GameState, option: BuyOption, funds: number): MenuIte
     hint: fmtNum(option.cost),
     icon: unitIconKey(unitType, option.affordable),
     disabled: !option.affordable,
-    buy: buyFacts(s, option, funds),
+    buy: buyFacts(s, team, option, funds),
   };
 }

@@ -800,7 +800,7 @@ export class TurnControls {
 
   private buyMenu(building: Building, options: readonly BuyOption[], selected: number): MenuView {
     const { funds } = teamState(this.s, this.host.viewer);
-    const items = options.map((option) => buyItem(this.s, option, funds));
+    const items = options.map((option) => buyItem(this.s, this.host.viewer, option, funds));
     const title = nameOf(buildingTypeOf(this.s, building));
     // El dinero que tienes; la lista dice «Tienes» delante (game/BuyList.tsx).
     const subtitle = fmtNum(funds);
@@ -868,7 +868,7 @@ export class TurnControls {
     if (!option) return this.setMode({ kind: 'idle' });
     if (option.blocked) {
       this.host.sounds.play('buy_denied');
-      return showToast(buyBlockedText(this.s, option.blocked));
+      return showToast(buyBlockedText(this.s, this.host.viewer, option.blocked));
     }
     this.setMode({ kind: 'idle' });
     // Suena con su suceso (`spawn`, eventSteps.ts), como las compras de la IA.

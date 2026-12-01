@@ -610,7 +610,8 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 | `weather` | `weather` | acierto, lo que se puede gastar al moverse, el radio de vision, el cambio de clima con el dia y el clima del primer dia (`matchSetup`) |
 | `buildingIncome` | `incomeScale` > 0 | lo que pagan los edificios al acabar la ronda (la cura encima es de todas las partidas: `repair`, en `ROUND_PHASES`) |
 | `upkeep` | `upkeep` > 0 | pagar el mantenimiento al acabar la ronda |
-| `commandPoints` | `commandPoints` no null | el tope de puntos de mando del ejercito (`armyLimits`, detras del numero de unidades de `ARMY_LIMITS`; la cuenta, `commandUsed`) |
+| `commandPoints` | `commandPoints` no null | el tope de puntos de mando del ejercito (`armyLimits`, detras del numero de unidades de `ARMY_LIMITS`; la cuenta, `commandUsed`): la base mas `commandPerBuilding` por edificio propio (`commandPointsCap(s, equipo)`), asi que baja al perder terreno y el ejercito que ya habia se queda |
+| `rout` | `routDefeat` (las misiones y el laboratorio, no) | caer sin ejercito: sin unidades y sin edificio libre donde sacar una con el dinero de ahora mas lo que cobra al acabar el dia (`defeatRules`, motivo `'routed'`) |
 | `noHealUnderFire` | `noHealUnderFire` | quien ha recibido un ataque hoy no se cura (`unhealable`) |
 | `noFog` | `fog` quitado | todos ven todo el mapa |
 | `forestHides` | `forestHides` | el terreno que esconde solo se ve desde al lado |
@@ -625,7 +626,7 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 Las listas (`RuleHooks`, en `ruleModules/hooks.ts`, solo tipos): `hitModifiers`, `coverPiercing`,
 `counterRules`, `combatSteps` (con su `CombatStage`), `roundPhases` (con su `RoundStage`),
 `matchSetup`, `healingBlocks`, `killRewards`, `armyLimits` (un tope del ejercito; su nombre en
-`ArmyLimits`), `visionRadius`, `revealRules`, `concealment`, `coverSight`, `enterCosts`,
+`ArmyLimits`), `defeatRules` (otra forma de caer, con su `DefeatReason`; la mira `currentDefeat`), `visionRadius`, `revealRules`, `concealment`, `coverSight`, `enterCosts`,
 `moveBudgets`, `passRules`, `stopRules`, `pathInterruptions`, `roundReportParts` y
 `captureFactors`. Las que van por momentos
 (el fin de ronda, el ataque) se ordenan por momento y, en cada uno, primero las de siempre y luego

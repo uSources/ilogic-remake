@@ -11,6 +11,7 @@ export const economy = {
   ecoShortfall: 'No llega para todo: solo se pagan',
   ecoCommand: 'Puntos de mando',
   ecoFree: 'libres',
+  ecoCommandCap: 'Tope: {base} + {per} por cada uno de tus {n} edificios',
   // La compra (game/BuyList.tsx): cuanto tienes, cuanto te queda o te falta y de que va cada unidad.
   buyFunds: 'Tienes',
   buyLeft: 'Te quedan {n}',

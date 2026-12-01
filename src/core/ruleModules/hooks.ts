@@ -11,6 +11,7 @@ import type {
   ArmyLimit,
   AttackRecord,
   CriticalKind,
+  DefeatReason,
   Dice,
   Engagement,
   GameEvent,
@@ -92,6 +93,12 @@ export interface MatchSetupStep {
 export interface ArmyLimitRule {
   readonly id: ArmyLimit;
   blocks(s: GameState, team: TeamId, unitType: UnitType): boolean;
+}
+
+/** Otra forma de caer, ademas de perder la Base o quedarse sin nada (`currentDefeat`, rules/falls.ts). */
+export interface DefeatRule {
+  readonly reason: DefeatReason;
+  falls(s: GameState, team: TeamId): boolean;
 }
 
 /** Una razon por la que una unidad no se cura en un edificio al acabar el dia. */
@@ -214,6 +221,8 @@ export interface RuleHooks {
   readonly statCounters?: readonly StatCounterRule[];
   /** Topes del ejercito, detras del de siempre (ARMY_LIMITS y `armyLimit`, rules/economy.ts). */
   readonly armyLimits?: readonly ArmyLimitRule[];
+  /** Otras formas de caer (`currentDefeat`, rules/falls.ts). */
+  readonly defeatRules?: readonly DefeatRule[];
   /** Lo que se cobra por destruir una unidad (ver `killReward`, rules/economy.ts). */
   readonly killRewards?: readonly KillReward[];
   /** Pasos del fin de ronda (ver ROUND_PHASES, rules/round.ts). */
@@ -256,6 +265,7 @@ export interface RuleModuleIds {
   buildingIncome: true;
   upkeep: true;
   commandPoints: true;
+  rout: true;
   noHealUnderFire: true;
   noFog: true;
   forestHides: true;

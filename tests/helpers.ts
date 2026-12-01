@@ -95,7 +95,8 @@ export function blankState(
 ): GameState {
   const s = newGameState({
     map: blankMap(BLANK_SIZE, defaultContent().plainTerrain.id),
-    settings: settingsWith(defaultContent(), settingChanges),
+    // Sin derrota sin ejercito salvo que el test la pida: las escenas de prueba empiezan sin unidades.
+    settings: settingsWith(defaultContent(), { routDefeat: false, ...settingChanges }),
     content: defaultContent(),
     mode,
     teams,

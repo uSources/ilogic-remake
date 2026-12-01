@@ -66,6 +66,11 @@ function CommandSection({ points }: { points: NonNullable<EconomyVM['commandPoin
     <>
       <h4>{t('ecoCommand')}</h4>
       <BreakdownRows lines={points.lines} sign="" empty={t('ecoNoUnits')} />
+      {points.capNote && (
+        <div class="row">
+          <span class="l note">{points.capNote}</span>
+        </div>
+      )}
       <div class="row total">
         <span class="l note">
           {free} {t('ecoFree')}

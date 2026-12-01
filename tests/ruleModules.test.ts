@@ -11,7 +11,8 @@ import { blankState } from './helpers';
 
 /** Modulos de reglas (core/ruleModules/): cada pieza se enchufa segun los ajustes y aporta sus entradas. */
 
-const DEFAULTS = settingsWith(defaultContent());
+/** Las de siempre, sin derrota sin ejercito (las escenas no tienen unidades). */
+const DEFAULTS = settingsWith(defaultContent(), { routDefeat: false });
 
 /** Los ajustes que apagan cada modulo (los que tienen interruptor). */
 const SWITCHED_OFF: Partial<Record<RuleModuleId, Partial<MatchSettings>>> = {
@@ -23,6 +24,7 @@ const SWITCHED_OFF: Partial<Record<RuleModuleId, Partial<MatchSettings>>> = {
   buildingIncome: { incomeScale: 0 },
   upkeep: { upkeep: 0 },
   commandPoints: { commandPoints: null },
+  rout: { routDefeat: false },
   noHealUnderFire: { noHealUnderFire: false },
   forestHides: { forestHides: false },
   terrainCost: { terrainCost: false },

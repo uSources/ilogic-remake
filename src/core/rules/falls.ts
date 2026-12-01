@@ -6,13 +6,14 @@
  */
 import { isHq } from '../gameContent';
 import { teamIds, teamState } from '../teams';
+import { hooksOf } from '../ruleModules/ruleset';
 import type { DefeatReason, GameEvent, GameState, TeamFall, TeamId } from '../model';
 
 /**
  * Por que puede caer un equipo y en que orden cuenta si caen varios a la vez (el menor, primero):
  * perder la Base, quedarse sin nada, rendirse. El tipo obliga a tener todos los motivos.
  */
-const DEFEAT_PRIORITY: { readonly [Reason in DefeatReason]: number } = { hq: 0, wipeout: 1, surrender: 2 };
+const DEFEAT_PRIORITY: { readonly [Reason in DefeatReason]: number } = { hq: 0, wipeout: 1, routed: 2, surrender: 3 };
 
 /** El motivo es uno de los de caer (para lo que viene de fuera, y para separarlo de 'days' u 'objective'). */
 export const isDefeatReason = (value: unknown): value is DefeatReason => typeof value === 'string' && Object.hasOwn(DEFEAT_PRIORITY, value);
@@ -27,12 +28,15 @@ export function mainFall<T extends { fall: TeamFall }>(falls: readonly T[]): T |
 
 /**
  * Si el equipo ha caido ahora y por que (null: sigue en pie): se ha rendido, se ha quedado sin nada
- * (ni unidades ni edificios: tampoco Base) o sin su Base.
+ * (ni unidades ni edificios: tampoco Base), por una forma de caer de los modulos (`defeatRules`) o sin
+ * su Base.
  */
 export function currentDefeat(s: GameState, team: TeamId): DefeatReason | null {
   if (teamState(s, team).resigned) return 'surrender';
   const hasAnything = s.units.some((unit) => unit.team === team) || s.buildings.some((building) => building.owner === team);
   if (!hasAnything) return 'wipeout';
+  const moduleDefeat = hooksOf(s, 'defeatRules').find((rule) => rule.falls(s, team));
+  if (moduleDefeat) return moduleDefeat.reason;
   return s.buildings.some((building) => building.owner === team && isHq(s, building)) ? null : 'hq';
 }
 

@@ -85,7 +85,7 @@ describe('limite de dias', () => {
   });
 
   it('[CAMBIO] al limite de dias, mismos puntos y mismos edificios: empate (en 2013 perdian los dos)', () => {
-    const s = withoutHeadquarters(blankState(settingsWith(defaultContent(), { dayLimit: 10 })));
+    const s = withoutHeadquarters(blankState({ dayLimit: 10 }));
     s.buildings.push({ type: HQ, owner: 0, x: 0, y: 0 }, { type: HQ, owner: 1, x: 9, y: 9 });
     s.day = 11;
     expect(matchResult(s)).toEqual({ status: 'draw', winners: [], reason: 'days' });

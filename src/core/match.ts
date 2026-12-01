@@ -177,8 +177,9 @@ function imposeModeSettings(s: GameState, content: GameContent): void {
  */
 export function buildMatch(config: MatchConfig, context: MatchSetupContext): GameState {
   const s = setupOf(config)(config, context);
-  assertAllStanding(s);
+  // Con las reglas que impone el modo: de ellas depende como se cae (el laboratorio no lleva derrota sin ejercito).
   imposeModeSettings(s, context.content);
+  assertAllStanding(s);
   for (const step of hooksOf(s, 'matchSetup')) step.run(s);
   sampleArmy(s);
   return s;

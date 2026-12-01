@@ -22,6 +22,7 @@ import { NO_FOG } from './noFog';
 import { NO_HEAL_UNDER_FIRE } from './noHealUnderFire';
 import { PASS_ALLIES } from './passAllies';
 import { RELIEF } from './relief';
+import { ROUT } from './rout';
 import { TERRAIN_COST } from './terrainCost';
 import { UPKEEP } from './upkeep';
 import { VETERANCY } from './veterancy';
@@ -39,6 +40,7 @@ export const RULE_MODULES: readonly RuleModule[] = [
   BUILDING_INCOME,
   UPKEEP,
   COMMAND_POINTS,
+  ROUT,
   NO_HEAL_UNDER_FIRE,
   NO_FOG,
   FOREST_HIDES,

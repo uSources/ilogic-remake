@@ -77,6 +77,7 @@ export const menu = {
   endChart: 'Valor de los ejércitos',
   newBest: '¡Nueva mejor marca!',
   endWipeout: 'Sin unidades ni edificios',
+  endRouted: 'Sin ejército ni forma de reponerlo',
   endDays: 'Por puntos al acabar el límite de días',
   endSurrender: 'Te has rendido',
   endEnemySurrender: 'El enemigo se ha rendido',

@@ -36,6 +36,7 @@ const END_LABEL: Readonly<Record<EndButton, TextKey>> = {
 const REASON_TEXT: { readonly [Reason in Exclude<EndReason, 'surrender'>]: TextKey } = {
   hq: 'endHq',
   wipeout: 'endWipeout',
+  routed: 'endRouted',
   days: 'endDays',
   objective: 'endObjective',
 };

@@ -176,6 +176,17 @@ describe('desglose de la barra de arriba', () => {
     expect(economy.commandPoints!.lines.reduce((sum, line) => sum + line.amount, 0)).toBe(economy.commandPoints!.used);
   });
 
+  it('el tope de mando dice de donde sale: la base y lo de cada edificio propio', () => {
+    const s = army();
+    changeSettings(s, settingsWith(defaultContent(), { commandPoints: 10, commandPerBuilding: 3 }));
+    const buildings = s.buildings.filter((building) => building.owner === 0).length;
+    const points = economyVM(s, 0).commandPoints!;
+    expect(points.max).toBe(10 + 3 * buildings);
+    expect(points.capNote).toBe(`Tope: 10 + 3 por cada uno de tus ${buildings} edificios`);
+    changeSettings(s, settingsWith(defaultContent(), { commandPoints: 30, commandPerBuilding: 0 }));
+    expect(economyVM(s, 0).commandPoints!.capNote).toBeNull();
+  });
+
   it('si no llega para el mantenimiento, avisa de lo que se paga', () => {
     const s = army();
     changeSettings(s, settingsWith(defaultContent(), { upkeep: 1 }));

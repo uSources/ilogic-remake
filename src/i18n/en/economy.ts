@@ -13,6 +13,7 @@ export const economy: Translation<typeof es> = {
   ecoShortfall: 'Not enough for all of it: only paying',
   ecoCommand: 'Command points',
   ecoFree: 'free',
+  ecoCommandCap: 'Cap: {base} + {per} for each of your {n} buildings',
   buyFunds: 'You have',
   buyLeft: "You'll have {n} left",
   buyShort: 'You need {n} more',
