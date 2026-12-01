@@ -1,7 +1,7 @@
 /**
  * Playground de modelos 3D (units3d.html): todas las unidades y edificios de Ashfox con la misma luz
  * cartoon que el juego, para afinarlos. Se elige que ver (todo o uno), el lado, la animacion, la
- * velocidad (con pausa y fotograma a fotograma), la torreta y la luz de cada clima, y se recargan los
+ * velocidad (con pausa y fotograma a fotograma), la torreta, la boca del arma y la luz de cada clima, y se recargan los
  * modelos recien exportados sin perder lo elegido. Raton: arrastrar gira, rueda acerca, boton derecho
  * mueve; tocar un modelo da sus datos. Teclas: 1-3 animaciones, espacio pausa, R recarga.
  * `?model=<id|units|buildings>&side=<own|enemy|neutral>` abre con eso elegido.
@@ -51,6 +51,7 @@ const panel = new Panel(document.getElementById('panel')!, catalog, {
   side: (side) => show({ side }),
   play,
   repeatFire: (on) => (time.repeatFire = on),
+  muzzles: (on) => stage.showMuzzles(on),
   speed: (multiplier) => (time.speed = multiplier),
   togglePause: () => (time.paused = !time.paused),
   step: () => stage.update(STEP_SECONDS),
