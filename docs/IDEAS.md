@@ -43,6 +43,12 @@ ya hace la vista 3D: al portar cada cosa, añadir su fila (`src/i18n/*/help.ts`)
     (`projectile` en `engine/fx/fx.ts`). Se dejó para luego por lo mismo que la idea 37: en el
     tablero el disparo se ve pequeño y con la escena activada casi no se ve; sería que el paso
     `projectile` llevara el arma del que dispara y volara su pieza por sus tramos.
+39. **Cómo cae cada clase de unidad en la escena de combate.** Hoy toda figura que cae explota igual
+    (`FALL` en `engine/battle/figureMoves.ts`), también la infantería, y eso lo decide el motor.
+    Sería un dato del sistema por forma de moverse (los soldados, polvo; los vehículos, la explosión;
+    los aviones, humo al caer), como lo que se ve de cada disparo (`systems/battle/shotEffects.ts`).
+    Se dejó al pasar los efectos de los disparos a datos porque cambia cómo se ve: falta decidirlo
+    (`docs/ESTETICA.md`).
 
 ## Vida en los biomas
 
