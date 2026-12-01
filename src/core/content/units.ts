@@ -48,10 +48,8 @@ function validateAttack(scope: Scope, attack: UnitDef['attack'] | undefined, con
       Array.isArray(range) && Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 1 && range[1] >= range[0],
       'attack.range: 1 <= desde <= hasta',
     );
-  scope.expect(
-    typeof attack?.weapon === 'string' && /^\w+$/.test(attack.weapon),
-    'attack.weapon: el arma que lleva (rifle, cannon...: ver units.schema.json)',
-  );
+  // El arma solo cambia como se ve el disparo (la vista la busca en su catalogo); aqui, que sea un nombre.
+  scope.id(attack?.weapon, 'attack.weapon');
   scope.bool('attack.firesAfterMove', attack?.firesAfterMove);
   for (const [target, chance] of Object.entries(attack?.hitChance ?? {})) {
     scope.known('attack.hitChance', target, context.unitIds);
