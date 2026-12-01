@@ -429,10 +429,12 @@ export class BattleView implements Stage {
 
   /** La pieza de ese arma vuela ese tramo en su mitad, con su estela si la deja. */
   private async fly(side: Side, weapon: Weapon, leg: FlightLeg): Promise<void> {
-    let lastPuff: THREE.Vector3 | null = null;
+    const lastPuff = new THREE.Vector3();
+    let hasPuffed = false;
     const trail = (at: THREE.Vector3) => {
-      if (!weapon.trail || (lastPuff && lastPuff.distanceTo(at) < TRAIL_SPACING)) return;
-      lastPuff = at.clone();
+      if (!weapon.trail || (hasPuffed && lastPuff.distanceTo(at) < TRAIL_SPACING)) return;
+      hasPuffed = true;
+      lastPuff.copy(at);
       side.particles.emit('trail', at);
     };
     await flyLeg(this.fx(side), shotPiece(this.host.library, weapon), leg, weapon.seconds, trail);

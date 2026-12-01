@@ -27,11 +27,24 @@ export interface FlightLeg {
   readonly accelerates: boolean;
 }
 
+/** Un punto (o una direccion) que se reescribe: el de una bala que vuela, sin crear uno nuevo en cada fotograma. */
+export interface MovingPoint {
+  x: number;
+  y: number;
+  z: number;
+}
+
 /** Donde va la bala en un momento de su tramo y hacia donde (sin normalizar: lo que avanza). */
 export interface FlightPoint {
-  readonly at: Point3;
-  readonly heading: Point3;
+  readonly at: MovingPoint;
+  readonly heading: MovingPoint;
 }
+
+/** Un `FlightPoint` para ir reescribiendo con `legAt` mientras vuela la bala. */
+export const newFlightPoint = (): FlightPoint => ({ at: { x: 0, y: 0, z: 0 }, heading: { x: 0, y: 0, z: 0 } });
+
+/** Los tres ejes, para recorrerlos. */
+const AXES = ['x', 'y', 'z'] as const;
 
 /**
  * Los tramos: lo largos que son (casillas: hasta fuera del cuadro; los de arco y los que caen, mas,
@@ -121,14 +134,17 @@ export function incomingLeg(weapon: Weapon, to: Point3, facing: 1 | -1, rise: nu
   };
 }
 
-/** Donde va la bala cuando ha hecho `progress` (de 0 a 1) del tramo, y hacia donde. */
-export function legAt(leg: FlightLeg, progress: number): FlightPoint {
+/**
+ * Donde va la bala cuando ha hecho `progress` (de 0 a 1) del tramo, y hacia donde: lo escribe en
+ * `into` y lo devuelve. Al volar, el mismo `into` en cada fotograma (`newFlightPoint`); sin el, uno nuevo.
+ */
+export function legAt(leg: FlightLeg, progress: number, into: FlightPoint = newFlightPoint()): FlightPoint {
   const time = leg.accelerates ? progress * progress : progress;
-  const wiggle = leg.wobble * Math.sin(time * Math.PI * 2 * LEG.wiggles) * Math.sin(time * Math.PI);
-  const along = (axis: keyof Point3) => leg.start[axis] + leg.velocity[axis] * time + leg.pull[axis] * time * time;
-  const heading = (axis: keyof Point3) => leg.velocity[axis] + 2 * leg.pull[axis] * time;
-  return {
-    at: { x: along('x'), y: along('y') + wiggle, z: along('z') },
-    heading: { x: heading('x'), y: heading('y'), z: heading('z') },
-  };
+  const { start, velocity, pull } = leg;
+  for (const axis of AXES) {
+    into.at[axis] = start[axis] + velocity[axis] * time + pull[axis] * time * time;
+    into.heading[axis] = velocity[axis] + 2 * pull[axis] * time;
+  }
+  into.at.y += leg.wobble * Math.sin(time * Math.PI * 2 * LEG.wiggles) * Math.sin(time * Math.PI);
+  return into;
 }

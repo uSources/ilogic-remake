@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import { frontOf, type FigureShape } from '../../systems/battle/battleFire';
-import { legAt, type FlightLeg, type Point3 } from '../../systems/battle/bulletFlight';
+import { legAt, newFlightPoint, type FlightLeg, type Point3 } from '../../systems/battle/bulletFlight';
 import type { FxHost } from '../fx/fx';
 import type { UnitFigure } from '../pieces/unitPiece';
 import { CHEST_MUZZLE } from './figureShape';
@@ -77,9 +77,10 @@ export async function flyLeg(
 ): Promise<void> {
   piece.rotation.order = 'YXZ';
   host.layer.add(piece);
+  const point = newFlightPoint();
   try {
     await host.animate(seconds, (progress) => {
-      const { at, heading } = legAt(leg, progress);
+      const { at, heading } = legAt(leg, progress, point);
       piece.position.set(at.x, at.y, at.z);
       pointAlong(piece, heading);
       onMove(piece.position);

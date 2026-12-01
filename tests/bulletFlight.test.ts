@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HALF_VIEWS } from '../src/view3d/systems/battle/battleShots';
-import { arrivalHeading, incomingLeg, legAt, outgoingLeg, type Point3 } from '../src/view3d/systems/battle/bulletFlight';
+import { arrivalHeading, incomingLeg, legAt, newFlightPoint, outgoingLeg, type Point3 } from '../src/view3d/systems/battle/bulletFlight';
 import { WEAPON_IDS, WEAPONS, type Weapon } from '../src/view3d/systems/battle/weapons';
 
 const MUZZLE: Point3 = { x: 0.6, y: 0.4, z: -1.2 };
@@ -76,6 +76,13 @@ describe('por donde vuela cada disparo', () => {
     expect(legAt(outgoing, 1).at.y).toBeLessThan(MUZZLE.y);
     expect(legAt(incoming, 0).at.y).toBeGreaterThan(TARGET.y);
     expect(climbOf(legAt(incoming, 1).heading)).toBeLessThan(-1.3);
+  });
+
+  it('al volar reescribe el mismo punto (no crea uno por fotograma) y da lo mismo que uno nuevo', () => {
+    const leg = outgoingLeg(WEAPONS.bazooka, MUZZLE, 1, 0);
+    const point = newFlightPoint();
+    expect(legAt(leg, 0.4, point)).toBe(point);
+    expect(legAt(leg, 0.7, point)).toEqual(legAt(leg, 0.7));
   });
 
   it('lo que culebrea vuelve a su sitio al empezar y al acabar, y lo que acelera sale despacio', () => {
