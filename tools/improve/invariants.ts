@@ -5,7 +5,7 @@
  */
 import { MAX_LIFE } from '@core/data';
 import { findBuildingType, findUnitType, terrainAt } from '@core/gameContent';
-import { canMoveOn, movementOf, commandUsed, teamUnits } from '@core/rules';
+import { canMoveOn, movementOf, teamUnits } from '@core/rules';
 import { posKey } from '@core/geom';
 import { mapGrid } from '@core/mapGrid';
 import { deserialize, serialize } from '@core/save';
@@ -56,16 +56,17 @@ function cargoMatches(s: GameState): string[] {
   return errors;
 }
 
-/** Cada equipo: dinero entero dentro de los limites, y no mas unidades ni puntos de mando de los que permiten las reglas. */
+/**
+ * Cada equipo: dinero entero dentro de los limites, y no mas unidades de las que permiten las reglas.
+ * Los puntos de mando no: su tope baja al perder edificios y el ejercito que ya habia se queda (solo
+ * no deja comprar mas), asi que pasar de el es legal.
+ */
 function teamsWithinLimits(s: GameState): string[] {
   const errors: string[] = [];
   for (const { id: team, funds } of s.teams) {
     if (!(Number.isInteger(funds) && funds >= 0 && funds <= s.content.maxFunds)) errors.push(`dinero del equipo ${team}: ${funds}`);
     const count = teamUnits(s, team).length;
     if (count > s.settings.maxUnits) errors.push(`equipo ${team}: ${count} unidades, el limite es ${s.settings.maxUnits}`);
-    const commandPoints = commandUsed(s, team);
-    if (s.settings.commandPoints !== null && commandPoints > s.settings.commandPoints)
-      errors.push(`equipo ${team}: ${commandPoints} puntos de mando, el limite es ${s.settings.commandPoints}`);
   }
   return errors;
 }

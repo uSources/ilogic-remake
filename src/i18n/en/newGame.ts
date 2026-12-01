@@ -28,6 +28,7 @@ export const newGame: Translation<typeof es> = {
   optIncome: 'Income',
   optGroupArmy: 'Army',
   optCommand: 'Command points',
+  commandChoice: '{base} + {n} per building',
   optUpkeep: 'Upkeep',
   optDayLimit: 'Day limit',
   badCode: 'That code is not valid: letters and digits, up to 7',

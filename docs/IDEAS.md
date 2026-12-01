@@ -66,13 +66,15 @@ cosa en su PR:
 
 ## Jugabilidad
 
-1. **Romper el atasco IA contra IA.** Con la IA en grupo (#51) sigue ~88 % sin ganador al día 60
-   (objetivo: 15-25 días). Pista: con el tope de puntos de mando el dinero se amontona (100.000+ sin
-   gastar el día 40), perder unidades sale casi gratis y la Base se defiende sola. Probar junto con
-   ejércitos más pequeños (2) y un asalto escoltado a la Base.
-2. **Ejércitos más pequeños.** La partida «Rápida» ya va con 20 puntos de mando (`PRESETS`,
-   `src/setup.ts`); falta decidir si la Normal baja de 30 a ~20, para que cada unidad pese más y
-   haya menos que mover. Medir antes con `npm run balance`.
+1. **Que la IA remate.** El tope de mando por edificio y la derrota sin ejército bajaron las partidas
+   IA contra IA sin ganador al día 60 del 88 % al 56 % (`balance/reports/frente-estancado.md`). En las
+   que quedan, el que gana tiene 3-6 veces más ejército pero asedia la Base solo con aviones y
+   vehículos, que no capturan, y sus soldados están lejos. Falta que la IA, con la guerra ganada, lleve
+   soldados a la Base (en transporte si hace falta) y escolte el asalto. Ojo: prohibir que los que no
+   capturan aparquen en edificios enemigos empeora, porque taponar las fábricas del rival le sirve.
+2. **Ejércitos más pequeños.** El tope de mando ya no es fijo (10 más 3 por edificio); queda ver si
+   conviene que cada unidad pese más (menos base o menos por edificio) para que haya menos que mover.
+   Medir antes con `npm run balance`.
 3. **Dificultad en «Nueva partida».** Fácil: la IA empieza con menos dinero y sin
    curarse. Normal: como ahora.
 4. **Partidas aún más cortas.** «Rápida» ya es 20×20 con 20 días; queda un mapa pequeño (12×12),

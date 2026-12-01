@@ -5,7 +5,7 @@
 
 import { unitTypeOf, buildingTypeOf } from '../gameContent';
 import type { BuildingType, UnitType } from '../content';
-import { isWalkable, teamUnits, unitAt } from './queries';
+import { buildingsOf, isWalkable, teamUnits, unitAt } from './queries';
 import type { ActionRejection, ArmyLimit, Building, GameState, TeamId, Unit } from '../model';
 import { newUnit } from './lifecycle';
 import { PURCHASE, type Production, type ProductionShortage } from './production';
@@ -34,8 +34,16 @@ export const hasFullArmy = (s: GameState, team: TeamId): boolean => teamUnits(s,
 /** El ejercito tiene tope de puntos de mando (el modulo commandPoints): cada unidad ocupa los de su tipo. */
 export const usesCommandPoints = (s: GameState): boolean => isRuleOn(s, 'commandPoints');
 
-/** El tope de puntos de mando del ejercito, o null si la partida no lleva el modulo commandPoints. */
-export const commandPointsCap = (s: GameState): number | null => (usesCommandPoints(s) ? s.settings.commandPoints : null);
+/**
+ * [CAMBIO] El tope de puntos de mando del ejercito de `team`, o null si la partida no lleva el modulo
+ * commandPoints: la base (`commandPoints`) y `commandPerBuilding` por cada edificio suyo. Asi el que
+ * conquista puede sacar mas ejercito y el que pierde terreno no repone hasta el mismo tope.
+ */
+export function commandPointsCap(s: GameState, team: TeamId): number | null {
+  const base = s.settings.commandPoints;
+  if (!usesCommandPoints(s) || base === null) return null;
+  return base + s.settings.commandPerBuilding * buildingsOf(s, team).length;
+}
 
 /** Puntos de mando que ocupan las unidades de un equipo (los cuenta el modulo commandPoints y los enseña la interfaz). */
 export function commandUsed(s: GameState, team: TeamId): number {

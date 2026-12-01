@@ -212,7 +212,8 @@ describe('clima: como cambia', () => {
 
   it('se guarda con la partida y un clima roto se descarta al cargar', () => {
     const s = withWeather(RAIN);
-    changeSettings(s, settingsWith(defaultContent()));
+    // Sin derrota sin ejercito: la escena no tiene unidades.
+    changeSettings(s, settingsWith(defaultContent(), { routDefeat: false }));
     expect(deserialize(serialize(s), defaultContent())!.weather).toEqual(s.weather);
     const broken = JSON.parse(serialize(s)) as GameState;
     broken.weather = { kind: 'Meteorites', left: 1, next: CLEAR.id };

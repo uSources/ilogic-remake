@@ -6,6 +6,7 @@ import { newUnit } from '@core/measure';
 import { dispatch } from '@core/actions';
 import { blankState, unitTypeNamed, endRoundReport, withoutHeadquarters } from './helpers';
 import { teamState } from '@core/teams';
+import type { Building } from '@core/model';
 
 const SOLDIER = unitTypeNamed('Soldier'),
   TANK = unitTypeNamed('Tank');
@@ -13,7 +14,9 @@ const CITY = 'City',
   FACTORY = 'Factory';
 
 /** Reglas de las partidas de estos tests. */
-const TEST_SETTINGS = settingsWith(defaultContent(), { commandPoints: 10, upkeep: 0.1 });
+const TEST_SETTINGS = settingsWith(defaultContent(), { commandPoints: 10, commandPerBuilding: 0, upkeep: 0.1, routDefeat: false });
+/** Las mismas, con 3 puntos de mando mas por edificio. */
+const PER_BUILDING_SETTINGS = settingsWith(defaultContent(), { commandPoints: 10, commandPerBuilding: 3, upkeep: 0.1, routDefeat: false });
 
 describe('puntos de mando', () => {
   it('cada unidad ocupa los puntos de su tipo', () => {
@@ -51,8 +54,27 @@ describe('puntos de mando', () => {
   });
 
   it('el tope de puntos de mando es el del ajuste, o null sin el modulo', () => {
-    expect(commandPointsCap(blankState(TEST_SETTINGS))).toBe(10);
-    expect(commandPointsCap(blankState(settingsWith(defaultContent(), { commandPoints: null })))).toBeNull();
+    expect(commandPointsCap(blankState(TEST_SETTINGS), 0)).toBe(10);
+    expect(commandPointsCap(blankState(settingsWith(defaultContent(), { commandPoints: null })), 0)).toBeNull();
+  });
+
+  it('cada edificio propio sube el tope de su equipo, y solo el suyo', () => {
+    const s = withoutHeadquarters(blankState(PER_BUILDING_SETTINGS));
+    s.buildings.push({ type: CITY, owner: 0, x: 1, y: 1 }, { type: CITY, owner: 0, x: 2, y: 1 }, { type: CITY, owner: null, x: 3, y: 1 });
+    expect(commandPointsCap(s, 0)).toBe(10 + 2 * 3);
+    expect(commandPointsCap(s, 1)).toBe(10);
+  });
+
+  it('al perder edificios no se repone hasta el tope de antes', () => {
+    const s = withoutHeadquarters(blankState(PER_BUILDING_SETTINGS));
+    teamState(s, 0).funds = 100000;
+    const factory = { type: FACTORY, owner: 0 as const, x: 4, y: 4 };
+    const city: Building = { type: CITY, owner: 0, x: 6, y: 6 };
+    s.buildings.push(factory, city);
+    for (const x of [1, 2, 3]) newUnit(s, TANK, 0, { x, y: 1 }); // 12 de 10 + 2 x 3
+    expect(armyLimit(s, 0, TANK)).toBeNull();
+    city.owner = 1;
+    expect(armyLimit(s, 0, TANK)).toBe('command'); // 12 de 13
   });
 });
 

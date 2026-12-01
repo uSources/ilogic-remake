@@ -35,7 +35,10 @@ const attackBonuses = ({ settings, on }: RuleFacts) =>
 const armyLimits = ({ settings, on }: RuleFacts) =>
   joinSentences(
     settings.commandPoints !== null
-      ? `Puntos de mando: tu ejército no puede pasar de ${settings.commandPoints}. La infantería ocupa 1 y los vehículos y aviones grandes hasta 5 (lo pone al comprar).`
+      ? `Puntos de mando: tu ejército no puede pasar de ${settings.commandPoints}${settings.commandPerBuilding > 0 ? ` más ${settings.commandPerBuilding} por cada edificio tuyo: al conquistar puedes tener más ejército, y al perder terreno no repones hasta el tope de antes` : ''}. La infantería ocupa 1 y los vehículos y aviones grandes hasta 5 (lo pone al comprar).`
+      : '',
+    on('rout')
+      ? 'Sin ejército: si te quedas sin unidades y no puedes comprar ninguna (ni con lo que cobrarás al acabar el día), pierdes.'
       : '',
     on('upkeep')
       ? `Mantenimiento: cada ronda pagas el ${percent(settings.upkeep)} % del precio de tus unidades. Si no te llega, no pagas más.`

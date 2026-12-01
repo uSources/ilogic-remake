@@ -78,7 +78,7 @@ export const GAME_MODES = {
   },
   // Una partida preparada para ver algo (el laboratorio de animaciones): ni se acaba ni se guarda, y
   // sin clima que cambie lo que se mira.
-  sandbox: { id: 'sandbox', victory: [], turnOrder: startingWith, fixedSettings: { weather: false }, saves: false },
+  sandbox: { id: 'sandbox', victory: [], turnOrder: startingWith, fixedSettings: { weather: false, routDefeat: false }, saves: false },
 } as const satisfies GameModeRegistry;
 deepFreeze(GAME_MODES);
 

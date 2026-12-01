@@ -15,7 +15,7 @@ import { teamState } from '../../core/teams';
 import type { Texts, UnitType } from '../../core/content';
 import type { GameState, TeamId } from '../../core/model';
 import type { BreakdownLineVM, DayInfoVM, EconomyVM } from '../../hud/store';
-import { nameOf, t } from '../../settings';
+import { fillIn, nameOf, t } from '../../settings';
 
 /** Dinero y dias: por que no se puede comprar, desglose del dinero y del dia (barra de arriba). */
 
@@ -23,14 +23,14 @@ import { nameOf, t } from '../../settings';
  * Por que no se puede comprar una unidad (menu de compra y aviso). Los topes del ejercito se pueden
  * ampliar (`ArmyLimits`: un modo con el suyo), asi que uno sin texto propio dice que no cabe.
  */
-export function buyBlockedText(s: GameState, blocked: NonNullable<BuyOption['blocked']>): string {
+export function buyBlockedText(s: GameState, team: TeamId, blocked: NonNullable<BuyOption['blocked']>): string {
   switch (blocked) {
     case 'funds':
       return t('cantAfford');
     case 'units':
       return t('unitLimit').replace('{n}', String(s.settings.maxUnits));
     case 'command':
-      return t('commandLimit').replace('{n}', String(commandPointsCap(s) ?? 0));
+      return t('commandLimit').replace('{n}', String(commandPointsCap(s, team) ?? 0));
     default:
       return t('armyFull');
   }
@@ -83,9 +83,16 @@ export function economyVM(s: GameState, team: TeamId): EconomyVM {
 
 /** Los puntos de mando del equipo, o null si la partida no los lleva (el modulo commandPoints). */
 function commandPointsOf(s: GameState, team: TeamId, units: readonly UnitType[]): EconomyVM['commandPoints'] {
-  const max = commandPointsCap(s);
+  const max = commandPointsCap(s, team);
   if (max === null) return null;
-  return { lines: tally(units, (unitType) => unitType.command), used: commandUsed(s, team), max };
+  return { lines: tally(units, (unitType) => unitType.command), used: commandUsed(s, team), max, capNote: commandCapNote(s, team) };
+}
+
+/** De donde sale el tope de mando: la base y lo de cada edificio (null si los edificios no suman). */
+function commandCapNote(s: GameState, team: TeamId): string | null {
+  const { commandPoints: base, commandPerBuilding: perBuilding } = s.settings;
+  if (base === null || perBuilding === 0) return null;
+  return fillIn(t('ecoCommandCap'), { base, per: perBuilding, n: buildingsOf(s, team).length });
 }
 
 /**

@@ -18,6 +18,7 @@ export const PLAIN_SETTINGS: MatchSettings = settingsWith(defaultContent(), {
   terrainCost: false,
   abilities: false,
   commandPoints: null,
+  routDefeat: false,
   upkeep: 0,
   weather: false,
 });

@@ -91,13 +91,14 @@ function missionObjectives(mission: Mission, unitUids: readonly number[], conten
 const playerFunds = (mission: Mission): number => (mission.teams.find((team) => team.controller === 'human') ?? mission.teams[0])!.funds;
 
 /**
- * Las misiones estan ajustadas sin puntos de mando, mantenimiento ni clima (salvo que la mision los
- * pida). El dinero de cada equipo lo dice la mision (`MissionTeam.funds`); el de las reglas
+ * Las misiones estan ajustadas sin puntos de mando, mantenimiento, derrota sin ejercito ni clima
+ * (salvo que la mision los pida: un bando puede empezar sin unidades a proposito). El dinero de cada equipo lo dice la mision (`MissionTeam.funds`); el de las reglas
  * (`initialFunds`, el que se enseña como dinero inicial) es el de quien la juega.
  */
 export const missionSettings = (mission: Mission, content: GameContent): MatchSettings =>
   settingsWith(content, {
     commandPoints: null,
+    routDefeat: false,
     upkeep: 0,
     weather: false,
     initialFunds: playerFunds(mission),

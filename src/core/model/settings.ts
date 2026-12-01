@@ -7,8 +7,22 @@ export interface MatchSettings {
   initialFunds: number;
   /** Unidades maximas por equipo. */
   maxUnits: number;
-  /** [CAMBIO] Puntos de mando por equipo: cada unidad ocupa los de su `command` (null = sin limite de puntos). */
+  /**
+   * [CAMBIO] Puntos de mando de base por equipo: cada unidad ocupa los de su `command` (null = sin
+   * limite de puntos). El tope de cada equipo suma `commandPerBuilding` por edificio suyo.
+   */
   commandPoints: number | null;
+  /**
+   * [CAMBIO] Puntos de mando de mas por cada edificio del equipo. Con un tope igual para todos, quien
+   * conquistaba no podia tener mas ejercito que quien perdia, y el frente no se movia.
+   */
+  commandPerBuilding: number;
+  /**
+   * [CAMBIO] Cae quien se queda sin unidades y sin poder sacar ninguna (sin edificio libre que fabrique
+   * o sin dinero, contando lo que cobra al acabar el dia). Antes habia que quitarle tambien todos los
+   * edificios, y un bando ya vencido aguantaba sin ejercito hasta que alguien pisaba su Base.
+   */
+  routDefeat: boolean;
   /** [CAMBIO] Mantenimiento: cada ronda se paga este tanto por uno del precio de cada unidad (0 = sin mantenimiento). */
   upkeep: number;
   /** [CAMBIO] El defensor que sobrevive responde al ataque. */

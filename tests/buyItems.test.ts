@@ -17,7 +17,7 @@ function factoryList(s: GameState, funds: number): MenuItemVM[] {
   const factory: Building = { type: 'Factory', owner: PLAYER, x: 3, y: 3, capture: null };
   s.buildings.push(factory);
   teamState(s, PLAYER).funds = funds;
-  return buyOptions(s, factory).map((option) => buyItem(s, option, funds));
+  return buyOptions(s, factory).map((option) => buyItem(s, PLAYER, option, funds));
 }
 
 /** La entrada de un tipo de unidad (falla claro si no esta). */

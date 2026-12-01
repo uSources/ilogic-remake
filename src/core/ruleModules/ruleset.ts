@@ -36,6 +36,7 @@ const HOOK_LISTS = {
   counterRules: true,
   combatSteps: true,
   armyLimits: true,
+  defeatRules: true,
   killRewards: true,
   statCounters: true,
   roundPhases: true,

@@ -33,6 +33,8 @@ export const SETTINGS_SCHEMA: { readonly [Rule in keyof MatchSettings]: SettingS
   initialFunds: count(0, 1e9),
   maxUnits: count(1, 200),
   commandPoints: orNull(count(1, 10000)),
+  commandPerBuilding: count(0, 100),
+  routDefeat: SWITCH,
   upkeep: FRACTION,
   counterattack: SWITCH,
   damageModel: oneOf(DAMAGE_MODEL_IDS),

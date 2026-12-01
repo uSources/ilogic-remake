@@ -109,10 +109,12 @@ sirve el juego y las salas en la misma direccion (`http://<tu-equipo>:8787`).
   minimapa, tutorial guiado, resumen de ronda, repetir el turno enemigo,
   varias personas en la misma pantalla y gestos de dos dedos. Las reglas siguen igual.
 - **Ejército:** cada unidad ocupa puntos de mando (la infantería 1, lo más grande hasta 5) y el
-  ejército no puede pasar de 30. Cada ronda se paga de mantenimiento el 10 % del precio de tus unidades
+  ejército no puede pasar de 10 más 3 por cada edificio tuyo: conquistar deja tener más ejército y
+  perder terreno, menos. Cada ronda se paga de mantenimiento el 10 % del precio de tus unidades
   (si no llega, se paga lo que haya). Las dos reglas se cambian o se quitan en Nueva partida →
   Personalizada; la campaña no las usa.
-- **Se gana conquistando la Base enemiga.** Capturar va por puntos: un edificio tiene 20 (la
+- **Se gana conquistando la Base enemiga** o dejando al enemigo sin unidades y sin poder comprar
+  ninguna (ni con lo que cobra al acabar el día). Capturar va por puntos: un edificio tiene 20 (la
   Base 30) y cada turno la unidad le resta su vida ÷ 10; si se mueve o muere se pierde lo avanzado.
   Una unidad que se queda sin usar encima de un edificio sigue capturando sola al acabar el turno.
 - El defensor que sobrevive contraataca (salvo unidades a distancia) y el daño varía

@@ -6,7 +6,7 @@ import { entryOf } from './core/content';
 import { skirmishConfig, type SkirmishConfig } from './core/match';
 import type { ControllerKind, MatchSettings } from './core/model';
 import { CONTROLLER_KINDS } from './core/teams';
-import { fmtNum, nameOf, settings, t } from './settings';
+import { fillIn, fmtNum, nameOf, settings, t } from './settings';
 
 export interface NewGameOptions {
   size: number;
@@ -18,7 +18,7 @@ export interface NewGameOptions {
   funds: number;
   income: number;
   dayLimit: number | null;
-  /** Puntos de mando por equipo (null = sin limite de puntos). */
+  /** Puntos de mando de base por equipo, sin contar los de cada edificio (null = sin limite de puntos). */
   command: number | null;
   /** Mantenimiento por ronda, tanto por uno del precio de las unidades. */
   upkeep: number;
@@ -35,8 +35,8 @@ export const PRESET_IDS: PresetId[] = ['normal', 'quick', 'custom'];
 
 /** Ajustes ya hechos (el tema del mapa no cambia: lo elige el jugador o la vista previa). */
 export const PRESETS: Record<Exclude<PresetId, 'custom'>, Omit<NewGameOptions, 'theme' | 'code' | 'preset' | 'rival'>> = {
-  normal: { size: 32, fog: true, weather: true, funds: 5000, income: 1, dayLimit: null, command: 30, upkeep: 0.1 },
-  quick: { size: 20, fog: true, weather: true, funds: 5000, income: 1.5, dayLimit: 20, command: 20, upkeep: 0.1 },
+  normal: { size: 32, fog: true, weather: true, funds: 5000, income: 1, dayLimit: null, command: 10, upkeep: 0.1 },
+  quick: { size: 20, fog: true, weather: true, funds: 5000, income: 1.5, dayLimit: 20, command: 10, upkeep: 0.1 },
 };
 
 export function applyPreset(options: NewGameOptions, id: PresetId): NewGameOptions {
@@ -51,7 +51,7 @@ export const DEFAULT_OPTIONS: NewGameOptions = {
   funds: 5000,
   income: 1,
   dayLimit: null,
-  command: 30,
+  command: 10,
   upkeep: 0.1,
   rival: 'ai',
   code: '',
@@ -66,7 +66,7 @@ export const CHOICES = {
   funds: [3000, 5000, 8000, 12000] as const,
   income: [0.5, 1, 1.5, 2] as const,
   dayLimit: [null, 20, 30, 40, 60] as const,
-  command: [null, 20, 30, 40] as const,
+  command: [null, 5, 10, 20] as const,
   upkeep: [0, 0.05, 0.1, 0.15] as const,
   /** Al azar o uno de themes.json (se lee al pedirlo, no al cargar el modulo). */
   get theme(): readonly (string | null)[] {
@@ -168,6 +168,12 @@ function sizeLabel(value: unknown): string {
   return `${String(value)}×${String(value)}${note}`;
 }
 
+/** Los puntos de mando de base y los que suma cada edificio (el tope crece al conquistar). */
+function commandLabel(value: unknown): string {
+  if (value === null) return noLimit();
+  return fillIn(t('commandChoice'), { base: Number(value), n: defaultContent().defaultSettings.commandPerBuilding });
+}
+
 /** Texto de cada valor de cada opcion, para la pantalla. */
 const CHOICE_LABELS: Record<ChoiceKey, (value: unknown) => string> = {
   size: sizeLabel,
@@ -178,7 +184,7 @@ const CHOICE_LABELS: Record<ChoiceKey, (value: unknown) => string> = {
   funds: (value) => fmtNum(value as number),
   income: percent,
   dayLimit: (value) => (value === null ? noLimit() : `${Number(value)} ${isSpanish() ? 'días' : 'days'}`),
-  command: (value) => (value === null ? noLimit() : `${Number(value)}`),
+  command: commandLabel,
   upkeep: (value) => (value === 0 ? (isSpanish() ? 'No' : 'Off') : percent(value)),
   rival: (value) => t(value === 'human' ? 'rivalHuman' : 'rivalAi'),
 };

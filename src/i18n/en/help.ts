@@ -33,7 +33,10 @@ const attackBonuses = ({ settings, on }: RuleFacts) =>
 const armyLimits = ({ settings, on }: RuleFacts) =>
   joinSentences(
     settings.commandPoints !== null
-      ? `Command points: your army can't go over ${settings.commandPoints}. Infantry takes 1 and big vehicles and aircraft up to 5 (shown when buying).`
+      ? `Command points: your army can't go over ${settings.commandPoints}${settings.commandPerBuilding > 0 ? ` plus ${settings.commandPerBuilding} for each building you own: conquering lets you field a bigger army, and losing ground keeps you from refilling to your old cap` : ''}. Infantry takes 1 and big vehicles and aircraft up to 5 (shown when buying).`
+      : '',
+    on('rout')
+      ? "No army: if you have no units left and can't buy any (not even with what you'll earn at the end of the day), you lose."
       : '',
     on('upkeep')
       ? `Upkeep: every round you pay ${percent(settings.upkeep)} % of your units' price. If you can't afford it, you just pay what you have.`

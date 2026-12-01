@@ -405,7 +405,7 @@ function describeAll(s: GameState, events: Iterable<GameEvent>, prefix: string):
 const OUTCOME_TEXT: Record<MatchOutcome, string> = { won: 'ganada', lost: 'perdida', draw: 'empate' };
 
 /** Por que cae un equipo, en una palabra o dos. */
-const DEFEAT_TEXT: Record<DefeatReason, string> = { hq: 'sin Base', wipeout: 'sin nada', surrender: 'rendido' };
+const DEFEAT_TEXT: Record<DefeatReason, string> = { hq: 'sin Base', wipeout: 'sin nada', routed: 'sin ejército', surrender: 'rendido' };
 
 /** Que ha cortado un camino, en una palabra (los que no estan aqui, por su nombre en el codigo). */
 const INTERRUPTION_NAMES: Partial<Record<InterruptionKind, string>> = { ambush: 'emboscada' };

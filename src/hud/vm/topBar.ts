@@ -19,8 +19,11 @@ export interface EconomyVM {
   next: number;
   /** El mantenimiento no se puede pagar entero: se paga solo esto. */
   shortfall: number | null;
-  /** null = regla de puntos de mando apagada. */
-  commandPoints: { lines: BreakdownLineVM[]; used: number; max: number } | null;
+  /**
+   * null = regla de puntos de mando apagada. `capNote`: de donde sale el tope (la base y lo de cada
+   * edificio), o null si no crece con los edificios.
+   */
+  commandPoints: { lines: BreakdownLineVM[]; used: number; max: number; capNote: string | null } | null;
 }
 
 /** Desglose del dia al pasar por encima. */
