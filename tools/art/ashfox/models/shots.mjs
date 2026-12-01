@@ -9,6 +9,9 @@
 
 const DETAIL = 2;
 
+/** Una pieza, a 32 unidades por casilla, con sus cubos. */
+const shot = (cubes) => ({ detail: DETAIL, cubes });
+
 /** Las pinturas propias (las demas, `gun`, `steel`, `missile`, `warhead`, `brass`, `canteen`, `lamp`, `tread`, son las de las unidades). */
 export const PAINTS = {
   /** La camisa de cobre de las balas y la banda de cobre de los obuses. */
@@ -33,125 +36,92 @@ const crossFins = (name, [front, back], span, paint, thickness = 1) => [
 ];
 
 /** Del fusil: camisa de laton con la punta de cobre y la trazadora encendida detras. */
-const rifleBullet = {
-  detail: DETAIL,
-  cubes: [
-    segment('nose', [-3, -2], [1, 1], 'copper'),
-    segment('jacket', [-2, 1], [2, 2], 'brass'),
-    segment('tracer', [1, 2], [2, 2], 'tracer'),
-  ],
-};
+const rifleBullet = shot([
+  segment('nose', [-3, -2], [1, 1], 'copper'),
+  segment('jacket', [-2, 1], [2, 2], 'brass'),
+  segment('tracer', [1, 2], [2, 2], 'tracer'),
+]);
 
 /** De la pistola: pequeña y de cobre, la punta redonda. */
-const pistolBullet = {
-  detail: DETAIL,
-  cubes: [segment('nose', [-2, -1], [1, 1], 'copper'), segment('jacket', [-1, 1], [2, 2], 'copper')],
-};
+const pistolBullet = shot([segment('nose', [-2, -1], [1, 1], 'copper'), segment('jacket', [-1, 1], [2, 2], 'copper')]);
 
 /** De la ametralladora: la cabeza clara y la estela larga de la trazadora. */
-const tracer = {
-  detail: DETAIL,
-  cubes: [segment('head', [-4, -2], [2, 2], 'tracer_hot'), segment('streak', [-2, 4], [1, 1], 'tracer')],
-};
+const tracer = shot([segment('head', [-4, -2], [2, 2], 'tracer_hot'), segment('streak', [-2, 4], [1, 1], 'tracer')]);
 
 /** Del bazuca: el cohete de repuesto de su bolsa, con la cabeza roja, la espoleta, las aletas y la tobera. */
-const rocket = {
-  detail: DETAIL,
-  cubes: [
-    segment('fuze', [-5, -4], [1, 1], 'brass'),
-    segment('warhead', [-4, -2], [2, 2], 'warhead'),
-    segment('body', [-2, 3], [2, 2], 'gun'),
-    ...crossFins('fins', [1, 3], 4, 'steel'),
-    segment('nozzle', [3, 4], [2, 2], 'tread'),
-  ],
-};
+const rocket = shot([
+  segment('fuze', [-5, -4], [1, 1], 'brass'),
+  segment('warhead', [-4, -2], [2, 2], 'warhead'),
+  segment('body', [-2, 3], [2, 2], 'gun'),
+  ...crossFins('fins', [1, 3], 4, 'steel'),
+  segment('nozzle', [3, 4], [2, 2], 'tread'),
+]);
 
 /** Del mortero: la granada de su caja, la punta roja, la banda amarilla y las aletas. */
-const mortarShell = {
-  detail: DETAIL,
-  cubes: [
-    segment('tip', [-4, -3], [2, 2], 'warhead'),
-    segment('front', [-3, -2], [3, 3], 'canteen'),
-    segment('band', [-2, -1], [3, 3], 'lamp'),
-    segment('body', [-1, 1], [3, 3], 'canteen'),
-    segment('tail', [1, 3], [1, 1], 'gun'),
-    ...crossFins('fins', [2, 4], 3, 'gun'),
-  ],
-};
+const mortarShell = shot([
+  segment('tip', [-4, -3], [2, 2], 'warhead'),
+  segment('front', [-3, -2], [3, 3], 'canteen'),
+  segment('band', [-2, -1], [3, 3], 'lamp'),
+  segment('body', [-1, 1], [3, 3], 'canteen'),
+  segment('tail', [1, 3], [1, 1], 'gun'),
+  ...crossFins('fins', [2, 4], 3, 'gun'),
+]);
 
 /** De los cañones (tanques): obus de acero con la banda de cobre y la trazadora en el culote. */
-const cannonShell = {
-  detail: DETAIL,
-  cubes: [
-    segment('tip', [-5, -4], [1, 1], 'steel'),
-    segment('nose', [-4, -3], [2, 2], 'steel'),
-    segment('body', [-3, 1], [3, 3], 'steel'),
-    segment('band', [1, 2], [3, 3], 'copper'),
-    segment('base', [2, 3], [3, 3], 'tracer'),
-  ],
-};
+const cannonShell = shot([
+  segment('tip', [-5, -4], [1, 1], 'steel'),
+  segment('nose', [-4, -3], [2, 2], 'steel'),
+  segment('body', [-3, 1], [3, 3], 'steel'),
+  segment('band', [1, 2], [3, 3], 'copper'),
+  segment('base', [2, 3], [3, 3], 'tracer'),
+]);
 
 /** De la artilleria: el obus grande, oliva, con la ojiva, la espoleta, la banda amarilla y la de cobre. */
-const howitzerShell = {
-  detail: DETAIL,
-  cubes: [
-    segment('fuze', [-7, -6], [1, 1], 'brass'),
-    segment('ogive_tip', [-6, -5], [2, 2], 'canteen'),
-    segment('ogive', [-5, -4], [3, 3], 'canteen'),
-    segment('front', [-4, -2], [4, 4], 'canteen'),
-    segment('band', [-2, -1], [4, 4], 'lamp'),
-    segment('body', [-1, 2], [4, 4], 'canteen'),
-    segment('driving_band', [2, 3], [4, 4], 'copper'),
-    segment('base', [3, 4], [4, 4], 'canteen'),
-  ],
-};
+const howitzerShell = shot([
+  segment('fuze', [-7, -6], [1, 1], 'brass'),
+  segment('ogive_tip', [-6, -5], [2, 2], 'canteen'),
+  segment('ogive', [-5, -4], [3, 3], 'canteen'),
+  segment('front', [-4, -2], [4, 4], 'canteen'),
+  segment('band', [-2, -1], [4, 4], 'lamp'),
+  segment('body', [-1, 2], [4, 4], 'canteen'),
+  segment('driving_band', [2, 3], [4, 4], 'copper'),
+  segment('base', [3, 4], [4, 4], 'canteen'),
+]);
 
 /** Del antiaereo: pequeño, de acero, con la espoleta roja y la banda de cobre. */
-const flakShell = {
-  detail: DETAIL,
-  cubes: [
-    segment('fuze', [-4, -3], [1, 1], 'warhead'),
-    segment('nose', [-3, -2], [2, 2], 'steel'),
-    segment('body', [-2, 1], [2, 2], 'steel'),
-    segment('band', [1, 2], [2, 2], 'copper'),
-  ],
-};
+const flakShell = shot([
+  segment('fuze', [-4, -3], [1, 1], 'warhead'),
+  segment('nose', [-3, -2], [2, 2], 'steel'),
+  segment('body', [-2, 1], [2, 2], 'steel'),
+  segment('band', [1, 2], [2, 2], 'copper'),
+]);
 
 /** Del camion: el mismo misil que lleva en la rampa (blanco con la banda roja, cabeza, tobera y aletas rojas). */
-const missile = {
-  detail: DETAIL,
-  cubes: [
-    segment('warhead', [-12, -9], [3, 3], 'warhead'),
-    segment('front', [-9, -5], [4, 4], 'missile'),
-    segment('band', [-5, -3], [4, 4], 'warhead'),
-    segment('body', [-3, 10], [4, 4], 'missile'),
-    ...crossFins('fins', [6, 9], 9, 'warhead'),
-    segment('nozzle', [10, 11], [3, 3], 'gun'),
-  ],
-};
+const missile = shot([
+  segment('warhead', [-12, -9], [3, 3], 'warhead'),
+  segment('front', [-9, -5], [4, 4], 'missile'),
+  segment('band', [-5, -3], [4, 4], 'warhead'),
+  segment('body', [-3, 10], [4, 4], 'missile'),
+  ...crossFins('fins', [6, 9], 9, 'warhead'),
+  segment('nozzle', [10, 11], [3, 3], 'gun'),
+]);
 
 /** Del caza: el misil de la punta del ala (blanco con la punta roja), con sus aletas. */
-const airMissile = {
-  detail: DETAIL,
-  cubes: [
-    segment('tip', [-6, -4], [2, 2], 'warhead'),
-    segment('body', [-4, 6], [2, 2], 'missile'),
-    ...crossFins('fins', [3, 5], 5, 'steel'),
-    segment('nozzle', [6, 7], [1, 1], 'gun'),
-  ],
-};
+const airMissile = shot([
+  segment('tip', [-6, -4], [2, 2], 'warhead'),
+  segment('body', [-4, 6], [2, 2], 'missile'),
+  ...crossFins('fins', [3, 5], 5, 'steel'),
+  segment('nozzle', [6, 7], [1, 1], 'gun'),
+]);
 
 /** Del bombardero: la bomba de debajo del ala (la punta roja), con la banda amarilla y las aletas de la cola. */
-const bomb = {
-  detail: DETAIL,
-  cubes: [
-    segment('tip', [-5, -3], [2, 3], 'warhead'),
-    segment('front', [-3, -1], [2, 3], 'gun'),
-    segment('band', [-1, 0], [2, 3], 'lamp'),
-    segment('body', [0, 3], [2, 3], 'gun'),
-    ...crossFins('fins', [3, 5], 5, 'gun'),
-  ],
-};
+const bomb = shot([
+  segment('tip', [-5, -3], [2, 3], 'warhead'),
+  segment('front', [-3, -1], [2, 3], 'gun'),
+  segment('band', [-1, 0], [2, 3], 'lamp'),
+  segment('body', [0, 3], [2, 3], 'gun'),
+  ...crossFins('fins', [3, 5], 5, 'gun'),
+]);
 
 /** Cada disparo, por el nombre de su pieza (`shots/<nombre>.glb`); el arma de cada unidad dice cual lleva (systems/battle/weapons.ts). */
 export const MODELS = {
