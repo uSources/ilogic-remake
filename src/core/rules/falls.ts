@@ -28,16 +28,15 @@ export function mainFall<T extends { fall: TeamFall }>(falls: readonly T[]): T |
 
 /**
  * Si el equipo ha caido ahora y por que (null: sigue en pie): se ha rendido, se ha quedado sin nada
- * (ni unidades ni edificios: tampoco Base), por una forma de caer de los modulos (`defeatRules`) o sin
- * su Base.
+ * (ni unidades ni edificios: tampoco Base), sin su Base o por una forma de caer de los modulos
+ * (`defeatRules`). Si se cumplen varias, la de DEFEAT_PRIORITY: la Base va antes que los modulos.
  */
 export function currentDefeat(s: GameState, team: TeamId): DefeatReason | null {
   if (teamState(s, team).resigned) return 'surrender';
   const hasAnything = s.units.some((unit) => unit.team === team) || s.buildings.some((building) => building.owner === team);
   if (!hasAnything) return 'wipeout';
-  const moduleDefeat = hooksOf(s, 'defeatRules').find((rule) => rule.falls(s, team));
-  if (moduleDefeat) return moduleDefeat.reason;
-  return s.buildings.some((building) => building.owner === team && isHq(s, building)) ? null : 'hq';
+  if (!s.buildings.some((building) => building.owner === team && isHq(s, building))) return 'hq';
+  return hooksOf(s, 'defeatRules').find((rule) => rule.falls(s, team))?.reason ?? null;
 }
 
 /** El equipo ha perdido su Base, se ha quedado sin unidades ni edificios o se ha rendido. */

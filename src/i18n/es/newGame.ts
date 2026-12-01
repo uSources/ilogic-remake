@@ -26,6 +26,7 @@ export const newGame = {
   optIncome: 'Ingresos',
   optGroupArmy: 'Ejército',
   optCommand: 'Puntos de mando',
+  commandChoice: '{base} + {n} por edificio',
   optUpkeep: 'Mantenimiento',
   optDayLimit: 'Límite de días',
   badCode: 'Ese código no vale: letras y números, hasta 7',

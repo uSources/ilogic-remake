@@ -74,6 +74,13 @@ describe('derrota sin ejercito', () => {
     expect(matchResult(s)).toEqual({ status: 'decided', winners: [0], reason: 'routed' });
   });
 
+  it('sin Base y sin ejercito cuenta la Base, que va antes (DEFEAT_PRIORITY)', () => {
+    const s = routScene();
+    enemyCity(s);
+    s.buildings = s.buildings.filter((building) => !(building.owner === ENEMY && building.type !== 'City'));
+    expect(currentDefeat(s, ENEMY)).toBe('hq');
+  });
+
   it('sin la regla, sin unidades solo cae quien tampoco tiene edificios', () => {
     const s = routScene();
     changeSettings(s, settingsWith(defaultContent(), { routDefeat: false }));

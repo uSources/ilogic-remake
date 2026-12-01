@@ -6,7 +6,7 @@ import { entryOf } from './core/content';
 import { skirmishConfig, type SkirmishConfig } from './core/match';
 import type { ControllerKind, MatchSettings } from './core/model';
 import { CONTROLLER_KINDS } from './core/teams';
-import { fmtNum, nameOf, settings, t } from './settings';
+import { fillIn, fmtNum, nameOf, settings, t } from './settings';
 
 export interface NewGameOptions {
   size: number;
@@ -171,8 +171,7 @@ function sizeLabel(value: unknown): string {
 /** Los puntos de mando de base y los que suma cada edificio (el tope crece al conquistar). */
 function commandLabel(value: unknown): string {
   if (value === null) return noLimit();
-  const perBuilding = defaultContent().defaultSettings.commandPerBuilding;
-  return `${Number(value)} + ${perBuilding} ${isSpanish() ? 'por edificio' : 'per building'}`;
+  return fillIn(t('commandChoice'), { base: Number(value), n: defaultContent().defaultSettings.commandPerBuilding });
 }
 
 /** Texto de cada valor de cada opcion, para la pantalla. */
