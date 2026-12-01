@@ -47,43 +47,13 @@ export const newFlightPoint = (): FlightPoint => ({ at: { x: 0, y: 0, z: 0 }, he
 const AXES = ['x', 'y', 'z'] as const;
 
 /**
- * Los tramos: lo largos que son (casillas: hasta fuera del cuadro; los de arco y los que caen, mas,
- * que salen por arriba o por abajo), lo que se dobla hacia abajo el arco (por lo largo), lo que hay de
- * una escuadra a la otra (para lo que sube o baja un disparo recto entre alturas distintas), lo que
- * cae un disparo recto por el camino (radianes: sale algo hacia arriba y llega algo hacia abajo; asi
- * el que falla da en el suelo en vez de ir rozandolo) y las vueltas que da al culebrear.
+ * Lo que hay de una escuadra a la otra (casillas: para lo que sube o baja lo que va recto entre alturas
+ * distintas) y las vueltas que da lo que culebrea.
  */
-const LEG = { length: { direct: 9, lob: 12, drop: 12 }, bend: 0.25, span: 10, sag: 0.03, wiggles: 2 } as const;
-/** Las bombas caen casi rectas: algo hacia delante al soltarse y algo menos al llegar (radianes bajo el suelo). */
-const DROP = { release: 1.3, impact: 1.45 };
+const LEG = { span: 10, wiggles: 2 };
 
-/** El angulo (sobre el suelo) con el que sale de su boca, segun como va y lo que sube hasta su objetivo. */
-function launchAngle(flight: Flight, rise: number): number {
-  switch (flight.kind) {
-    case 'direct':
-      return Math.atan2(rise, LEG.span) + LEG.sag;
-    case 'lob':
-      return flight.launch;
-    case 'drop':
-      return -DROP.release;
-    default:
-      return flight satisfies never;
-  }
-}
-
-/** El angulo (sobre el suelo) con el que llega a su objetivo. */
-function arrivalAngle(flight: Flight, rise: number): number {
-  switch (flight.kind) {
-    case 'direct':
-      return Math.atan2(rise, LEG.span) - LEG.sag;
-    case 'lob':
-      return -flight.descent;
-    case 'drop':
-      return -DROP.impact;
-    default:
-      return flight satisfies never;
-  }
-}
+/** Lo que se suma a sus angulos lo que apunta: la linea hasta su objetivo, que sube `rise`. */
+const aimOf = (flight: Flight, rise: number): number => (flight.aims ? Math.atan2(rise, LEG.span) : 0);
 
 /** Un paso de `length` hacia `toward` (1: +x) con ese angulo sobre el suelo. */
 const stepOf = (toward: number, angle: number, length: number): Point3 => ({
@@ -92,8 +62,9 @@ const stepOf = (toward: number, angle: number, length: number): Point3 => ({
   z: 0,
 });
 
-/** Lo que se dobla hacia abajo un tramo de ese arma (solo el arco). */
-const bendOf = (flight: Flight): number => (flight.kind === 'lob' ? LEG.bend * LEG.length.lob : 0);
+/** Un tramo de ese vuelo hacia `toward`, con ese angulo (el de salida o el de llegada). */
+const legStep = (flight: Flight, toward: number, angle: number, rise: number): Point3 =>
+  stepOf(toward, angle + aimOf(flight, rise), flight.reach);
 
 const down = (amount: number): Point3 => ({ x: 0, y: -amount, z: 0 });
 
@@ -106,16 +77,16 @@ export function outgoingLeg(weapon: Weapon, muzzle: Point3, facing: 1 | -1, rise
   const { flight } = weapon;
   return {
     start: muzzle,
-    velocity: stepOf(facing, launchAngle(flight, rise), LEG.length[flight.kind]),
-    pull: down(bendOf(flight)),
+    velocity: legStep(flight, facing, flight.launch, rise),
+    pull: down(flight.bend),
     wobble: weapon.wobble,
     accelerates: weapon.accelerates,
   };
 }
 
 /** Hacia donde va la bala al llegar a una figura de la escuadra que mira hacia `facing` (viene de su enemigo). */
-export const arrivalHeading = (weapon: Weapon, facing: 1 | -1, rise: number): Point3 =>
-  stepOf(-facing, arrivalAngle(weapon.flight, rise), 1);
+export const arrivalHeading = ({ flight }: Weapon, facing: 1 | -1, rise: number): Point3 =>
+  stepOf(-facing, flight.arrival + aimOf(flight, rise), 1);
 
 /**
  * La bala que llega a `to` desde fuera del cuadro, del lado del enemigo: la de salida al reves, que
@@ -123,8 +94,8 @@ export const arrivalHeading = (weapon: Weapon, facing: 1 | -1, rise: number): Po
  */
 export function incomingLeg(weapon: Weapon, to: Point3, facing: 1 | -1, rise: number): FlightLeg {
   const { flight } = weapon;
-  const step = stepOf(-facing, arrivalAngle(flight, rise), LEG.length[flight.kind]);
-  const bend = bendOf(flight);
+  const step = legStep(flight, -facing, flight.arrival, rise);
+  const { bend } = flight;
   return {
     start: { x: to.x - step.x, y: to.y - step.y - bend, z: to.z },
     velocity: { x: step.x, y: step.y + 2 * bend, z: 0 },

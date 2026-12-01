@@ -22,12 +22,19 @@ export const SHOT_PIECES = [
 export type ShotPiece = (typeof SHOT_PIECES)[number];
 
 /**
- * Por donde va: recta de una escuadra a la otra (`direct`: sube o baja lo que haya de una a la otra,
- * que los aviones vuelan), en arco alto (`lob`: sale hacia arriba con `launch` y cae con `descent`,
- * en radianes sobre el suelo) o cayendo (`drop`: las bombas). Ver bulletFlight.ts.
+ * Por donde va (como lo vuela bulletFlight.ts): el angulo con el que sale de la boca y con el que llega
+ * a su objetivo (radianes sobre el suelo; negativo, hacia abajo), si a esos angulos se les suma la
+ * linea de una escuadra a la otra (`aims`: lo que va recto sube o baja lo que haya hasta un avion), lo
+ * largo de cada tramo (`reach`, casillas: hasta fuera del cuadro) y lo que se dobla hacia abajo (`bend`,
+ * casillas: el arco). Una forma de volar nueva es otra de estas, no codigo.
  */
-export type Flight =
-  { readonly kind: 'direct' } | { readonly kind: 'lob'; readonly launch: number; readonly descent: number } | { readonly kind: 'drop' };
+export interface Flight {
+  readonly launch: number;
+  readonly arrival: number;
+  readonly aims: boolean;
+  readonly reach: number;
+  readonly bend: number;
+}
 
 /** Como acaba al llegar: chispas (balas), una explosion (obuses, cohetes, bombas) o una nube negra en el aire (antiaereo). */
 export type Arrival = 'sparks' | 'blast' | 'flak';
@@ -55,8 +62,24 @@ export interface Weapon {
   readonly incoming: SoundName | null;
 }
 
-const DIRECT: Flight = { kind: 'direct' };
-const lob = (launch: number, descent: number): Flight => ({ kind: 'lob', launch, descent });
+/** Lo que cae lo recto por el camino (radianes): sale algo hacia arriba y llega algo hacia abajo, y asi la que falla da en el suelo en vez de ir rozandolo. */
+const SAG = 0.03;
+/** Los tramos de lo recto y de lo que sale por arriba o por abajo del cuadro (el arco y las bombas), y lo que se dobla el arco por lo largo. */
+const REACH = { direct: 9, steep: 12 };
+const ARC_BEND = 0.25;
+
+/** Recta de una escuadra a la otra. */
+const DIRECT: Flight = { launch: SAG, arrival: -SAG, aims: true, reach: REACH.direct, bend: 0 };
+/** En arco alto: sale hacia arriba con `launch` y cae con `descent`. */
+const lob = (launch: number, descent: number): Flight => ({
+  launch,
+  arrival: -descent,
+  aims: false,
+  reach: REACH.steep,
+  bend: ARC_BEND * REACH.steep,
+});
+/** Cayendo (las bombas), casi rectas: algo hacia delante al soltarse y algo menos al llegar. */
+const DROP: Flight = { launch: -1.3, arrival: -1.45, aims: false, reach: REACH.steep, bend: 0 };
 /** Lo que silba al caer desde arriba (como en el tablero, en los disparos en arco). */
 const WHISTLE: SoundName = 'shell_incoming';
 
@@ -115,7 +138,7 @@ export const WEAPONS = {
   bomb: {
     ...SHELL,
     piece: 'bomb',
-    flight: { kind: 'drop' },
+    flight: DROP,
     seconds: 0.5,
     crossing: 0.25,
     accelerates: true,
