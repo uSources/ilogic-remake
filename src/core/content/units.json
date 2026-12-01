@@ -25,6 +25,7 @@
       "movement": "foot",
       "captures": true,
       "attack": {
+        "weapon": "rifle",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -80,6 +81,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "heavyCannon",
         "range": [1, 2],
         "firesAfterMove": true,
         "hitChance": {
@@ -134,6 +136,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "howitzer",
         "range": [3, 5],
         "firesAfterMove": false,
         "hitChance": {
@@ -188,6 +191,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "machineGun",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -247,6 +251,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "cannon",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -344,6 +349,7 @@
       "movement": "foot",
       "captures": true,
       "attack": {
+        "weapon": "bazooka",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -440,6 +446,7 @@
       "movement": "foot",
       "captures": true,
       "attack": {
+        "weapon": "pistol",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -501,6 +508,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "missile",
         "range": [5, 10],
         "firesAfterMove": false,
         "hitChance": {
@@ -555,6 +563,7 @@
       "movement": "air",
       "captures": false,
       "attack": {
+        "weapon": "machineGun",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -607,6 +616,7 @@
       "movement": "air",
       "captures": false,
       "attack": {
+        "weapon": "airMissile",
         "range": [1, 2],
         "firesAfterMove": true,
         "hitChance": {
@@ -644,6 +654,7 @@
       "movement": "air",
       "captures": false,
       "attack": {
+        "weapon": "bomb",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -754,6 +765,7 @@
       "movement": "vehicle",
       "captures": false,
       "attack": {
+        "weapon": "flak",
         "range": [1, 2],
         "firesAfterMove": true,
         "hitChance": {
@@ -832,6 +844,7 @@
       "movement": "foot",
       "captures": true,
       "attack": {
+        "weapon": "mortar",
         "range": [2, 3],
         "firesAfterMove": false,
         "hitChance": {
@@ -893,6 +906,7 @@
       "movement": "vehicle",
       "captures": true,
       "attack": {
+        "weapon": "machineGun",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {
@@ -953,6 +967,7 @@
       "movement": "amphibious",
       "captures": false,
       "attack": {
+        "weapon": "cannon",
         "range": [1, 1],
         "firesAfterMove": true,
         "hitChance": {

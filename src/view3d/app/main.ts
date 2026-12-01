@@ -24,6 +24,7 @@ import { playMatch } from './match3d';
 import { MenuFlow } from './menuFlow';
 import { showMenuBoard } from './menuBackdrop';
 import { TERRAIN_MODEL_FILES } from '../engine/terrain/terrain';
+import { SHOT_MODEL_FILES } from '../engine/battle/shotPieces';
 
 const hudRoot = document.getElementById('hud')!;
 render(h(Hud, {}), hudRoot);
@@ -63,9 +64,9 @@ const [opened, images] = await Promise.all([start ? openGame(start) : null, imag
 if (opened?.ok) playMatch(opened.game, images, await loadModels(), webAudio);
 else openMenu(opened?.notice ?? null, images);
 
-/** Los modelos 3D de las unidades, los edificios y el terreno. */
+/** Los modelos 3D de las unidades, los edificios, el terreno y lo que vuela en la escena de combate. */
 function loadModels(): Promise<GlbLibrary> {
-  return GlbLibrary.load(MODEL_TYPES, TERRAIN_MODEL_FILES);
+  return GlbLibrary.load(MODEL_TYPES, [...TERRAIN_MODEL_FILES, ...SHOT_MODEL_FILES]);
 }
 
 /**

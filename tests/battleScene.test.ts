@@ -13,7 +13,9 @@ import {
   facingOf,
   FRAME_WIDTH,
   fullSquadGround,
+  HALF_VIEWS,
   halfPose,
+  halfViewOf,
   squadEntrance,
   squadSlots,
   squadWidth,
@@ -39,7 +41,12 @@ const lookupOf = (visible: Record<number, boolean>): PieceLookup => ({
   shotDistance: () => 1,
 });
 const BOTH_SEEN = lookupOf({ [SHOOTER]: true, [TARGET]: true });
-const BATTLE: BattleLookup = { sideOf: (team) => (team === PLAYER ? 'own' : 'enemy'), nameOf: (unitType) => unitType };
+const BATTLE: BattleLookup = {
+  sideOf: (team) => (team === PLAYER ? 'own' : 'enemy'),
+  nameOf: (unitType) => unitType,
+  weaponOf: (unitType) => (unitType === 'Tank' ? 'heavyCannon' : 'rifle'),
+  fliesOf: (unitType) => unitType === 'Bomber',
+};
 const dayWith = (battleScenes: BattleScenes): DayLookup => ({ viewer: PLAYER, incomeSpots: () => [], battleScenes, battle: BATTLE });
 
 describe('la escena de combate: el guion', () => {
@@ -52,6 +59,8 @@ describe('la escena de combate: el guion', () => {
     const script = battleScriptOf(event, SHOOTER, BATTLE);
     expect(script.left).toMatchObject({ uid: SHOOTER, unitType: 'Tank', side: 'own', lifeBefore: event.combat.attackerLife });
     expect(script.right).toMatchObject({ uid: TARGET, unitType: 'Soldier', side: 'enemy', at: event.at });
+    expect([script.left.weapon, script.right.weapon]).toEqual(['heavyCannon', 'rifle']);
+    expect([script.left.flies, script.right.flies]).toEqual([false, false]);
     expect(script.blows.map((blow) => blow.from)).toEqual(['left', 'right']);
     const [attack, counter] = script.blows;
     expect(attack).toMatchObject({
@@ -155,7 +164,7 @@ describe('la escena de combate: como se filma', () => {
 
   it('la camara encuadra siempre lo mismo, tenga la escuadra las figuras que tenga: si le quedan pocas, se ven pocas', () => {
     const framing = { progress: 0, lean: 0, punch: 0 };
-    expect(halfPose('left', 0.5, framing).distance).toBe(halfPose('left', 1.2, framing).distance);
+    expect(halfPose('left', 0.5, HALF_VIEWS.ground, framing).distance).toBe(halfPose('left', 1.2, HALF_VIEWS.ground, framing).distance);
     expect(squadWidth(squadSlots(FULL_SQUAD, SHAPE, 1), 1, 1)).toBeLessThan(FRAME_WIDTH);
     // Entran desde el mismo sitio (el borde de lo que se ve) y el escenario deja el hueco de la escuadra entera.
     const entering = (count: number) => squadEntrance(squadSlots(count, SHAPE, 1), 1).map((entrance) => entrance.from.x);
@@ -165,8 +174,8 @@ describe('la escena de combate: como se filma', () => {
 
   it('la camara mira en tres cuartos, desde delante y hacia donde mira su escuadra: cada mitad, de espejo', () => {
     const framing = { progress: 0, lean: 0, punch: 0 };
-    const left = halfPose('left', 1, framing);
-    const right = halfPose('right', 1, framing);
+    const left = halfPose('left', 1, HALF_VIEWS.ground, framing);
+    const right = halfPose('right', 1, HALF_VIEWS.ground, framing);
     expect(left.yaw).toBeGreaterThan(0.3);
     expect(right.yaw).toBeCloseTo(-left.yaw);
     expect(facingOf('left')).toBe(1);
@@ -175,11 +184,21 @@ describe('la escena de combate: como se filma', () => {
 
   it('se acerca con la escena y de golpe al recibir; al disparar se adelanta hacia el enemigo', () => {
     const at = (framing: Partial<{ progress: number; lean: number; punch: number }>) =>
-      halfPose('left', 1, { progress: 0, lean: 0, punch: 0, ...framing });
+      halfPose('left', 1, HALF_VIEWS.ground, { progress: 0, lean: 0, punch: 0, ...framing });
     expect(at({ progress: 1 }).distance).toBeLessThan(at({}).distance);
     expect(at({ punch: 1 }).distance).toBeLessThan(at({}).distance);
     expect(at({ lean: 1 }).target.x).toBeGreaterThan(at({}).target.x);
-    expect(halfPose('right', 1, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
+    expect(halfPose('right', 1, HALF_VIEWS.ground, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
+  });
+
+  it('a las que vuelan se las filma altas y desde abajo, con el cielo detras; a las de tierra, desde arriba', () => {
+    const framing = { progress: 0, lean: 0, punch: 0 };
+    const sky = halfPose('left', 1, halfViewOf(true), framing);
+    const ground = halfPose('left', 1, halfViewOf(false), framing);
+    expect(sky.pitch).toBeLessThan(0);
+    expect(ground.pitch).toBeGreaterThan(0);
+    expect(sky.target.y - ground.target.y).toBe(HALF_VIEWS.sky.altitude);
+    expect(sky.distance).toBe(ground.distance);
   });
 });
 

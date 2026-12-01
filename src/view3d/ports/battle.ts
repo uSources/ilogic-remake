@@ -24,6 +24,10 @@ export interface BattleFighter {
   readonly lifeBefore: number;
   /** Las figuras con las que empieza (una por cada 10 de vida o lo que quede). */
   readonly figures: number;
+  /** El arma que lleva (id de units.json, `attack.weapon`; null si no ataca): como se ven sus disparos. */
+  readonly weapon: string | null;
+  /** Si vuela: se filma alta y desde abajo, con el cielo detras. */
+  readonly flies: boolean;
 }
 
 /** Un golpe de un lado al otro: cuanto quita, a quien deja con cuanto y cuantas figuras le quedan. */
@@ -77,4 +81,6 @@ export interface BattleSounds {
   shot(unitType: string): void;
   hit(unitType: string, damage: number): void;
   fall(unitType: string): void;
+  /** Lo que llega desde arriba (en arco o cayendo) silba antes de llegar. */
+  incoming(): void;
 }

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { BattleBlow, BattleFighter, BattleScript } from '../src/view3d/ports/battle';
 import type { FigureShape } from '../src/view3d/systems/battle/battleFire';
 import { figuresOf } from '../src/view3d/systems/battle/battleScript';
+import { HALF_VIEWS } from '../src/view3d/systems/battle/battleShots';
 import { battleSteps, type BattleStepOf } from '../src/view3d/systems/battle/battleTimeline';
 import { HalfCamera } from '../src/view3d/systems/battle/halfCamera';
+import { WEAPONS } from '../src/view3d/systems/battle/weapons';
 
 const TANK: FigureShape = {
   footprint: { ahead: 0.1, aside: 0, halfLength: 0.5, halfWidth: 0.43 },
@@ -17,8 +19,17 @@ const SOLDIER: FigureShape = {
   muzzles: [{ ahead: 0.69, aside: -0.19 }],
 };
 
+/** Los que salen: su arma y si vuelan (como en units.json). */
+const FIGHTERS: Readonly<Record<string, { weapon: string; flies: boolean }>> = {
+  Tank: { weapon: 'heavyCannon', flies: false },
+  Soldier: { weapon: 'rifle', flies: false },
+  Car: { weapon: 'machineGun', flies: false },
+  Bomber: { weapon: 'bomb', flies: true },
+};
+
 function fighterOf(unitType: string, life: number): BattleFighter {
-  return { uid: 1, unitType, side: 'own', name: unitType, at: null, lifeBefore: life, figures: figuresOf(life) };
+  const { weapon, flies } = FIGHTERS[unitType] ?? { weapon: 'rifle', flies: false };
+  return { uid: 1, unitType, side: 'own', name: unitType, at: null, lifeBefore: life, figures: figuresOf(life), weapon, flies };
 }
 
 function blowOf(from: BattleBlow['from'], lifeBefore: number, lifeAfter: number, critical: BattleBlow['critical'] = null): BattleBlow {
@@ -63,6 +74,26 @@ describe('la escena de combate: sus pasos', () => {
     expect(volleys[1]!.shots[0]!.bullets).toHaveLength(1);
   });
 
+  it('cada lado dispara con su arma, a la altura de cada uno: el bombardero, desde arriba, y el soldado, hacia arriba', () => {
+    expect(volleys.map((volley) => volley.weapon)).toEqual([WEAPONS.heavyCannon, WEAPONS.rifle]);
+    expect(volleys.map((volley) => [volley.rise, volley.missesInAir])).toEqual([
+      [0, false],
+      [0, false],
+    ]);
+    const bombing = { ...SCRIPT, left: fighterOf('Bomber', 100) };
+    const [drop, answer] = battleSteps(bombing, { left: TANK, right: SOLDIER }).filter(
+      (step): step is BattleStepOf<'volley'> => step.kind === 'volley',
+    );
+    expect([drop!.weapon, drop!.rise, drop!.missesInAir]).toEqual([WEAPONS.bomb, -HALF_VIEWS.sky.altitude, false]);
+    expect([answer!.rise, answer!.missesInAir]).toEqual([HALF_VIEWS.sky.altitude, true]);
+  });
+
+  it('con ametralladora, rafagas: tres balas por boca', () => {
+    const strafing = battleSteps({ ...SCRIPT, left: fighterOf('Car', 100) }, { left: SOLDIER, right: SOLDIER });
+    const volley = strafing.find((step): step is BattleStepOf<'volley'> => step.kind === 'volley');
+    expect(volley!.shots[0]!.bullets).toHaveLength(WEAPONS.machineGun.burst);
+  });
+
   it('y reaccionan las que pierden vida: caen 4 soldados y se sacude 1; del tanque (de 100 a 90), cae el ultimo', () => {
     expect(reactions.map((step) => step.reactions)).toEqual([
       { falling: [6, 7, 8, 9], flinching: [5] },
@@ -74,7 +105,7 @@ describe('la escena de combate: sus pasos', () => {
 describe('la escena de combate: la camara de cada mitad', () => {
   /** Una camara de la mitad izquierda, tras `seconds` y lo que se le pida antes. */
   function cameraAfter(seconds: number, before: (camera: HalfCamera) => void = () => undefined): HalfCamera {
-    const camera = new HalfCamera('left', 1);
+    const camera = new HalfCamera('left', 1, HALF_VIEWS.ground);
     before(camera);
     camera.update(seconds);
     return camera;

@@ -22,10 +22,12 @@ export const FULL_SQUAD = figuresOf(MAX_LIFE);
 
 type AttackEvent = Extract<GameEvent, { kind: 'attack' }>;
 
-/** Lo que hace falta saber para el guion: de que lado es cada equipo y el nombre de cada clase de unidad. */
+/** Lo que hace falta saber para el guion: de que lado es cada equipo y, de cada clase de unidad, su nombre, su arma (null si no ataca) y si vuela. */
 export interface BattleLookup {
   sideOf(team: TeamId): OwnerSide;
   nameOf(unitType: string): string;
+  weaponOf(unitType: string): string | null;
+  fliesOf(unitType: string): boolean;
 }
 
 /** Si toca escena en este ataque con la opcion `scenes`: hacen falta las dos unidades a la vista. */
@@ -35,7 +37,17 @@ export function wantsBattle(event: AttackEvent, scenes: BattleScenes, viewer: Te
 }
 
 function fighter(uid: number, unitType: string, team: TeamId, life: number, at: BattleFighter['at'], lookup: BattleLookup): BattleFighter {
-  return { uid, unitType, side: lookup.sideOf(team), name: lookup.nameOf(unitType), at, lifeBefore: life, figures: figuresOf(life) };
+  return {
+    uid,
+    unitType,
+    side: lookup.sideOf(team),
+    name: lookup.nameOf(unitType),
+    at,
+    lifeBefore: life,
+    figures: figuresOf(life),
+    weapon: lookup.weaponOf(unitType),
+    flies: lookup.fliesOf(unitType),
+  };
 }
 
 function blow(from: BattleHalf, lifeBefore: number, damage: number, critical: CriticalKind | null): BattleBlow {

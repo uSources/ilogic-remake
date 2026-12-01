@@ -2,9 +2,10 @@
  * Los disparos de la escena de combate (puro, sin three.js): que figuras pierden vida con un golpe y como
  * reacciona cada una, que disparo va a cual, cuando sale y por donde llega cada bala. Cada figura que
  * dispara hace un disparo por ronda, con una bala por boca de su arma (dos, si tiene dos cañones: se ve,
- * pero el daño es el de uno), y cada disparo va a una figura que pierde vida; si hay mas dañadas que
- * tiradores, otra ronda. Todas las balas van rectas por el carril de su figura: la escuadra forma al
- * tresbolillo (battleShots.ts) y ninguna tiene a otra delante. Lo dibuja engine/battle/battleView.ts.
+ * pero el daño es el de uno; una ametralladora, una rafaga por boca), y cada disparo va a una figura
+ * que pierde vida; si hay mas dañadas que tiradores, otra ronda. Todas las balas van por el carril de
+ * su figura (rectas, en arco o cayendo, segun el arma: bulletFlight.ts): la escuadra forma al
+ * tresbolillo (battleShots.ts) y ninguna tiene a otra en su carril. Lo dibuja engine/battle/battleView.ts.
  */
 import type { BattleBlow } from '../../ports/battle';
 import { LIFE_PER_FIGURE } from './battleScript';
@@ -37,6 +38,11 @@ export interface VolleySide {
   readonly shape: FigureShape;
 }
 
+/** El lado que dispara: ademas, las balas seguidas que suelta cada boca en cada disparo (su arma: weapons.ts). */
+export interface Gunners extends VolleySide {
+  readonly burst: number;
+}
+
 /** Como acaba un disparo: en el suelo delante de su objetivo (el golpe falla), en el objetivo o en el objetivo con un critico. */
 export type Impact = 'miss' | 'hit' | 'critical';
 
@@ -56,7 +62,7 @@ export interface Shot {
 /** Una bala de un disparo: de que boca sale, cuanto despues de la primera y lo que se aparta del centro de su objetivo al llegar. */
 export interface Bullet {
   readonly barrel: number;
-  /** Segundos despues de la primera boca (pa-pam). */
+  /** Segundos despues de la primera bala de la primera boca (pa-pam; ra-ta-ta). */
   readonly delay: number;
   /** Hacia la camara (+z): las de varias bocas no llegan una encima de otra. */
   readonly aside: number;
@@ -68,8 +74,11 @@ export interface BlowReactions {
   readonly flinching: readonly number[];
 }
 
-/** Cuando sale cada disparo, en segundos: de una figura a la siguiente de la ronda, de una ronda a la siguiente y de una boca a la siguiente de la misma figura. */
-const VOLLEY = { between: 0.08, round: 0.5, barrel: 0.07 };
+/**
+ * Cuando sale cada disparo, en segundos: de una figura a la siguiente de la ronda, de una ronda a la
+ * siguiente, de una boca a la siguiente de la misma figura y de una bala a la siguiente de una rafaga.
+ */
+const VOLLEY = { between: 0.08, round: 0.5, barrel: 0.07, burst: 0.06 };
 /**
  * Lo que se apartan a lo ancho las balas de varias bocas al llegar, de la primera a la ultima (por lo
  * ancha que es la figura): menos que el hueco que deja la escuadra a cada lado de la figura (un cuarto
@@ -101,12 +110,12 @@ export function blowReactions(blow: BattleBlow, aliveCount: number): BlowReactio
  * dañadas); en las siguientes, solo los que hacen falta. Si falla (ninguna dañada), cada tirador el
  * suyo, repartidos entre las vivas.
  */
-export function volleyOf(blow: BattleBlow, shooter: VolleySide, target: VolleySide): Shot[] {
+export function volleyOf(blow: BattleBlow, shooter: Gunners, target: VolleySide): Shot[] {
   if (shooter.alive <= 0 || target.alive <= 0) return [];
   const damaged = damagedFigures(blow, target.alive);
   const impact = impactOf(blow, damaged.length > 0);
   const aimedAt = damaged.length > 0 ? damaged : indicesBetween(0, target.alive);
-  const bullets = bulletsOf(shooter.shape, target.shape);
+  const bullets = bulletsOf(shooter, target.shape);
   return Array.from({ length: Math.max(shooter.alive, damaged.length) }, (_, index) => {
     const figure = index % shooter.alive;
     const round = Math.floor(index / shooter.alive);
@@ -121,14 +130,19 @@ function impactOf(blow: BattleBlow, hurts: boolean): Impact {
   return blow.critical ? 'critical' : 'hit';
 }
 
-/** Las balas de cada disparo: una por boca del arma, una tras otra, y al llegar, repartidas a lo ancho de su objetivo. */
-function bulletsOf(shooter: FigureShape, target: FigureShape): Bullet[] {
-  const count = shooter.muzzles.length;
-  return shooter.muzzles.map((_, barrel) => ({
-    barrel,
-    delay: barrel * VOLLEY.barrel,
-    aside: spreadOf(barrel, count) * ARRIVAL_SPREAD * target.footprint.halfWidth,
-  }));
+/**
+ * Las balas de cada disparo: por cada boca del arma, una (o su rafaga, una tras otra por el mismo
+ * sitio), y al llegar, las de cada boca repartidas a lo ancho de su objetivo.
+ */
+function bulletsOf(shooter: Gunners, target: FigureShape): Bullet[] {
+  const count = shooter.shape.muzzles.length;
+  return shooter.shape.muzzles.flatMap((_, barrel) =>
+    indicesBetween(0, shooter.burst).map((round) => ({
+      barrel,
+      delay: barrel * VOLLEY.barrel + round * VOLLEY.burst,
+      aside: spreadOf(barrel, count) * ARRIVAL_SPREAD * target.footprint.halfWidth,
+    })),
+  );
 }
 
 /** Donde va la `index` de `count` cosas repartidas a lo ancho: de 0.5 (la primera, hacia la camara) a -0.5 (la ultima); una sola, en el centro. */

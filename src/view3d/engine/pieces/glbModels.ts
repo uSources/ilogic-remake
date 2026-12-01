@@ -187,15 +187,26 @@ export class GlbLibrary {
     const model = this.models.get(unitFile(unitType, isFriendly(side) ? 'friendly' : 'enemy'));
     return model ? animatedCopy(model) : null;
   }
+
+  /** Una copia de un modelo fijo (rutas dentro de assets/models), sin animar y con sus materiales (null si no esta cargado). */
+  copy(file: string): THREE.Group | null {
+    const model = this.models.get(file);
+    return model ? facingFront(model.scene.clone()) : null;
+  }
+}
+
+/** Ashfox mira hacia el norte (-z); las piezas del juego, hacia +z: la copia, girada dentro de un grupo. */
+function facingFront(copy: THREE.Object3D): THREE.Group {
+  copy.rotation.y = Math.PI;
+  const object = new THREE.Group();
+  object.add(copy);
+  return object;
 }
 
 function animatedCopy(model: LoadedModel): GlbUnit {
   const copy = model.scene.clone();
   ownMaterials(copy);
-  // Ashfox mira hacia el norte (-z); las piezas del juego, hacia +z.
-  copy.rotation.y = Math.PI;
-  const object = new THREE.Group();
-  object.add(copy);
+  const object = facingFront(copy);
   const mixer = new THREE.AnimationMixer(copy);
   const actions = new Map(model.clips.map((clip) => [clip.name, mixer.clipAction(clip)]));
   let current: THREE.AnimationAction | null = null;

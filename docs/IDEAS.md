@@ -37,6 +37,12 @@ ya hace la vista 3D: al portar cada cosa, añadir su fila (`src/i18n/*/help.ts`)
     punto fijo encima de la pieza (`muzzleOf` en `engine/fx/spots.ts`). Se dejó para luego porque en
     el tablero las piezas se ven pequeñas y no se nota, y con la escena de combate activada casi no se
     ve ese disparo; sería que `muzzleOf` buscara ese nodo en el modelo de la pieza.
+38. **Las armas también en el tablero.** En la escena de combate cada unidad dispara con su arma: su
+    pieza 3D, recta, en arco o cayendo, con estela o en ráfaga (`systems/battle/weapons.ts` y
+    `bulletFlight.ts`); en el tablero el disparo sigue siendo un cubito que va recto o en arco
+    (`projectile` en `engine/fx/fx.ts`). Se dejó para luego por lo mismo que la idea 37: en el
+    tablero el disparo se ve pequeño y con la escena activada casi no se ve; sería que el paso
+    `projectile` llevara el arma del que dispara y volara su pieza por sus tramos.
 
 ## Vida en los biomas
 

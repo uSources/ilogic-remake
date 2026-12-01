@@ -2,7 +2,8 @@
  * Como se filma la escena de combate (puro, sin three.js): donde se pone cada figura de la escuadra en
  * su escenario y desde donde la mira la camara de su mitad. Cada escenario tiene su escuadra en el
  * centro, mirando hacia el enemigo (+x a la izquierda de la pantalla, -x a la derecha); la camara la
- * mira en tres cuartos, desde delante y algo hacia donde mira, baja, para que se le vean las caras.
+ * mira en tres cuartos, desde delante y algo hacia donde mira: a las de tierra, desde arriba y baja,
+ * para que se le vean las caras; a las que vuelan, altas y desde abajo, con el cielo detras.
  */
 import type { BattleHalf } from '../../ports/battle';
 import type { CameraPose } from '../../ports/camera';
@@ -99,9 +100,8 @@ export function enteringAt(slot: SquadSlot, entrance: SlotEntrance, elapsed: num
 export const HALF_CAMERA = {
   /** Lo que gira desde delante hacia donde mira la escuadra (radianes): tres cuartos. */
   turn: 0.785,
-  /** Lo que gira mas mientras dura la escena (un paseo lento). */
+  /** Lo que gira mas mientras dura la escena (un paseo lento); lo que mira hacia abajo, el de su escuadra (`HalfView`). */
   drift: 0.06,
-  pitch: 0.6,
   /** La distancia por cada casilla de ancho de lo que encuadra (`FRAME_WIDTH`), y lo que se le suma (de lejos y ya cerca). */
   perWidth: 2.3,
   farExtra: 6.5,
@@ -141,6 +141,25 @@ export function fullSquadGround(shape: FigureShape, size: number, facing: 1 | -1
   return { width: squadWidth(slots, size, facing), depth: deepest * 2 + size };
 }
 
+/**
+ * Desde donde se filma una escuadra: a que altura va (casillas sobre su suelo) y lo que mira hacia
+ * abajo la camara (radianes; negativo, hacia arriba). Las de tierra, en su suelo y desde arriba (se ve
+ * su terreno); las que vuelan, altas y desde abajo: con el cielo detras, lo que sueltan (las bombas)
+ * sale por abajo del cuadro en vez de caer en su suelo, y lo que les llega desde tierra, desde abajo.
+ */
+export interface HalfView {
+  readonly altitude: number;
+  readonly pitch: number;
+}
+
+export const HALF_VIEWS = {
+  ground: { altitude: 0, pitch: 0.6 },
+  sky: { altitude: 6, pitch: -0.32 },
+} as const satisfies Readonly<Record<string, HalfView>>;
+
+/** Desde donde se filma una escuadra que vuela o no. */
+export const halfViewOf = (flies: boolean): HalfView => (flies ? HALF_VIEWS.sky : HALF_VIEWS.ground);
+
 /** Como esta ahora la camara de una mitad: lo avanzada que va la escena (0 a 1), lo que mira hacia el enemigo y el golpe que acaba de recibir. */
 export interface HalfFraming {
   readonly progress: number;
@@ -151,16 +170,16 @@ export interface HalfFraming {
 /** De que lado mira la escuadra de esa mitad: la de la izquierda, hacia la derecha (+x). */
 export const facingOf = (half: BattleHalf): 1 | -1 => (half === 'left' ? 1 : -1);
 
-/** La pose de la camara de una mitad, con figuras de `height` de alto: encuadra siempre lo mismo (`FRAME_WIDTH`). */
-export function halfPose(half: BattleHalf, height: number, framing: HalfFraming): CameraPose {
+/** La pose de la camara de una mitad, con figuras de `height` de alto y filmadas asi (`view`): encuadra siempre lo mismo (`FRAME_WIDTH`). */
+export function halfPose(half: BattleHalf, height: number, view: HalfView, framing: HalfFraming): CameraPose {
   const facing = facingOf(half);
   const extra = HALF_CAMERA.farExtra + (HALF_CAMERA.nearExtra - HALF_CAMERA.farExtra) * framing.progress;
   const distance = FRAME_WIDTH * HALF_CAMERA.perWidth + extra - framing.punch * HALF_CAMERA.punch - framing.lean * HALF_CAMERA.push;
   return {
-    target: { x: facing * framing.lean * HALF_CAMERA.leanAhead, y: height * HALF_CAMERA.lookHeight, z: 0 },
+    target: { x: facing * framing.lean * HALF_CAMERA.leanAhead, y: view.altitude + height * HALF_CAMERA.lookHeight, z: 0 },
     distance,
     // yaw 0: la camara delante (en +z); gira hacia donde mira la escuadra, y un poco mas con la escena.
     yaw: facing * (HALF_CAMERA.turn + HALF_CAMERA.drift * framing.progress),
-    pitch: HALF_CAMERA.pitch,
+    pitch: view.pitch,
   };
 }

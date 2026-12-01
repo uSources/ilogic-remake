@@ -10,7 +10,7 @@ import {
   type FigureShape,
   type Footprint,
   type GroundOffset,
-  type VolleySide,
+  type Gunners,
 } from '../src/view3d/systems/battle/battleFire';
 
 /** Un golpe que deja con `lifeAfter` a quien tenia `lifeBefore`. */
@@ -50,7 +50,7 @@ const SQUADS = Object.entries(SHAPES).flatMap(([name, base]) =>
   FACINGS.flatMap((facing) => SQUAD_SIZES.map((count) => ({ name, count, facing, shape: facingShape(base, facing) }))),
 );
 
-const sideOf = (alive: number, shape: FigureShape): VolleySide => ({ alive, shape });
+const sideOf = (alive: number, shape: FigureShape, burst = 1): Gunners => ({ alive, shape, burst });
 
 // ---- Por donde van: geometria de la prueba (la escena no la necesita: la formacion ya deja los carriles libres) ----
 
@@ -160,6 +160,16 @@ describe('la escena de combate: los disparos', () => {
     expect(second!.aside).toBe(-first!.aside);
     const [soldierShot] = volleyOf(blowOf(100, 90), sideOf(10, SOLDIER), sideOf(10, TANK));
     expect(soldierShot!.bullets).toEqual([{ barrel: 0, delay: 0, aside: 0 }]);
+  });
+
+  it('una rafaga: cada boca suelta sus balas seguidas, una tras otra, por el mismo sitio', () => {
+    const [gunShot] = volleyOf(blowOf(100, 90), sideOf(10, SOLDIER, 3), sideOf(10, TANK));
+    const bullets = gunShot!.bullets;
+    expect(bullets.map((bullet) => bullet.barrel)).toEqual([0, 0, 0]);
+    bullets.slice(1).forEach((bullet, index) => expect(bullet.delay).toBeGreaterThan(bullets[index]!.delay));
+    expect(new Set(bullets.map((bullet) => bullet.aside)).size).toBe(1);
+    const [tankShot] = volleyOf(blowOf(100, 90), sideOf(10, TANK, 3), sideOf(10, SOLDIER));
+    expect(tankShot!.bullets).toHaveLength(6);
   });
 });
 

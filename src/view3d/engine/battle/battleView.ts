@@ -1,12 +1,13 @@
 /**
  * La escena de combate (ports/battle.ts) en el motor: al atacar, la pantalla se parte en dos y en cada
  * mitad sale una unidad en su escenario (battleStage.ts: su terreno, su decorado, su edificio, el cielo
- * y la luz del tablero), hecha escuadra (una figura por cada 10 de vida), mirando hacia la otra mitad.
- * Aqui no se decide nada: se cumplen los pasos de la escena (systems/battle/battleTimeline.ts: se abre
- * mientras entran las escuadras, los disparos de cada golpe, como llega y como reacciona cada figura) y
- * se pone cada camara donde dice la suya (halfCamera.ts). Donde va cada figura, battleShots.ts; que
- * disparo va a cual y cuando, battleFire.ts; lo que mide cada figura, figureShape.ts, y por donde vuela
- * cada bala, bullets.ts.
+ * y la luz del tablero), hecha escuadra (una figura por cada 10 de vida), mirando hacia la otra mitad;
+ * las que vuelan, altas. Aqui no se decide nada: se cumplen los pasos de la escena
+ * (systems/battle/battleTimeline.ts: se abre mientras entran las escuadras, los disparos de cada golpe
+ * con su arma, como llega y como reacciona cada figura) y se pone cada camara donde dice la suya
+ * (halfCamera.ts). Donde va cada figura y desde donde se filma, battleShots.ts; que disparo va a cual y
+ * cuando, battleFire.ts; como es cada arma, weapons.ts; lo que mide cada figura, figureShape.ts; por
+ * donde vuela cada pieza, bullets.ts, y cual es, shotPieces.ts.
  */
 import * as THREE from 'three';
 import { isFriendly } from '../../../ui/sides';
@@ -26,22 +27,27 @@ import {
   entranceSeconds,
   facingOf,
   fullSquadGround,
+  halfViewOf,
   smoothStep,
   squadEntrance,
   squadSlots,
   type SquadSlot,
 } from '../../systems/battle/battleShots';
+import { arrivalHeading, incomingLeg, outgoingLeg, type FlightLeg } from '../../systems/battle/bulletFlight';
+import type { Weapon } from '../../systems/battle/weapons';
 import { battleSteps, otherHalf, type BattleStep, type BattleStepKind, type BattleStepOf } from '../../systems/battle/battleTimeline';
 import { HalfCamera } from '../../systems/battle/halfCamera';
 import { ThreeCameraView } from '../camera/cameraView';
 import { moodOf, type World } from '../core/world';
 import { explosion } from '../fx/explosion';
 import { sparks, type FxHost } from '../fx/fx';
+import { ParticleSystem } from '../fx/particles';
 import type { GlbLibrary } from '../pieces/glbModels';
 import { ROTOR_SPEED, unitFigure, type UnitFigure } from '../pieces/unitPiece';
 import { BattleStage, type BattleSetting } from './battleStage';
-import { flyAlong, incomingPath, missPath, muzzlePoint, outgoingPath, type SquadFigure } from './bullets';
+import { flyLeg, hitPoint, missPoint, muzzlePoint, type SquadFigure } from './bullets';
 import { measureFigure } from './figureShape';
+import { shotPiece } from './shotPieces';
 import { SplitComposite } from './splitComposite';
 
 /** Lo que necesita la escena: el mundo (su pintado y su reloj), los modelos, la interfaz, el sonido, donde pelea cada uno y el clima. */
@@ -69,6 +75,14 @@ const FLINCH = { size: 0.14, tilt: 0.25, seconds: 0.3, damping: 0.3 };
 /** Las chispas del fogonazo de la boca y las de la bala al llegar, segun como acabe. */
 const FLASH_SPARKS = 0.45;
 const IMPACT_SPARKS: Readonly<Record<Impact, number>> = { miss: 0.4, hit: 0.8, critical: 1.3 };
+/** Lo grande de la explosion de lo que explota al llegar (por lo que diga su arma), segun como acabe. */
+const IMPACT_BLAST: Readonly<Record<Impact, number>> = { miss: 0.8, hit: 1, critical: 1.4 };
+/** El antiaereo: las bocanadas negras de cada estallido y sus chispas. */
+const FLAK = { puffs: 6, sparks: 0.5 };
+/** El polvo que levanta lo que da en el suelo (bocanadas). */
+const MISS_DUST = 4;
+/** Cada cuanto deja una bocanada la estela de un cohete (casillas de vuelo). */
+const TRAIL_SPACING = 0.3;
 /** Lo que tarda la vida en bajar hasta como queda, en segundos. */
 const DRAIN_SECONDS = 0.6;
 /** Una figura que cae (por lo que mide): salta hacia atras, se tumba casi del todo y se hunde, con su explosion. */
@@ -87,14 +101,19 @@ interface Aim {
   readonly aimedAt: Figure;
 }
 
-/** Unos disparos en marcha: quien dispara y quien recibe, con sus figuras vivas al empezar (los indices de los disparos son de estas). */
+/**
+ * Unos disparos en marcha: quien dispara y quien recibe, con sus figuras vivas al empezar (los indices
+ * de los disparos son de estas), el arma, lo que sube de una escuadra a la otra y si las que fallan
+ * revientan en el aire (el paso `volley`).
+ */
 interface Exchange {
   readonly shooter: Side;
   readonly target: Side;
   readonly gunners: readonly Figure[];
   readonly targets: readonly Figure[];
-  /** Lo que tarda una bala en pasar de una mitad a la otra, en segundos. */
-  readonly crossing: number;
+  readonly weapon: Weapon;
+  readonly rise: number;
+  readonly missesInAir: boolean;
 }
 
 interface Side {
@@ -111,6 +130,12 @@ interface Side {
   readonly height: number;
   /** Como es una figura por el suelo, mirando al enemigo: lo que ocupa y donde tiene las bocas del arma (por donde van sus balas). */
   readonly shape: FigureShape;
+  /** Donde queda el suelo bajo sus figuras (en el espacio de la escuadra): el suyo o, si vuelan, muy por debajo. */
+  readonly floor: number;
+  /** El humo de su mitad (de las bocas, las estelas, los estallidos), en el espacio de la escuadra. */
+  readonly particles: ParticleSystem;
+  /** Lo alta que se ve su mitad (pixeles de la pagina), para el tamaño del humo. */
+  viewportHeight: number;
   life: number;
 }
 
@@ -141,6 +166,16 @@ function placeFigure(squad: THREE.Group, model: UnitFigure, slot: SquadSlot, fac
   model.object.traverse((part) => (part.castShadow = true));
   squad.add(model.object);
   return { model, home, alive: true };
+}
+
+/** El grupo de la escuadra en su escenario, a esa altura (el espacio de sus figuras), con el humo de su mitad. */
+function squadIn(stage: BattleStage, altitude: number): { squad: THREE.Group; particles: ParticleSystem } {
+  const squad = new THREE.Group();
+  squad.position.y = altitude;
+  const particles = new ParticleSystem();
+  squad.add(particles.object);
+  stage.scene.add(squad);
+  return { squad, particles };
 }
 
 export class BattleView implements Stage {
@@ -212,23 +247,25 @@ export class BattleView implements Stage {
     const setting = this.host.settingOf(fighter);
     const models = Array.from({ length: fighter.figures }, () => unitFigure(fighter.unitType, fighter.side, this.host.library));
     const { size, height, shape } = measureFigure(models[0], facing);
-    const slots = squadSlots(models.length, shape, facing);
     const stage = new BattleStage(this.host.library, setting, moodOf(this.host.weather()), fullSquadGround(shape, size, facing));
-    const squad = new THREE.Group();
-    squad.position.y = BattleStage.groundOf(setting);
-    stage.scene.add(squad);
+    const filming = halfViewOf(fighter.flies);
+    const { squad, particles } = squadIn(stage, BattleStage.groundOf(setting) + filming.altitude);
+    const slots = squadSlots(models.length, shape, facing);
     const figures = models.map((model, index) => placeFigure(squad, model, slots[index]!, facing));
     const camera = new THREE.PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far);
     const figureHeight = Math.max(height, MIN_FIGURE_HEIGHT);
-    const framing = new HalfCamera(half, figureHeight);
-    const view = new ThreeCameraView(camera);
-    return { fighter, stage, squad, camera, view, framing, figures, facing, height: figureHeight, shape, life: fighter.lifeBefore };
+    const framing = new HalfCamera(half, figureHeight, filming);
+    const parts = { fighter, stage, squad, camera, view: new ThreeCameraView(camera), framing, figures, facing, shape, particles };
+    return { ...parts, height: figureHeight, floor: -filming.altitude, viewportHeight: 0, life: fighter.lifeBefore };
   }
 
   private teardown(): void {
     this.stopTicking?.();
     this.stopTicking = null;
-    for (const side of this.sides.values()) side.stage.dispose();
+    for (const side of this.sides.values()) {
+      side.stage.dispose();
+      side.particles.dispose();
+    }
     this.sides.clear();
     this.finish = null;
     this.opening = 0;
@@ -287,10 +324,10 @@ export class BattleView implements Stage {
   }
 
   /** Los disparos de un lado: cada figura, en su momento, dispara sus balas, que llegan a la otra mitad. */
-  private async volley({ from, shots, crossing }: BattleStepOf<'volley'>): Promise<void> {
+  private async volley({ from, shots, weapon, rise, missesInAir }: BattleStepOf<'volley'>): Promise<void> {
     const shooter = this.side(from);
     const target = this.side(otherHalf(from));
-    const exchange = { shooter, target, gunners: this.alive(shooter), targets: this.alive(target), crossing };
+    const exchange = { shooter, target, gunners: this.alive(shooter), targets: this.alive(target), weapon, rise, missesInAir };
     await Promise.all(shots.map((shot) => this.fire(shot, exchange)));
   }
 
@@ -362,27 +399,62 @@ export class BattleView implements Stage {
     await Promise.all(shot.bullets.map((bullet) => this.bullet({ shot, gunner, aimedAt }, bullet, exchange)));
   }
 
-  /** Una bala, en su momento: sale de su boca, cruza a la otra mitad y llega a su objetivo. */
+  /** Una bala, en su momento: sale de su boca, cruza a la otra mitad (silbando, si su arma silba) y llega a su objetivo. */
   private async bullet(aim: Aim, bullet: Bullet, exchange: Exchange): Promise<void> {
     await this.wait(bullet.delay);
     if (aim.shot.isHeard) this.host.sounds.shot(exchange.shooter.fighter.unitType);
-    await this.shoot(exchange.shooter, aim.gunner, bullet.barrel);
-    await this.wait(exchange.crossing);
-    await this.arrive(aim, bullet, exchange.target);
+    await this.shoot(exchange, aim.gunner, bullet.barrel);
+    await this.wait(exchange.weapon.crossing);
+    if (aim.shot.isHeard && exchange.weapon.whistles) this.host.sounds.incoming();
+    await this.arrive(aim, bullet, exchange);
   }
 
-  /** Dispara una boca: su fogonazo y su bala, que sale del cuadro por el carril de la figura. */
-  private async shoot(side: Side, figure: Figure, barrel: number): Promise<void> {
-    const muzzle = muzzlePoint(side, figure, barrel);
-    this.loose(sparks(this.fx(side), muzzle, FLASH_SPARKS));
-    await flyAlong(this.fx(side), outgoingPath(muzzle, side));
+  /** Dispara una boca: su fogonazo, su humo y su pieza, que sale del cuadro por donde diga su arma. */
+  private async shoot({ shooter, weapon, rise }: Exchange, figure: Figure, barrel: number): Promise<void> {
+    const muzzle = muzzlePoint(shooter, figure, barrel);
+    this.loose(sparks(this.fx(shooter), muzzle, FLASH_SPARKS));
+    shooter.particles.emit('gunSmoke', muzzle, weapon.muzzleSmoke);
+    await this.fly(shooter, weapon, outgoingLeg(weapon, muzzle, shooter.facing, rise));
   }
 
-  /** La bala llega por el carril de su objetivo y se para donde toca su modelo, con chispas; si falla, da en el suelo delante de el. */
-  private async arrive({ shot, aimedAt }: Aim, bullet: Bullet, target: Side): Promise<void> {
-    const path = shot.impact === 'miss' ? missPath(target, aimedAt, bullet.aside) : incomingPath(target, aimedAt, bullet.aside);
-    await flyAlong(this.fx(target), path);
-    this.loose(sparks(this.fx(target), path.to, IMPACT_SPARKS[shot.impact]));
+  /** La pieza llega a donde toca el modelo de su objetivo (si falla, al suelo delante de el, o al aire) y acaba como diga su arma. */
+  private async arrive({ shot, aimedAt }: Aim, bullet: Bullet, { target, weapon, rise, missesInAir }: Exchange): Promise<void> {
+    const isMiss = shot.impact === 'miss';
+    const heading = arrivalHeading(weapon, target.facing, rise);
+    const to = isMiss ? missPoint(target, aimedAt, bullet.aside, missesInAir) : hitPoint(target, aimedAt, bullet.aside, heading);
+    await this.fly(target, weapon, incomingLeg(weapon, to, target.facing, rise));
+    if (isMiss && !missesInAir) target.particles.emit('dust', to, MISS_DUST);
+    this.land(target, weapon, to, shot.impact);
+  }
+
+  /** La pieza de ese arma vuela ese tramo en su mitad, con su estela si la deja. */
+  private async fly(side: Side, weapon: Weapon, leg: FlightLeg): Promise<void> {
+    let lastPuff: THREE.Vector3 | null = null;
+    const trail = (at: THREE.Vector3) => {
+      if (!weapon.trail || (lastPuff && lastPuff.distanceTo(at) < TRAIL_SPACING)) return;
+      lastPuff = at.clone();
+      side.particles.emit('trail', at);
+    };
+    await flyLeg(this.fx(side), shotPiece(this.host.library, weapon), leg, weapon.seconds, trail);
+  }
+
+  /** Como acaba la pieza al llegar, segun su arma: unas chispas, una explosion o, el antiaereo, una nube negra. */
+  private land(side: Side, weapon: Weapon, at: THREE.Vector3, impact: Impact): void {
+    const fx = this.fx(side);
+    switch (weapon.arrival) {
+      case 'sparks':
+        this.loose(sparks(fx, at, IMPACT_SPARKS[impact]));
+        return;
+      case 'blast':
+        this.loose(explosion(fx, at, at.clone().setY(side.floor), weapon.blast * IMPACT_BLAST[impact]));
+        return;
+      case 'flak':
+        side.particles.emit('flak', at, FLAK.puffs);
+        this.loose(sparks(fx, at, FLAK.sparks));
+        return;
+      default:
+        weapon.arrival satisfies never;
+    }
   }
 
   /** Al disparar, la figura retrocede un poco y vuelve. */
@@ -419,7 +491,7 @@ export class BattleView implements Stage {
     const { object } = figure.model;
     const home = figure.home;
     this.host.sounds.fall(side.fighter.unitType);
-    this.loose(explosion(this.fx(side), home.clone().setY(FALL.blastUp * side.height), home, FALL.blast));
+    this.loose(explosion(this.fx(side), home.clone().setY(FALL.blastUp * side.height), home.clone().setY(side.floor), FALL.blast));
     await this.animate(FALL.seconds, (progress) => {
       object.position.x = home.x - side.facing * FALL.back * side.height * smoothStep(progress);
       object.position.y = (Math.sin(progress * Math.PI) * FALL.hop - progress * progress * FALL.sink) * side.height;
@@ -446,6 +518,7 @@ export class BattleView implements Stage {
         model.glb?.update(moving);
         if (model.rotor) model.rotor.rotation.y += moving * ROTOR_SPEED;
       }
+      side.particles.update(moving, side.camera, side.viewportHeight);
       side.framing.update(seconds);
       side.stage.update(seconds, side.camera);
     }
@@ -463,6 +536,7 @@ export class BattleView implements Stage {
       const side = this.sides.get(half);
       if (!side) return;
       const view = layout.views[half];
+      side.viewportHeight = view.h / renderer.getPixelRatio();
       this.placeCamera(side, view.w / Math.max(view.h, 1));
       this.split.drawHalf(renderer, half, view, side.stage.scene, side.camera);
     }

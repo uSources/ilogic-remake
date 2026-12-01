@@ -25,6 +25,9 @@ import { hitSound, shotSound, stepSounds, surfaceOf, unitSounds } from '../syste
 /** Lo que se mira alrededor de cada unidad (casillas) para el fondo de su escenario. */
 const NEARBY_REACH = 3;
 
+/** Lo que suena cuando le llega algo desde arriba (como en el tablero, en los disparos en arco). */
+const INCOMING_SOUND = 'shell_incoming';
+
 /** Las teclas que saltan la escena (las demas no hacen nada mientras se ve). */
 const SKIP_KEYS = new Set(['Enter', 'NumpadEnter', 'Space', 'Escape']);
 
@@ -84,6 +87,7 @@ export function startBattleScene(host: BattleSceneHost): BattleView {
       shot: (unitType) => host.sounds.play(shotSound(unitType, motionOf(unitType))),
       hit: (unitType, damage) => host.sounds.play(hitSound(motionOf(unitType), damage)),
       fall: (unitType) => host.sounds.play(unitSounds(unitType, motionOf(unitType)).down),
+      incoming: () => host.sounds.play(INCOMING_SOUND),
     },
     settingOf: (fighter) => settingOf(host.state(), host.viewer(), tileOf(fighter)),
     weather: () => host.state().weather?.kind ?? null,
@@ -136,11 +140,16 @@ function skipOnInput(view: BattleView): void {
   window.addEventListener('pointerdown', swallow, true);
 }
 
-/** Como se nombra y de que lado es cada uno en la escena, para quien mira. */
-export const battleLookupOf = (state: () => GameState, viewer: () => TeamId): BattleLookup => ({
-  sideOf: (team) => sideOf(state(), viewer(), team),
-  nameOf: (unitType) => nameOf(unitTypeOf(state(), { type: unitType })),
-});
+/** Como se nombra, de que lado es, que arma lleva y si vuela cada uno en la escena, para quien mira. */
+export function battleLookupOf(state: () => GameState, viewer: () => TeamId): BattleLookup {
+  const typeOf = (unitType: string) => unitTypeOf(state(), { type: unitType });
+  return {
+    sideOf: (team) => sideOf(state(), viewer(), team),
+    nameOf: (unitType) => nameOf(typeOf(unitType)),
+    weaponOf: (unitType) => typeOf(unitType).attack?.weapon ?? null,
+    fliesOf: (unitType) => typeOf(unitType).motion === 'fly',
+  };
+}
 
 /** Cuando sale la escena: la opcion del jugador, salvo con «Reducir el movimiento» (nunca). */
 export const battleScenesNow = (): BattleScenes => (settings.reduceMotion ? 'never' : settings.battleScenes);
