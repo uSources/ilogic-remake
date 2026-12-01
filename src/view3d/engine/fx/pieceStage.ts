@@ -4,10 +4,10 @@
  * dicen los pasos de systems/events.
  */
 import * as THREE from 'three';
-import type { MovementMotion } from '../../../core/content';
 import { MAX_LIFE } from '../../../core/data';
 import type { Pos } from '../../../core/model';
 import type { PieceClip, PieceLookup, PieceStage, PuffKind, ShownPiece } from '../../ports/stage';
+import type { GroundTrail } from '../../systems/board/groundTrails';
 import { tint } from '../pieces/tint';
 import type { UnitPiece } from '../pieces/unitPiece';
 import { facingAngle } from '../core/space';
@@ -19,12 +19,11 @@ const STEP_SECONDS = 0.18;
 const STEP_HOP = 0.08;
 /** El giro de cada paso acaba en el primer tercio: primero se encara y luego avanza. */
 const TURN_SPEEDUP = 3;
-/** En que momentos de cada paso se deja huella (y polvo, si es un vehiculo): a mitad y al llegar. */
+/** En que momentos de cada paso se deja huella (y polvo, si levanta): a mitad y al llegar. */
 const MARK_MOMENTS = [0.5, 1] as const;
-/** Donde sale (casillas por detras de un vehiculo) y cuanto es el polvo de cada huella. */
+/** Donde sale el polvo de cada huella: casillas por detras y por encima del suelo. */
 const DUST_BEHIND = 0.35;
 const DUST_LIFT = 0.05;
-const DUST_PUFFS = 3;
 const AIM_SECONDS = 0.18;
 const RECOIL_SECONDS = 0.12;
 const RECOIL = 0.12;
@@ -56,7 +55,8 @@ function drainEase(progress: number): number {
 export interface PieceStageHost {
   board: SpotBoard;
   animate(seconds: number, step: (progress: number) => void): Promise<void>;
-  mark(at: THREE.Vector3, heading: number, motion: MovementMotion): void;
+  /** Deja en `at` (el suelo) las marcas de esa huella, mirando hacia `heading` (groundMarks.ts). */
+  mark(at: THREE.Vector3, heading: number, trail: GroundTrail): void;
   puff(kind: PuffKind, at: THREE.Vector3, count: number): void;
   /** Deja los restos de ese modelo donde esta (wrecks.ts). */
   wreck(model: THREE.Object3D): void;
@@ -101,20 +101,13 @@ export class BoardPieceStage implements PieceStage, PieceLookup {
     });
   }
 
-  /** La huella en el suelo y, si es un vehiculo, una nube de polvo detras. */
+  /** Su huella en el suelo y, si levanta polvo, una nube detras (lo que deja, su `trail`). */
   private leaveTrace(piece: UnitPiece, ground: THREE.Vector3): void {
     const heading = piece.object.rotation.y;
-    this.host.mark(ground, heading, piece.motion);
-    if (piece.motion !== 'drive') return;
-    const behind = new THREE.Vector3(Math.sin(heading), 0, Math.cos(heading)).multiplyScalar(-DUST_BEHIND);
-    this.host.puff(
-      'dust',
-      ground
-        .clone()
-        .add(behind)
-        .add(new THREE.Vector3(0, DUST_LIFT, 0)),
-      DUST_PUFFS,
-    );
+    this.host.mark(ground, heading, piece.trail);
+    if (piece.trail.dust === 0) return;
+    const behind = new THREE.Vector3(-Math.sin(heading) * DUST_BEHIND, DUST_LIFT, -Math.cos(heading) * DUST_BEHIND);
+    this.host.puff('dust', ground.clone().add(behind), piece.trail.dust);
   }
 
   /** Gira la torreta (o la pieza entera si no tiene) hacia la otra pieza. */

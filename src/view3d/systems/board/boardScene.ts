@@ -24,6 +24,7 @@ import {
 import type { Grid } from '../../../core/util/grid';
 import { isFriendly, ownerSideOf, sideOf, type OwnerSide } from '../../../ui/sides';
 import type { PuffKind } from '../../ports/stage';
+import { groundTrailOf, type GroundTrail } from './groundTrails';
 
 /** La letra de cada orden sobre la unidad que la lleva (como en 2D); «I», ir alli en varios turnos. */
 const ORDER_LETTERS: Readonly<Record<TurnEndOrderKind, string>> = { attack: 'A', capture: 'C', defend: 'D' };
@@ -38,8 +39,10 @@ export interface UnitLook {
   /** Su tipo (id de units.json): de el sale su modelo. */
   readonly type: string;
   readonly side: OwnerSide;
-  /** Como se mueve (movements.json, "motion"): su paso, su huella y si deja restos. */
+  /** Como se mueve (movements.json, "motion"): su paso y si deja restos. */
   readonly motion: MovementMotion;
+  /** Lo que deja en el suelo al moverse (`groundTrails.ts`). */
+  readonly trail: GroundTrail;
   /** Tamaño de su modelo en el tablero, por uno (units.json, "modelSize"). */
   readonly modelSize: number;
   /** Esta encima de un edificio: se pone delante y el edificio detras, para que se vean los dos. */
@@ -104,6 +107,7 @@ function unitLook(s: GameState, viewer: TeamId, seen: Grid<boolean>, unit: Unit)
     type: unit.type,
     side: sideOf(s, viewer, unit.team),
     motion: unitTypeOf(s, unit).motion,
+    trail: groundTrailOf(unit.type, unitTypeOf(s, unit).motion),
     modelSize: unitTypeOf(s, unit).modelSize,
     standsOnBuilding: buildingAt(s, unit) !== undefined,
     pos: { x: unit.x, y: unit.y },

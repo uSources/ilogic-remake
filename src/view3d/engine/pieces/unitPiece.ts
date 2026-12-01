@@ -10,6 +10,7 @@ import { buildModel } from './blocks';
 import type { GlbLibrary, GlbUnit } from './glbModels';
 import { unitModelOf } from './models';
 import type { UnitLook } from '../../systems/board/boardScene';
+import type { GroundTrail } from '../../systems/board/groundTrails';
 import { startPopping } from './growIn';
 import { backCornerOf, settlingShare } from './sharedTile';
 import { SIDE_PAINT } from './sidePaint';
@@ -55,8 +56,10 @@ export interface UnitPiece {
   readonly glb: GlbUnit | null;
   /** La clase de unidad (id de units.json): su disparo, su motor y su caida (soundCues.ts). */
   readonly unitType: string;
-  /** Como se mueve (movements.json, "motion"): que huella deja y si levanta polvo. */
+  /** Como se mueve (movements.json, "motion"): con ella deciden los pasos de los sucesos lo que suena y como cae (`ShownPiece`). */
   readonly motion: MovementMotion;
+  /** Lo que deja en el suelo al moverse, y su polvo (systems/board/groundTrails.ts). */
+  readonly trail: GroundTrail;
   /** Esta encima de un edificio: se pone en la esquina de delante de la casilla (`sharedTile.ts`). */
   standsOnBuilding: boolean;
   /** Segundos que lleva apareciendo (null: ya esta). */
@@ -126,6 +129,7 @@ export function newUnitPiece(look: UnitLook, glbModels: GlbLibrary): UnitPiece {
     glb,
     unitType: look.type,
     motion: look.motion,
+    trail: look.trail,
     standsOnBuilding: look.standsOnBuilding,
     popping: null,
   };

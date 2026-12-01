@@ -1,18 +1,11 @@
 /**
- * Las marcas que dejan las unidades en el suelo: al moverse, dos rodadas detras de los vehiculos y
- * pisadas, una de cada pie, detras de la infanteria (los aviones no dejan nada); al caer, una mancha
- * quemada. Son manchas oscuras a ras de suelo en una malla instanciada que se va reciclando (las mas
- * viejas dejan sitio a las nuevas) y que se encogen hasta borrarse al cabo de un rato.
+ * Las marcas que dejan las unidades en el suelo: al moverse, su huella (las rodadas o las pisadas que
+ * diga systems/board/groundTrails.ts); al caer, una mancha quemada. Son manchas oscuras a ras de suelo
+ * en una malla instanciada que se va reciclando (las mas viejas dejan sitio a las nuevas) y que se
+ * encogen hasta borrarse al cabo de un rato.
  */
 import * as THREE from 'three';
-import type { MovementMotion } from '../../../core/content';
-
-/** Como deja huella cada forma de moverse (movements.json, "motion"): de cada lado, ancho y largo (casillas). */
-const MARK_SHAPES: Readonly<Partial<Record<MovementMotion, { offset: number; width: number; length: number }>>> = {
-  // Las rodadas miden medio paso: como se deja una cada medio paso, salen seguidas.
-  drive: { offset: 0.25, width: 0.14, length: 0.52 },
-  march: { offset: 0.1, width: 0.09, length: 0.13 },
-};
+import { printOf, type GroundTrail } from '../../systems/board/groundTrails';
 
 const MAX_MARKS = 600;
 const MARK_SECONDS = 14;
@@ -38,8 +31,8 @@ export class GroundMarks {
   readonly mesh: THREE.InstancedMesh;
   private readonly marks: (Mark | null)[] = Array.from({ length: MAX_MARKS }, () => null);
   private next = 0;
-  /** Para las pisadas: el pie que toca (izquierdo o derecho, uno y otro). */
-  private stride = 1;
+  /** Las veces que se ha dejado huella: las marcas de cada vez van por turnos (un pie y otro). */
+  private prints = 0;
 
   constructor() {
     // Blanco: el color de cada marca va en la suya (setColorAt).
@@ -54,18 +47,15 @@ export class GroundMarks {
     }
   }
 
-  /** La huella de quien se mueve asi en `at` (el suelo), mirando hacia `heading` (radianes, como las piezas). */
-  leave(at: THREE.Vector3, heading: number, motion: MovementMotion): void {
-    const shape = MARK_SHAPES[motion];
-    if (!shape) return;
+  /** Las marcas de esa huella en `at` (el suelo), mirando hacia `heading` (radianes, como las piezas). */
+  leave(at: THREE.Vector3, heading: number, trail: GroundTrail): void {
     const across = new THREE.Vector3(Math.cos(heading), 0, -Math.sin(heading));
-    const sides = motion === 'march' ? [(this.stride = -this.stride)] : [-1, 1];
-    for (const side of sides)
+    for (const aside of printOf(trail, this.prints++))
       this.add({
-        at: at.clone().addScaledVector(across, side * shape.offset),
+        at: at.clone().addScaledVector(across, aside),
         heading,
-        width: shape.width,
-        length: shape.length,
+        width: trail.width,
+        length: trail.length,
         color: TRACK_COLOR,
         age: 0,
       });

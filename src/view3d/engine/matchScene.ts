@@ -133,7 +133,7 @@ export class MatchScene implements ScreenView {
       board: this.board,
       animate,
       puff,
-      mark: (at, heading, motion) => this.marks.leave(at, heading, motion),
+      mark: (at, heading, trail) => this.marks.leave(at, heading, trail),
       wreck: (model) => this.wrecks.leave(model),
     });
     const effectStage = new FxEffectStage({ board: this.board, layer: this.effects, animate, puff, scorch: (at) => this.marks.scorch(at) });
