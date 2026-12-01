@@ -2491,8 +2491,8 @@ const UNITS = {
 
 /**
  * De donde salen los disparos de cada unidad que ataca (las de units.json con "attack"): los cubos de
- * sus armas, uno por cañon (el tanque y el antiaereo llevan dos; el caza, un misil en cada ala), y la
- * cara por la que salen (por defecto, la de delante). Cada uno es un nodo del GLB (`muzzle`, `muzzle_2`...)
+ * sus armas, uno por cañon (el tanque y el antiaereo llevan dos; el caza, un misil en cada ala; el
+ * bombardero, una bomba en cada ala), y la cara por la que salen (por defecto, la de delante). Cada uno es un nodo del GLB (`muzzle`, `muzzle_2`...)
  * colgado del hueso de su cubo, que se mueve con la torreta, el cañon y el disparo; los pone
  * generate.mjs y los usa la escena de combate (una bala por boca). Las que no atacan (Blocker,
  * Transport, Supplier, THelicopter) no tienen.
@@ -2514,8 +2514,8 @@ const MUZZLES = {
   // La avioneta, por delante del capo (las ametralladoras disparan a traves de la helice).
   LFighter: { cubes: ['cowl'] },
   Fighter: { cubes: ['wingtip_missile_tip_right', 'wingtip_missile_tip_left'] },
-  // El bombardero, desde el morro de cristal (el puesto del artillero; las bombas no salen de frente).
-  Bomber: { cubes: ['glass_nose_tip'] },
+  // El bombardero suelta las bombas de debajo de las alas, hacia abajo (la escena de combate lo filma desde abajo).
+  Bomber: { cubes: ['bomb_right', 'bomb_left'], face: 'down' },
 };
 
 /** El nombre del nodo de cada boca del arma en el GLB, en orden: el juego los busca asi (`muzzlesOf`, unitPiece.ts). */

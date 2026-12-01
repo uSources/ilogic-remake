@@ -1,0 +1,19 @@
+ashfox-model 1
+module paint {
+  import "./skin.ashfox" as skin;
+  export surface look: skin.Skin {
+    material = opaque;
+    texture atlas {
+      atlas = (64px, 8px); background = tracer_hot; background-alpha = 255;
+      palette {
+        tracer_hot = (#ffe27a, #fff0a4, #fffad6);
+        tracer = (#f2701c, #ff8428, #ff9a42);
+      }
+
+      chart head box { origin = (15px, 0px); fill = tracer_hot; }
+      chart streak box { origin = (0px, 0px); fill = tracer; }
+      grain clustered { seed = 2013; }
+      tone voxel;
+    }
+  }
+}

@@ -15,6 +15,7 @@ cada cubo, que Ashfox no coloca solo.
 | `models/terrain.mjs` | casillas (con variantes de detalles) y decorado; las montañas y la arena no: son relieve (`src/view3d/engine/terrain/relief.ts`) | `terrain/` → `public/assets/models/terrain/` |
 | `models/buildings.mjs` | los edificios, uno por lado (`blue`, `red`, `neutral`) | `buildings/` → `.../buildings/` |
 | `models/units.mjs` | las unidades, una por equipo (`blue`, `red`), con huesos y animaciones `idle`, `drive` y `fire` | `units/` → `.../units/` |
+| `models/shots.mjs` | lo que vuela en la escena de combate, una pieza por arma (`SHOT_PIECES` en `src/view3d/systems/battle/weapons.ts`): balas, trazadora, obuses, granada de mortero, cohete, misiles, bomba y proyectil antiaereo; miran al norte, como las unidades, y el juego las gira hacia donde vuelan | `shots/` → `.../shots/` |
 
 El juego busca el modelo de cada tipo del contenido por su id en minusculas (`units/tank_blue`,
 `buildings/city_neutral`); un tipo sin modelo sigue con su modelo de bloques. Que terreno usa que
@@ -53,7 +54,8 @@ Cada unidad que ataca lleva tambien las bocas de su arma: un nodo vacio `muzzle`
 `muzzle_2` si tiene dos cañones: el tanque, el antiaereo y el caza), colgado del hueso del arma (asi va
 con la torreta, el cañon y la animacion `fire`), de donde salen las balas de la escena de combate: una
 por boca en cada disparo (el daño es el de una). Se eligen en `MUZZLES` (`models/units.mjs`): los cubos
-del arma, en orden, y la cara por la que sale (de frente, salvo el mortero, por arriba). El generador
+del arma, en orden, y la cara por la que sale (de frente, salvo el mortero, por arriba, y el bombardero,
+por debajo de las bombas de las alas: las suelta). El generador
 los pone en el JSON del GLB al exportar (con el nombre que da `muzzleNodeName`, el mismo que busca el juego) y, con `--muzzles`, en los GLB que ya hay sin pasar por Ashfox
 (respeta `--only`). En el playground, «Ver las bocas del arma» las marca en cada modelo.
 
