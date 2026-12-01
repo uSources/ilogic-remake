@@ -276,6 +276,8 @@ describe('guerra: guardar', () => {
       error: 'badShape',
     });
     expect(readWarSave(withChange({ nextTeamId: 2 }), content)).toEqual({ ok: false, error: 'badShape' });
+    const prototypeUnit = { ...cobre().teams[0], units: [{ type: 'constructor', life: 100 }] };
+    expect(readWarSave(withChange({ teams: [prototypeUnit] }), content)).toEqual({ ok: false, error: 'badShape' });
   });
 });
 

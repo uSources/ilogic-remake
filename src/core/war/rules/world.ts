@@ -22,8 +22,6 @@ export const territoryIds = (war: WarState): TerritoryId[] => worldOf(war).terri
 
 export const neighboursOf = (war: WarState, id: TerritoryId): readonly TerritoryId[] => territoryOf(war, id).neighbours;
 
-export const areNeighbours = (war: WarState, a: TerritoryId, b: TerritoryId): boolean => neighboursOf(war, a).includes(b);
-
 export const ownerOf = (war: WarState, id: TerritoryId): Owner => war.owners[id] ?? null;
 
 export const findFaction = (war: WarState, id: FactionId): WarFaction | undefined => war.factions.find((faction) => faction.id === id);
@@ -40,9 +38,6 @@ export function capitalOf(war: WarState, faction: FactionId): TerritoryId {
   if (!definition) throw new Error(`El bando "${faction}" no esta en el mundo ${war.world}`);
   return definition.capital;
 }
-
-/** Dos dueños son enemigos si son distintos: los neutrales defienden lo suyo de todos. */
-export const areHostile = (a: Owner, b: Owner): boolean => a !== b;
 
 export const teamKindOf = (war: WarState, kind: string): DeepReadonly<TeamKindDef> =>
   entryOf(war.content.teamKinds, kind, 'tipo de equipo');

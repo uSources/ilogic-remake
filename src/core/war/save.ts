@@ -42,7 +42,7 @@ const isOneOf = <T extends string>(value: unknown, options: readonly T[]): value
 const isIn = (value: unknown, members: ReadonlySet<string>): value is string => typeof value === 'string' && members.has(value);
 
 const isUnit = (ctx: SaveContext, value: unknown): value is WarUnit =>
-  isObject(value) && typeof value.type === 'string' && value.type in ctx.content.unitCosts && isInt(value.life, 1, MAX_LIFE);
+  isObject(value) && typeof value.type === 'string' && Object.hasOwn(ctx.content.unitCosts, value.type) && isInt(value.life, 1, MAX_LIFE);
 const isOwner = (ctx: SaveContext, value: unknown): value is Owner => value === null || isIn(value, ctx.factions);
 const isPlace = (ctx: SaveContext, value: unknown): value is TerritoryId => isIn(value, ctx.territories);
 const isPlaceOrNull = (ctx: SaveContext, value: unknown): value is TerritoryId | null => value === null || isPlace(ctx, value);
