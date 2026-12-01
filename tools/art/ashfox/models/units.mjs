@@ -2487,6 +2487,62 @@ const UNITS = {
   THelicopter: helicopter,
 };
 
+// ---- Las bocas de las armas ----
+
+/**
+ * De donde salen los disparos de cada unidad que ataca (las de units.json con "attack"): los cubos de
+ * sus armas, uno por cañon (el tanque y el antiaereo llevan dos; el caza, un misil en cada ala; el
+ * bombardero, una bomba en cada ala), y la cara por la que salen (por defecto, la de delante). Cada uno es un nodo del GLB (`muzzle`, `muzzle_2`...)
+ * colgado del hueso de su cubo, que se mueve con la torreta, el cañon y el disparo; los pone
+ * generate.mjs y los usa la escena de combate (una bala por boca). Las que no atacan (Blocker,
+ * Transport, Supplier, THelicopter) no tienen.
+ */
+const MUZZLES = {
+  Soldier: { cubes: ['muzzle'] },
+  BSoldier: { cubes: ['tube_front'] },
+  SSoldier: { cubes: ['pistol_slide'] },
+  MSoldier: { cubes: ['mortar_muzzle'], face: 'up' },
+  // La moto no lleva arma a la vista: dispara desde el faro.
+  FSoldier: { cubes: ['headlight'] },
+  Tank: { cubes: ['muzzle1', 'muzzle0'] },
+  LTank: { cubes: ['muzzle'] },
+  WTank: { cubes: ['muzzle'] },
+  Artillery: { cubes: ['gun_brake'] },
+  Antiair: { cubes: ['gun_brake_right', 'gun_brake_left'] },
+  Car: { cubes: ['gun_muzzle'] },
+  Missile_truck: { cubes: ['warhead'] },
+  // La avioneta, por delante del capo (las ametralladoras disparan a traves de la helice).
+  LFighter: { cubes: ['cowl'] },
+  Fighter: { cubes: ['wingtip_missile_tip_right', 'wingtip_missile_tip_left'] },
+  // El bombardero suelta las bombas de debajo de las alas, hacia abajo (la escena de combate lo filma desde abajo).
+  Bomber: { cubes: ['bomb_right', 'bomb_left'], face: 'down' },
+};
+
+/** El nombre del nodo de cada boca del arma en el GLB, en orden: el juego los busca asi (`muzzlesOf`, unitPiece.ts). */
+export const muzzleNodeName = (index) => (index === 0 ? 'muzzle' : `muzzle_${index + 1}`);
+
+/** Hacia donde mira cada cara de un cubo: el norte es -z, hacia donde miran los modelos. */
+const FACE_NORMALS = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
+
+/** El centro de una cara de un cubo, girado como el cubo si va girado. */
+function faceCenter(cube, face) {
+  const center = cube.origin.map((start, axis) => start + (cube.size[axis] * (1 + FACE_NORMALS[face][axis])) / 2);
+  return cube.rotation ? turnedAround(center, cube.pivot ?? cube.origin, cube.rotation) : center;
+}
+
+/** El modelo con las bocas de sus armas (`muzzles`: el hueso y el punto de cada una, en unidades del modelo), si las tiene. */
+function withMuzzles(model, muzzles) {
+  if (!muzzles) return model;
+  const muzzleOf = (name) => {
+    const cube = model.cubes.find((candidate) => candidate.name === name);
+    if (!cube) throw new Error(`Una boca del arma sale del cubo ${name}, que no esta en el modelo`);
+    return { bone: cube.bone ?? 'body', at: faceCenter(cube, muzzles.face ?? 'north') };
+  };
+  return { ...model, muzzles: muzzles.cubes.map(muzzleOf) };
+}
+
 export const MODELS = Object.fromEntries(
-  Object.entries(UNITS).flatMap(([unit, build]) => Object.keys(SIDES).map((side) => [`${unit.toLowerCase()}_${side}`, build(side)])),
+  Object.entries(UNITS).flatMap(([unit, build]) =>
+    Object.keys(SIDES).map((side) => [`${unit.toLowerCase()}_${side}`, withMuzzles(build(side), MUZZLES[unit])]),
+  ),
 );

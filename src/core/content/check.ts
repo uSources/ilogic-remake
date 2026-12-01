@@ -64,8 +64,9 @@ export class Scope {
     return this.expect(typeof value === 'boolean', `${field} tiene que ser true o false`);
   }
 
-  id(value: unknown): boolean {
-    return this.expect(typeof value === 'string' && /^\w+$/.test(value), 'id no valido (letras, numeros y _)');
+  /** Un nombre (el id de algo, o el campo `field` que nombra algo): letras, numeros y _. */
+  id(value: unknown, field = 'id'): boolean {
+    return this.expect(typeof value === 'string' && /^\w+$/.test(value), `${field} no valido (letras, numeros y _)`);
   }
 
   texts(field: string, value: unknown): boolean {

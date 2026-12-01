@@ -1,0 +1,12 @@
+ashfox-model 1
+asset cannon_shell {
+  import "./cannon_shell/rig.ashfox" as rig;
+  import "./cannon_shell/paint.ashfox" as paint;
+  import "./cannon_shell/body.ashfox" as body;
+  export asset cannon_shell {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

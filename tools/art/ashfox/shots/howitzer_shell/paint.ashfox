@@ -1,0 +1,27 @@
+ashfox-model 1
+module paint {
+  import "./skin.ashfox" as skin;
+  export surface look: skin.Skin {
+    material = opaque;
+    texture atlas {
+      atlas = (64px, 16px); background = brass; background-alpha = 255;
+      palette {
+        brass = (#c09a30, #d8b040, #ecc858);
+        canteen = (#4e5a3a, #5c6a44, #6a7a4e);
+        lamp = (#e8c020, #f8d838, #fff070);
+        copper = (#b0602c, #c46e36, #d47e44);
+      }
+
+      chart fuze box { origin = (16px, 8px); fill = brass; }
+      chart ogive_tip box { origin = (9px, 8px); fill = canteen; }
+      chart ogive box { origin = (0px, 8px); fill = canteen; }
+      chart front box { origin = (15px, 0px); fill = canteen; }
+      chart band box { origin = (28px, 0px); fill = lamp; }
+      chart body box { origin = (0px, 0px); fill = canteen; }
+      chart driving_band box { origin = (39px, 0px); fill = copper; }
+      chart base box { origin = (50px, 0px); fill = canteen; }
+      grain clustered { seed = 2013; }
+      tone voxel;
+    }
+  }
+}

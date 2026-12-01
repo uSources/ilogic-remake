@@ -20,6 +20,7 @@ partir de descripciones cortas en `tools/art/ashfox/models/`. Se edita eso:
 | `models/units.mjs` | las 19 unidades, una por equipo (`blue`, `red`), con huesos y animaciones |
 | `models/buildings.mjs` | los 6 edificios, uno por lado (`blue`, `red`, `neutral`) |
 | `models/terrain.mjs` | casillas (con variantes de detalles) y decorado (las montañas y la arena son relieve del juego) |
+| `models/shots.mjs` | lo que vuela en la escena de combate, una pieza por arma (`SHOT_PIECES` en `src/view3d/systems/battle/weapons.ts`) |
 
 Cada modelo es una lista de cubos (`name`, `origin`, `size`, `paint`, y si hace falta `bone`,
 `rotation` + `pivot` y `stamps`); los que se mueven, ademas `bones` y `motions`. Las pinturas son
@@ -39,7 +40,7 @@ geometria). Ashfox no admite mas de 20000 caracteres por fichero y un modelo con
 El grano de la textura depende del texto de la fuente: si cambia el formato de lo generado, los GLB
 cambian de bytes aunque se vean igual.
 
-**Nunca** se tocan a mano los `.ashfox` generados (`tools/art/ashfox/{units,buildings,terrain}/`)
+**Nunca** se tocan a mano los `.ashfox` generados (`tools/art/ashfox/{units,buildings,terrain,shots}/`)
 ni los GLB (`public/assets/models/`): se regeneran.
 
 ## Antes de empezar
@@ -83,7 +84,7 @@ ASHFOX=<carpeta>/node_modules/.bin/ashfox node tools/art/ashfox/generate.mjs --e
 - **Playground de modelos** (`npm run dev` y `/units3d.html`, codigo en `src/view3d/playground/`):
   todas las unidades o edificios, o uno (`?model=Tank&side=enemy`), con la luz del juego y la de
   cada clima; sus animaciones (velocidad, pausa, fotograma a fotograma, disparo en bucle), la
-  torreta y lo que mide cada modelo. Tras exportar, «Recargar modelos» (o R) los trae sin perder lo
+  torreta, las bocas del arma («Ver las bocas del arma») y lo que mide cada modelo. Tras exportar, «Recargar modelos» (o R) los trae sin perder lo
   elegido. Desde la consola, `window.ilogicPlayground`.
 - Despues, **en el juego**: `npm run dev` y `/` (`?seed=` para una escaramuza directa en ese mapa,
   `?seed=2` es desierto y `?seed=7` nevado; `?elevation=0` sin relieve). Desde la consola,
@@ -107,7 +108,11 @@ ASHFOX=<carpeta>/node_modules/.bin/ashfox node tools/art/ashfox/generate.mjs --e
 - **Lados**: unidades `blue`/`red` (lo propio y aliado / lo enemigo); edificios turquesa, rojo y gris
   (`neutral`), como en 2D. Los colores de equipo son pinturas `team_<lado>`, `dark_<lado>`...
 - **Huesos con nombre que usa el juego**: `turret` (lo gira para apuntar), `rotor` (lo hace girar
-  siempre). **Animaciones** que pide el juego (`UnitClip` en `glbModels.ts`): `idle` (en bucle),
+  siempre). **Boca del arma**: toda unidad que ataca lleva un nodo vacio `muzzle` (de donde salen las
+  balas de la escena de combate) y, si tiene dos cañones, `muzzle_2` (sale una bala por boca), que pone
+  el generador desde `MUZZLES` en `units.mjs` (los cubos del arma, en orden, y la cara por la que sale);
+  al cambiar el arma de un modelo, revisarlo ahi y mirarlo en el playground con «Ver las bocas del arma». Sin reexportar: `node tools/art/ashfox/generate.mjs --muzzles` (lo
+  comprueba `tests/unitModels.test.ts`). **Animaciones** que pide el juego (`UnitClip` en `glbModels.ts`): `idle` (en bucle),
   `drive` (en bucle, al moverse) y `fire` (una vez, al disparar; despues vuelve a `idle`).
 - **Aviones**: todo cuelga del hueso `body`, subido `FLYING_HEIGHT`; la barra de vida se pone sola
   encima de lo mas alto del modelo.

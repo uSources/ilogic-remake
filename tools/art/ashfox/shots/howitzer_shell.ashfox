@@ -1,0 +1,12 @@
+ashfox-model 1
+asset howitzer_shell {
+  import "./howitzer_shell/rig.ashfox" as rig;
+  import "./howitzer_shell/paint.ashfox" as paint;
+  import "./howitzer_shell/body.ashfox" as body;
+  export asset howitzer_shell {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

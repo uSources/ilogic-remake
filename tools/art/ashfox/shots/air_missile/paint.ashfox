@@ -1,0 +1,24 @@
+ashfox-model 1
+module paint {
+  import "./skin.ashfox" as skin;
+  export surface look: skin.Skin {
+    material = opaque;
+    texture atlas {
+      atlas = (64px, 16px); background = warhead; background-alpha = 255;
+      palette {
+        warhead = (#c02830, #d8323a, #e8484e);
+        missile = (#e2e6ee, #eef2fa, #f8faff);
+        steel = (#7a8394, #8a93a6, #9aa3b6);
+        gun = (#2a2e38, #343a46, #3e4554);
+      }
+
+      chart tip box { origin = (32px, 0px); fill = warhead; }
+      chart body box { origin = (0px, 0px); fill = missile; }
+      chart fins_flat box { origin = (41px, 0px); fill = steel; }
+      chart fins_up box { origin = (25px, 0px); fill = steel; }
+      chart nozzle box { origin = (56px, 0px); fill = gun; }
+      grain clustered { seed = 2013; }
+      tone voxel;
+    }
+  }
+}

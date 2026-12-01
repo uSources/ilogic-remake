@@ -47,7 +47,7 @@ linea empieza por `error:` y el programa sale con 1.
 - `/?seed=2013`: una escaramuza directa (la persona contra la IA) con ese mapa; `&elevation=0`, sin la
   regla de altura (el relieve se ve igual). Siempre el mismo mapa: sirve para comparar antes y despues.
 - `/units3d.html`: el playground de modelos (todas las unidades y edificios, sus animaciones, luz por
-  clima; `?model=Tank&side=enemy`). Desde la consola, `window.ilogicPlayground`.
+  clima, las bocas del arma de cada uno; `?model=Tank&side=enemy`). Desde la consola, `window.ilogicPlayground`.
 
 En la partida, `window.ilogic3d` da `session` (la partida: `session.state`), `viewer` (el equipo de quien
 mira; con dos personas en la misma pantalla, la que juega), `seat` (el cambio de jugador: `seat.isOpen`
@@ -80,6 +80,7 @@ se comparan los datos que devuelve o se le dan puertos falsos (`ports/`) que apu
 | Los sucesos animados (`systems/events/`) | `stepsOf(suceso, piezas)` da los pasos como datos; `runSteps` con un motor falso que apunta las llamadas | `tests/eventSteps.test.ts` |
 | El tablero (`systems/board/`) | `boardScene(s, viewer)`: niebla, lados, vida, capturas | `tests/boardScene.test.ts` |
 | La camara (`systems/camera/`) | `StrategyCamera` y su `pose` tras `update(segundos)` | `tests/strategyCamera.test.ts` |
+| La escena de combate (`systems/battle/`) | comparando datos: el guion, sus pasos (`battleSteps`), los disparos (`volleyOf`), la formacion, la `pose` de `HalfCamera` tras `update(segundos)`, las armas (`WEAPONS`, contra units.json, su esquema y los GLB de `shots/`) y por donde vuela cada disparo (`legAt` de sus tramos) | `tests/battleTimeline.test.ts`, `tests/battleFire.test.ts`, `tests/battleScene.test.ts`, `tests/weapons.test.ts`, `tests/bulletFlight.test.ts` |
 
 Lo que se ve de verdad (modelos, luz, efectos) se sigue mirando en el navegador.
 

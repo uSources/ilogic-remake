@@ -1,0 +1,12 @@
+ashfox-model 1
+asset flak_shell {
+  import "./flak_shell/rig.ashfox" as rig;
+  import "./flak_shell/paint.ashfox" as paint;
+  import "./flak_shell/body.ashfox" as body;
+  export asset flak_shell {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

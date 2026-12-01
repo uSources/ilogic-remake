@@ -1,0 +1,12 @@
+ashfox-model 1
+asset mortar_shell {
+  import "./mortar_shell/rig.ashfox" as rig;
+  import "./mortar_shell/paint.ashfox" as paint;
+  import "./mortar_shell/body.ashfox" as body;
+  export asset mortar_shell {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

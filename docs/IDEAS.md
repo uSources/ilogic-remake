@@ -32,6 +32,23 @@ ya hace la vista 3D: al portar cada cosa, añadir su fila (`src/i18n/*/help.ts`)
     la mitad de atrás de la casilla, para que la unidad de encima quede delante sin tener que
     encogerlos ni moverlos a una esquina (ahora lo hace `sharedTile.ts`). Para cuando se retoquen los
     modelos; no corre prisa (`docs/ESTETICA.md`, «Tamaños en el tablero»).
+37. **La boca del arma también en el tablero.** La escena de combate ya saca cada bala del nodo
+    `muzzle` de su modelo (`engine/battle/bullets.ts`); en el tablero el disparo sigue saliendo de un
+    punto fijo encima de la pieza (`muzzleOf` en `engine/fx/spots.ts`). Se dejó para luego porque en
+    el tablero las piezas se ven pequeñas y no se nota, y con la escena de combate activada casi no se
+    ve ese disparo; sería que `muzzleOf` buscara ese nodo en el modelo de la pieza.
+38. **Las armas también en el tablero.** En la escena de combate cada unidad dispara con su arma: su
+    pieza 3D, recta, en arco o cayendo, con estela o en ráfaga (`systems/battle/weapons.ts` y
+    `bulletFlight.ts`); en el tablero el disparo sigue siendo un cubito que va recto o en arco
+    (`projectile` en `engine/fx/fx.ts`). Se dejó para luego por lo mismo que la idea 37: en el
+    tablero el disparo se ve pequeño y con la escena activada casi no se ve; sería que el paso
+    `projectile` llevara el arma del que dispara y volara su pieza por sus tramos.
+39. **Cómo cae cada clase de unidad en la escena de combate.** Hoy toda figura que cae explota igual
+    (`FALL` en `engine/battle/figureMoves.ts`), también la infantería, y eso lo decide el motor.
+    Sería un dato del sistema por forma de moverse (los soldados, polvo; los vehículos, la explosión;
+    los aviones, humo al caer), como lo que se ve de cada disparo (`systems/battle/shotEffects.ts`).
+    Se dejó al pasar los efectos de los disparos a datos porque cambia cómo se ve: falta decidirlo
+    (`docs/ESTETICA.md`).
 
 ## Vida en los biomas
 

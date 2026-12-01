@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { OwnerSide } from '../../ui/sides';
-import { ROTOR_SPEED } from '../engine/pieces/unitPiece';
+import { muzzlesOf, ROTOR_SPEED } from '../engine/pieces/unitPiece';
 import type { GlbLibrary, GlbUnit, UnitClip } from '../engine/pieces/glbModels';
 import { toonMaterial } from '../engine/core/toon';
 
@@ -21,6 +21,8 @@ interface Shown {
   glb: GlbUnit;
   turret: THREE.Object3D | null;
   rotor: THREE.Object3D | null;
+  /** Las bocas del arma (los nodos de donde salen las balas en la escena de combate, una por cañon), si las tiene. */
+  muzzles: THREE.Object3D[];
 }
 
 /** Separacion entre casillas (casillas): que se vea cada una sin que se pisen. */
@@ -31,12 +33,17 @@ const TILE_COLOR = 0x9ad66e;
 const SELECTED_TILE_COLOR = 0xffd447;
 /** Lo justo por encima del suelo para que la baldosa no parpadee con el. */
 const TILE_LIFT = 0.005;
+/** La marca de la boca del arma: un cubito que brilla y se ve a traves de todo (va dentro del modelo, que esta a escala). */
+const MUZZLE_MARK = { name: 'muzzle_mark', size: 0.12, color: 0xff2bd6 };
+const muzzleMarkGeometry = new THREE.BoxGeometry(MUZZLE_MARK.size, MUZZLE_MARK.size, MUZZLE_MARK.size);
+const muzzleMarkMaterial = new THREE.MeshBasicMaterial({ color: MUZZLE_MARK.color, depthTest: false });
 
 export class Stage {
   readonly object = new THREE.Group();
   private readonly models = new THREE.Group();
   private shown: Shown[] = [];
   private selected: Shown | null = null;
+  private muzzlesShown = false;
 
   constructor(private library: GlbLibrary) {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE).rotateX(-Math.PI / 2), toonMaterial(GROUND_COLOR));
@@ -63,8 +70,19 @@ export class Stage {
       if (!glb) return [];
       const slot = new THREE.Vector3((index % columns) * SPACING, 0, Math.floor(index / columns) * SPACING);
       this.place(glb, slot);
-      return [{ entry, glb, turret: glb.object.getObjectByName('turret') ?? null, rotor: glb.object.getObjectByName('rotor') ?? null }];
+      const partNamed = (name: string) => glb.object.getObjectByName(name) ?? null;
+      return [{ entry, glb, turret: partNamed('turret'), rotor: partNamed('rotor'), muzzles: muzzlesOf(glb.object) }];
     });
+    this.showMuzzles(this.muzzlesShown);
+  }
+
+  /** Pone (o quita) una marca en cada boca del arma de cada modelo, para ver de donde saldran sus balas. */
+  showMuzzles(on: boolean): void {
+    this.muzzlesShown = on;
+    for (const muzzle of this.shown.flatMap((shown) => shown.muzzles)) {
+      muzzle.remove(...muzzle.children.filter((child) => child.name === MUZZLE_MARK.name));
+      if (on) muzzle.add(newMuzzleMark());
+    }
   }
 
   private copyOf(entry: ModelEntry, side: OwnerSide): GlbUnit | null {
@@ -125,7 +143,7 @@ export class Stage {
     const shown = this.selected ?? (this.shown.length === 1 ? this.shown[0]! : null);
     if (!shown) return null;
     const size = new THREE.Box3().setFromObject(shown.glb.object).getSize(new THREE.Vector3());
-    return { entry: shown.entry, clips: shown.glb.clips, size, hasTurret: !!shown.turret };
+    return { entry: shown.entry, clips: shown.glb.clips, size, hasTurret: !!shown.turret, muzzles: shown.muzzles.length };
   }
 
   private paintTile(shown: Shown | null, color: number): void {
@@ -140,6 +158,15 @@ export interface ModelDetails {
   clips: GlbUnit['clips'];
   size: THREE.Vector3;
   hasTurret: boolean;
+  /** Cuantas bocas tiene el arma (las balas que saca cada disparo). */
+  muzzles: number;
+}
+
+function newMuzzleMark(): THREE.Mesh {
+  const mark = new THREE.Mesh(muzzleMarkGeometry, muzzleMarkMaterial);
+  mark.name = MUZZLE_MARK.name;
+  mark.renderOrder = 10;
+  return mark;
 }
 
 function isInside(object: THREE.Object3D, ancestor: THREE.Object3D): boolean {

@@ -448,8 +448,8 @@ cuidada:
   su decorado alrededor (nunca delante de la cámara ni encima de la escuadra), al fondo el decorado de
   lo que tiene cerca en el mapa (sin nada, el bosque del tema: el horizonte no queda pelado) y, si
   está encima de un edificio, **el edificio detrás de ella**, en grande.
-- **Escuadras**: una figura por cada 10 de vida (las tocadas cuentan entera), en filas de cuatro a lo
-  largo de la línea del ataque, corridas media figura; la primera fila, la de delante (caen las de atrás).
+- **Escuadras**: una figura por cada 10 de vida (las tocadas cuentan entera), en dos filas de cara al
+  enemigo, al tresbolillo: cada figura en su carril, así ninguna tiene a otra delante (caen las de atrás).
 - **Cámara isométrica**, como la del tablero (30-11-2026; antes, en tres cuartos y baja, que dejaba
   la escena menos de juego): en diagonal y desde arriba, de lejos y con poca perspectiva, así cada
   mitad parece un trozo del mapa en grande y se leen todas las figuras y sus sombras; las dos mitades
@@ -459,8 +459,25 @@ cuidada:
   con filo de oro, rayo y este): una raya oscura con el **filo del color de cada bando**, azul en la
   mitad de lo tuyo y rojo en la del enemigo. Sin estallido en el golpe (se probó y no gustó). La
   escena se abre desde el corte hacia fuera.
-- Al disparar, cada figura retrocede y el disparo sale del cuadro; en la otra mitad entran los
-  disparos, saltan chispas, las que aguantan **se sacuden** y las que sobran **caen tumbándose hacia
+- **Lo que vuela, alto y desde abajo** (01-12-2026): las escuadras de aviones van altas y su cámara las
+  mira desde abajo, con el cielo detrás y las nubes por debajo (dan altura); lo que sueltan (las bombas)
+  sale por abajo del cuadro, y lo que va de tierra al aire (o del aire a tierra) sube (o baja en picado)
+  en diagonal.
+- **Cada arma, su disparo y su pieza** (01-12-2026): cada unidad dispara con su arma (`attack.weapon` en
+  units.json; cómo es cada una, `src/view3d/systems/battle/weapons.ts`) y cada arma tiene su pieza 3D,
+  de juguete y a bloques como las unidades, a 32 por casilla (`tools/art/ashfox/models/shots.mjs`): la
+  bala de fusil (cobre y latón, con la cola encendida), la de pistola, más pequeña, la trazadora naranja
+  de las ametralladoras, el obús del cañón, el de artillería (más largo), la granada de mortero con
+  aletas, el cohete del bazuca, el misil del camión (igual que el que lleva encima), el del caza, la
+  bomba con aletas y el proyectil del antiaéreo. Lo recto va recto (cae un poco por el camino); las
+  ametralladoras, en ráfagas de tres; el mortero sube casi en vertical y el obús en arco, y caen desde
+  arriba silbando; el misil sale empinado y cae en picado; las bombas caen de las alas; el antiaéreo
+  sube y **revienta en nubes negras** junto a los aviones. Cohetes y misiles salen despacio, aceleran,
+  culebrean y dejan **estela**; los cañones echan humo por la boca, y lo que explota lo hace al llegar,
+  con su tamaño.
+- Al disparar, cada figura retrocede y el disparo sale del cuadro; en la otra mitad llega a su
+  objetivo y salta en chispas o explota (lo que falla levanta polvo delante o, si iba a un avión,
+  revienta en el aire), las que aguantan **se sacuden** y las que sobran **caen tumbándose hacia
   atrás**, con una explosión.
 - Encima, en HTML y como en la partida (sin fichas: texto con sombra sobre degradados oscuros): de
   quién es y qué hace («Tuyo · ataca», «Enemigo · recibe», en su color), el nombre en grande y la vida

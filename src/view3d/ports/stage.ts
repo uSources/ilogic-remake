@@ -8,8 +8,11 @@ import type { SoundName } from '../../audio/sounds';
 import type { MovementMotion } from '../../core/content';
 import type { Pos } from '../../core/model';
 
-/** Las clases de bocanada (humo y polvo): el motor dice como se ve cada una (particles.ts, PUFFS). */
-export type PuffKind = 'smoke' | 'darkSmoke' | 'dust' | 'gunSmoke';
+/**
+ * Las clases de bocanada (humo y polvo): el motor dice como se ve cada una (particles.ts, PUFFS). La
+ * estela de un cohete (`trail`) y el estallido del antiaereo (`flak`), de la escena de combate.
+ */
+export type PuffKind = 'smoke' | 'darkSmoke' | 'dust' | 'gunSmoke' | 'trail' | 'flak';
 
 /** Un sitio del tablero donde sale un efecto. */
 export type Spot =

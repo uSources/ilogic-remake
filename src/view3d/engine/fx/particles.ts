@@ -53,6 +53,16 @@ const PUFFS: Readonly<Record<PuffKind, PuffSpec>> = {
     opacity: 0.7,
   },
   gunSmoke: { colors: [0xeef0f4, 0xd0d4dc], size: [0.05, 0.16], life: [0.4, 0.7], rise: 0.25, spread: 0.2, drift: 0.1, opacity: 0.7 },
+  trail: {
+    colors: [0xf4f5f8, 0xd8dce6, 0xb8bec9],
+    size: [0.1, 0.3],
+    life: [0.5, 0.9],
+    rise: 0.12,
+    spread: 0.05,
+    drift: 0.12,
+    opacity: 0.75,
+  },
+  flak: { colors: [0x2b2d33, 0x3a3d45, 0x4a4e58], size: [0.22, 0.6], life: [0.8, 1.3], rise: 0.08, spread: 0.7, drift: 0.05, opacity: 0.9 },
 };
 
 /** Cada cuanto echa una bocanada una fuente que no para (una chimenea, una unidad herida), en segundos. */
@@ -111,6 +121,11 @@ export class ParticleSystem {
       if (clock >= SOURCE_EVERY) this.emit(source.kind, source.at);
       this.sourceClocks.set(source.key, clock % SOURCE_EVERY);
     }
+  }
+
+  /** Suelta lo que tiene en la tarjeta grafica (las de una escena, al acabar). */
+  dispose(): void {
+    this.points.dispose();
   }
 
   update(seconds: number, camera: THREE.PerspectiveCamera, viewportHeight: number): void {

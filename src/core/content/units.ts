@@ -48,6 +48,8 @@ function validateAttack(scope: Scope, attack: UnitDef['attack'] | undefined, con
       Array.isArray(range) && Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 1 && range[1] >= range[0],
       'attack.range: 1 <= desde <= hasta',
     );
+  // El arma solo cambia como se ve el disparo (la vista la busca en su catalogo); aqui, que sea un nombre.
+  scope.id(attack?.weapon, 'attack.weapon');
   scope.bool('attack.firesAfterMove', attack?.firesAfterMove);
   for (const [target, chance] of Object.entries(attack?.hitChance ?? {})) {
     scope.known('attack.hitChance', target, context.unitIds);
@@ -96,6 +98,8 @@ export interface UnitAttack {
   readonly firesAfterMove: boolean;
   /** Probabilidad de acierto de cada punto de vida contra cada tipo, por id (si no esta, 0: no le puede atacar). */
   readonly hitChance: Readonly<Record<string, number>>;
+  /** El arma que lleva: como se ve su disparo en la escena de combate (no cambia las reglas). */
+  readonly weapon: string;
 }
 
 /** Un tipo de unidad, resuelto al cargar el contenido (units.json). */
@@ -139,7 +143,8 @@ export interface UnitType {
 function attackOf(definition: UnitDef): UnitAttack | null {
   if (!definition.attack) return null;
   const [minRange, maxRange] = definition.attack.range;
-  return { minRange, maxRange, firesAfterMove: definition.attack.firesAfterMove, hitChance: { ...definition.attack.hitChance } };
+  const { firesAfterMove, hitChance, weapon } = definition.attack;
+  return { minRange, maxRange, firesAfterMove, hitChance: { ...hitChance }, weapon };
 }
 
 /** Los tipos de unidad del fichero (validado), en su orden. */
