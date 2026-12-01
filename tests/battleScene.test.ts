@@ -18,6 +18,7 @@ import {
   HALF_VIEWS,
   halfPose,
   halfViewOf,
+  riseBetween,
   squadEntrance,
   squadSlots,
   squadWidth,
@@ -153,7 +154,11 @@ describe('la escena de combate: cuando sale', () => {
 });
 
 /** Una figura cualquiera (en lo que mide): su caja, centrada, y la boca del arma delante. */
-const SHAPE: FigureShape = { footprint: { ahead: 0, aside: 0, halfLength: 0.5, halfWidth: 0.4 }, muzzles: [{ ahead: 0.5, aside: 0 }] };
+const SHAPE: FigureShape = {
+  footprint: { ahead: 0, aside: 0, halfLength: 0.5, halfWidth: 0.4 },
+  stature: { bottom: 0, top: 1 },
+  muzzles: [{ ahead: 0.5, aside: 0 }],
+};
 
 describe('la escena de combate: como se filma', () => {
   it('la escuadra va en dos filas al tresbolillo, cada figura en su carril; la primera, la mas cerca de la camara', () => {
@@ -239,6 +244,14 @@ describe('la escena de combate: como se filma', () => {
     expect(ground.pitch).toBeGreaterThan(0);
     expect(sky.target.y - ground.target.y).toBe(HALF_VIEWS.sky.altitude);
     expect(sky.distance).toBe(ground.distance);
+  });
+
+  it('lo que va de tierra a un avion sube lo que este vuela, y al reves baja; y lo que falla a un avion, revienta en el aire', () => {
+    const [ground, sky] = [halfViewOf(false), halfViewOf(true)];
+    expect(riseBetween(ground, sky)).toBe(HALF_VIEWS.sky.altitude);
+    expect(riseBetween(sky, ground)).toBe(-HALF_VIEWS.sky.altitude);
+    expect(riseBetween(ground, ground)).toBe(0);
+    expect([ground.inAir, sky.inAir]).toEqual([false, true]);
   });
 });
 

@@ -59,6 +59,12 @@ export function squadSlots(count: number, shape: FigureShape, facing: 1 | -1): S
  */
 export const FRAME_WIDTH = 7.3;
 
+/**
+ * Lo que va lo que se dispara desde una figura hasta salir del cuadro, y lo que viene lo que le llega
+ * desde fuera (casillas, algo mas que lo que encuadra la camara: `FRAME_WIDTH`).
+ */
+export const OFF_FRAME = 9;
+
 /** De donde sale una figura al entrar (detras de su sitio, en su carril) y cuanto espera para echar a andar (segundos). */
 export interface SlotEntrance {
   readonly from: SquadSlot;
@@ -142,23 +148,28 @@ export function fullSquadGround(shape: FigureShape, size: number, facing: 1 | -1
 }
 
 /**
- * Desde donde se filma una escuadra: a que altura va (casillas sobre su suelo) y lo que mira hacia
- * abajo la camara (radianes; negativo, hacia arriba). Las de tierra, en su suelo y desde arriba (se ve
- * su terreno); las que vuelan, altas y desde abajo: con el cielo detras, lo que sueltan (las bombas)
- * sale por abajo del cuadro en vez de caer en su suelo, y lo que les llega desde tierra, desde abajo.
+ * Desde donde se filma una escuadra: a que altura va (casillas sobre su suelo), lo que mira hacia
+ * abajo la camara (radianes; negativo, hacia arriba) y si esta en el aire (lo que le falla revienta
+ * alli, no en el suelo). Las de tierra, en su suelo y desde arriba (se ve su terreno); las que vuelan,
+ * altas y desde abajo: con el cielo detras, lo que sueltan (las bombas) sale por abajo del cuadro en
+ * vez de caer en su suelo, y lo que les llega desde tierra, desde abajo.
  */
 export interface HalfView {
   readonly altitude: number;
   readonly pitch: number;
+  readonly inAir: boolean;
 }
 
 export const HALF_VIEWS = {
-  ground: { altitude: 0, pitch: 0.6 },
-  sky: { altitude: 6, pitch: -0.32 },
+  ground: { altitude: 0, pitch: 0.6, inAir: false },
+  sky: { altitude: 6, pitch: -0.32, inAir: true },
 } as const satisfies Readonly<Record<string, HalfView>>;
 
-/** Desde donde se filma una escuadra que vuela o no. */
+/** Desde donde se filma una escuadra que vuela o no (lo unico que lo decide: la escena, sus disparos y su camara). */
 export const halfViewOf = (flies: boolean): HalfView => (flies ? HALF_VIEWS.sky : HALF_VIEWS.ground);
+
+/** Lo que sube lo que va de una escuadra filmada asi (`from`) a otra (`to`): de tierra a un avion, positivo. */
+export const riseBetween = (from: HalfView, to: HalfView): number => to.altitude - from.altitude;
 
 /** Como esta ahora la camara de una mitad: lo avanzada que va la escena (0 a 1), lo que mira hacia el enemigo y el golpe que acaba de recibir. */
 export interface HalfFraming {

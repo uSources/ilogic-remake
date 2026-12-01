@@ -9,6 +9,7 @@ import { WEAPONS } from '../src/view3d/systems/battle/weapons';
 
 const TANK: FigureShape = {
   footprint: { ahead: 0.1, aside: 0, halfLength: 0.5, halfWidth: 0.43 },
+  stature: { bottom: 0, top: 1 },
   muzzles: [
     { ahead: 0.6, aside: 0.11 },
     { ahead: 0.6, aside: -0.11 },
@@ -16,6 +17,7 @@ const TANK: FigureShape = {
 };
 const SOLDIER: FigureShape = {
   footprint: { ahead: 0.21, aside: 0, halfLength: 0.5, halfWidth: 0.325 },
+  stature: { bottom: 0, top: 1 },
   muzzles: [{ ahead: 0.69, aside: -0.19 }],
 };
 

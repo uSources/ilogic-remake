@@ -7,7 +7,8 @@
  */
 import type { BattleBlow, BattleFighter, BattleHalf, BattleScript } from '../../ports/battle';
 import { blowReactions, volleyOf, type BlowReactions, type FigureShape, type Shot } from './battleFire';
-import { halfViewOf } from './battleShots';
+import { halfViewOf, riseBetween } from './battleShots';
+import { volleyEffects, type VolleyEffects } from './shotEffects';
 import { weaponOf, type Weapon } from './weapons';
 
 export type BattleStep =
@@ -18,10 +19,11 @@ export type BattleStep =
   | { kind: 'lean'; half: BattleHalf; isLeaning: boolean }
   /**
    * Los disparos de un lado con su arma: cada bala sale (por donde diga su arma: bulletFlight.ts), pasa
-   * a la otra mitad y llega a su objetivo. `rise`: lo que sube de una escuadra a la otra (las que vuelan
-   * van altas); si el objetivo vuela (`missesInAir`), las que fallan revientan en el aire.
+   * a la otra mitad y llega a su objetivo, con lo que se ve en la boca y al llegar (`effects`:
+   * shotEffects.ts). `rise`: lo que sube de una escuadra a la otra (las que vuelan van altas); si el
+   * objetivo vuela (`missesInAir`), las que fallan revientan en el aire.
    */
-  | { kind: 'volley'; from: BattleHalf; shots: readonly Shot[]; weapon: Weapon; rise: number; missesInAir: boolean }
+  | VolleyStep
   /** Llega el golpe a esa mitad: suena, sale el daño y su camara lo recibe. */
   | { kind: 'hit'; half: BattleHalf; blow: BattleBlow }
   /** Todo se para un instante (un critico), menos la camara, que tiembla. */
@@ -30,6 +32,16 @@ export type BattleStep =
   | { kind: 'react'; half: BattleHalf; blow: BattleBlow; reactions: BlowReactions }
   /** Se cierra y vuelve el tablero. */
   | { kind: 'close'; seconds: number };
+
+export interface VolleyStep {
+  readonly kind: 'volley';
+  readonly from: BattleHalf;
+  readonly shots: readonly Shot[];
+  readonly weapon: Weapon;
+  readonly rise: number;
+  readonly missesInAir: boolean;
+  readonly effects: VolleyEffects;
+}
 
 export type BattleStepKind = BattleStep['kind'];
 export type BattleStepOf<K extends BattleStepKind> = Extract<BattleStep, { kind: K }>;
@@ -65,22 +77,28 @@ export function battleSteps(script: BattleScript, shapes: Readonly<Record<Battle
 /** Un golpe: la camara de quien dispara se adelanta mientras salen sus disparos; llega, se para si es critico y reaccionan las que lo reciben. */
 function blowSteps(blow: BattleBlow, alive: AliveCounts, sides: Sides): BattleStep[] {
   const target = otherHalf(blow.from);
+  const criticalStop: BattleStep[] = blow.critical ? [{ kind: 'freeze', seconds: TIMES.critStop }] : [];
+  return [
+    { kind: 'lean', half: blow.from, isLeaning: true },
+    volleyStep(blow, alive, sides),
+    { kind: 'lean', half: blow.from, isLeaning: false },
+    { kind: 'hit', half: target, blow },
+    ...criticalStop,
+    { kind: 'react', half: target, blow, reactions: blowReactions(blow, alive[target]) },
+  ];
+}
+
+/** Los disparos de un golpe, con el arma de quien dispara, desde su altura hasta la de su objetivo. */
+function volleyStep(blow: BattleBlow, alive: AliveCounts, sides: Sides): VolleyStep {
+  const target = otherHalf(blow.from);
   const shooter = sides[blow.from];
   const receiver = sides[target];
   const weapon = weaponOf(shooter.fighter.weapon);
   const shooters = { alive: alive[blow.from], shape: shooter.shape, burst: weapon.burst };
-  const receivers = { alive: alive[target], shape: receiver.shape };
-  const rise = halfViewOf(receiver.fighter.flies).altitude - halfViewOf(shooter.fighter.flies).altitude;
-  const shots = volleyOf(blow, shooters, receivers);
-  const criticalStop: BattleStep[] = blow.critical ? [{ kind: 'freeze', seconds: TIMES.critStop }] : [];
-  return [
-    { kind: 'lean', half: blow.from, isLeaning: true },
-    { kind: 'volley', from: blow.from, shots, weapon, rise, missesInAir: receiver.fighter.flies },
-    { kind: 'lean', half: blow.from, isLeaning: false },
-    { kind: 'hit', half: target, blow },
-    ...criticalStop,
-    { kind: 'react', half: target, blow, reactions: blowReactions(blow, receivers.alive) },
-  ];
+  const shots = volleyOf(blow, shooters, { alive: alive[target], shape: receiver.shape });
+  const [from, to] = [halfViewOf(shooter.fighter.flies), halfViewOf(receiver.fighter.flies)];
+  const effects = volleyEffects(weapon, to.inAir);
+  return { kind: 'volley', from: blow.from, shots, weapon, rise: riseBetween(from, to), missesInAir: to.inAir, effects };
 }
 
 const wait = (seconds: number): BattleStep => ({ kind: 'wait', seconds });

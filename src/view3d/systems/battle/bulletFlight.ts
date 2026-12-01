@@ -6,14 +6,11 @@
  * aparta en z: la bala va por el carril de su figura (battleShots.ts) y no cruza a nadie. Lo vuela
  * engine/battle/bullets.ts.
  */
-import type { Flight, Weapon } from './weapons';
+import type { Point3 as MovingPoint } from '../../ports/camera';
+import type { Flight } from './weapons';
 
 /** Un punto (o una direccion) en el espacio de una escuadra. */
-export interface Point3 {
-  readonly x: number;
-  readonly y: number;
-  readonly z: number;
-}
+export type Point3 = Readonly<MovingPoint>;
 
 /**
  * Un tramo: a lo largo de el (de 0 a 1) la bala esta en `start + velocity·t + pull·t²` (sin `pull`,
@@ -27,14 +24,7 @@ export interface FlightLeg {
   readonly accelerates: boolean;
 }
 
-/** Un punto (o una direccion) que se reescribe: el de una bala que vuela, sin crear uno nuevo en cada fotograma. */
-export interface MovingPoint {
-  x: number;
-  y: number;
-  z: number;
-}
-
-/** Donde va la bala en un momento de su tramo y hacia donde (sin normalizar: lo que avanza). */
+/** Donde va la bala en un momento de su tramo y hacia donde (sin normalizar: lo que avanza); se reescriben al volar, sin crear uno nuevo en cada fotograma. */
 export interface FlightPoint {
   readonly at: MovingPoint;
   readonly heading: MovingPoint;
@@ -62,9 +52,9 @@ const stepOf = (toward: number, angle: number, length: number): Point3 => ({
   z: 0,
 });
 
-/** Un tramo de ese vuelo hacia `toward`, con ese angulo (el de salida o el de llegada). */
-const legStep = (flight: Flight, toward: number, angle: number, rise: number): Point3 =>
-  stepOf(toward, angle + aimOf(flight, rise), flight.reach);
+/** El angulo (sobre el suelo) con el que sale de su boca y con el que llega a su objetivo, que sube `rise`. */
+const launchAngle = (flight: Flight, rise: number): number => flight.launch + aimOf(flight, rise);
+const arrivalAngle = (flight: Flight, rise: number): number => aimOf(flight, rise) - flight.descent;
 
 const down = (amount: number): Point3 => ({ x: 0, y: -amount, z: 0 });
 
@@ -73,34 +63,31 @@ const down = (amount: number): Point3 => ({ x: 0, y: -amount, z: 0 });
  * hasta fuera del cuadro; `rise`: lo que sube hasta su objetivo (de una escuadra en tierra a una que
  * vuela, positivo).
  */
-export function outgoingLeg(weapon: Weapon, muzzle: Point3, facing: 1 | -1, rise: number): FlightLeg {
-  const { flight } = weapon;
+export function outgoingLeg(flight: Flight, muzzle: Point3, facing: 1 | -1, rise: number): FlightLeg {
   return {
     start: muzzle,
-    velocity: legStep(flight, facing, flight.launch, rise),
+    velocity: stepOf(facing, launchAngle(flight, rise), flight.reach),
     pull: down(flight.bend),
-    wobble: weapon.wobble,
-    accelerates: weapon.accelerates,
+    wobble: flight.wobble,
+    accelerates: flight.accelerates,
   };
 }
 
 /** Hacia donde va la bala al llegar a una figura de la escuadra que mira hacia `facing` (viene de su enemigo). */
-export const arrivalHeading = ({ flight }: Weapon, facing: 1 | -1, rise: number): Point3 =>
-  stepOf(-facing, flight.arrival + aimOf(flight, rise), 1);
+export const arrivalHeading = (flight: Flight, facing: 1 | -1, rise: number): Point3 => stepOf(-facing, arrivalAngle(flight, rise), 1);
 
 /**
  * La bala que llega a `to` desde fuera del cuadro, del lado del enemigo: la de salida al reves, que
  * acaba yendo hacia `arrivalHeading` (`to - paso·(1 - t) - doblez·(1 - t)²`, escrito desde el principio).
  */
-export function incomingLeg(weapon: Weapon, to: Point3, facing: 1 | -1, rise: number): FlightLeg {
-  const { flight } = weapon;
-  const step = legStep(flight, -facing, flight.arrival, rise);
+export function incomingLeg(flight: Flight, to: Point3, facing: 1 | -1, rise: number): FlightLeg {
+  const step = stepOf(-facing, arrivalAngle(flight, rise), flight.reach);
   const { bend } = flight;
   return {
     start: { x: to.x - step.x, y: to.y - step.y - bend, z: to.z },
     velocity: { x: step.x, y: step.y + 2 * bend, z: 0 },
     pull: down(bend),
-    wobble: weapon.wobble,
+    wobble: flight.wobble,
     accelerates: false,
   };
 }

@@ -4,7 +4,7 @@
  * queda mirando al enemigo.
  */
 import * as THREE from 'three';
-import type { FigureShape, GroundOffset } from '../../systems/battle/battleFire';
+import type { FigureShape, GroundOffset, Stature } from '../../systems/battle/battleFire';
 import type { UnitFigure } from '../pieces/unitPiece';
 
 /** Lo que mide una figura: de lado a lado por el suelo (lo mas ancho) y de alto, y su forma mirando al enemigo. */
@@ -19,20 +19,27 @@ const MIN_HALF_SIZE = 0.25;
 /** Sin nodos de las bocas del arma (un modelo de bloques), dispara desde delante del pecho (por lo que mide la figura). */
 export const CHEST_MUZZLE = { up: 0.42, ahead: 0.5 };
 
-/** Lo que mide la figura de ese modelo (sin modelo, una escuadra vacia) y su forma mirando hacia `facing`: su caja y las bocas de su arma. */
+/**
+ * Lo que mide la figura de ese modelo (sin modelo, una escuadra vacia) y su forma mirando hacia
+ * `facing`: su caja (por el suelo y de abajo arriba) y las bocas de su arma.
+ */
 export function measureFigure(model: UnitFigure | undefined, facing: 1 | -1): FigureMeasure {
   const box = new THREE.Box3().setFromObject(model?.object ?? new THREE.Object3D());
   const across = box.max.x - box.min.x;
   const along = box.max.z - box.min.z;
-  const height = box.max.y - box.min.y;
+  const stature = statureOf(box);
+  const height = stature.top - stature.bottom;
   const footprint = {
     ...groundOffsetOf(box.getCenter(new THREE.Vector3()), facing),
     halfLength: Math.max(along / 2, MIN_HALF_SIZE),
     halfWidth: Math.max(across / 2, MIN_HALF_SIZE),
   };
   const muzzles = model ? muzzleOffsetsOf(model, facing, height) : [];
-  return { size: Math.max(across, along), height, shape: { footprint, muzzles } };
+  return { size: Math.max(across, along), height, shape: { footprint, stature, muzzles } };
 }
+
+/** De abajo arriba, la caja de un modelo en el origen (sin modelo, nada). */
+const statureOf = (box: THREE.Box3): Stature => (box.isEmpty() ? { bottom: 0, top: 0 } : { bottom: box.min.y, top: box.max.y });
 
 /** Donde tiene las bocas del arma la figura quieta, por el suelo y mirando al enemigo; sin nodos, una delante del pecho. */
 function muzzleOffsetsOf(model: UnitFigure, facing: 1 | -1, height: number): GroundOffset[] {

@@ -33,9 +33,12 @@ function glow(color: number): THREE.MeshBasicMaterial {
   return material;
 }
 
+/** La pieza de un proyectil: un cubito que brilla (el del tablero, y el de la escena de combate sin su modelo). */
+export const shellPiece = (): THREE.Mesh => new THREE.Mesh(shellGeometry, glow(SHELL_COLOR));
+
 /** Un proyectil de `from` a `to`; en arco si `arched` (artilleria, misiles). */
 export async function projectile(host: FxHost, from: THREE.Vector3, to: THREE.Vector3, arched: boolean): Promise<void> {
-  const shell = new THREE.Mesh(shellGeometry, glow(SHELL_COLOR));
+  const shell = shellPiece();
   host.layer.add(shell);
   const arc = arched ? from.distanceTo(to) * ARC_PER_TILE : 0;
   const seconds = 0.18 + from.distanceTo(to) * 0.05;

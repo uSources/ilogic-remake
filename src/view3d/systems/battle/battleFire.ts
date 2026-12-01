@@ -8,6 +8,7 @@
  * tresbolillo (battleShots.ts) y ninguna tiene a otra en su carril. Lo dibuja engine/battle/battleView.ts.
  */
 import type { BattleBlow } from '../../ports/battle';
+import type { Point3 } from '../../ports/camera';
 import { LIFE_PER_FIGURE } from './battleScript';
 import type { SquadSlot } from './battleShots';
 
@@ -26,9 +27,19 @@ export interface Footprint extends GroundOffset {
   readonly halfWidth: number;
 }
 
-/** Como es una figura por el suelo: lo que ocupa y donde tiene las bocas del arma (dos, si tiene dos cañones; de cada una sale una bala). */
+/** De abajo arriba, donde empieza y acaba el modelo de una figura (casillas sobre el suelo de su escuadra: los aviones vuelan). */
+export interface Stature {
+  readonly bottom: number;
+  readonly top: number;
+}
+
+/**
+ * Como es una figura, quieta y mirando al enemigo: lo que ocupa por el suelo, de abajo arriba y donde
+ * tiene las bocas del arma (dos, si tiene dos cañones; de cada una sale una bala).
+ */
 export interface FigureShape {
   readonly footprint: Footprint;
+  readonly stature: Stature;
   readonly muzzles: readonly GroundOffset[];
 }
 
@@ -148,7 +159,38 @@ function bulletsOf(shooter: Gunners, target: FigureShape): Bullet[] {
 /** Donde va la `index` de `count` cosas repartidas a lo ancho: de 0.5 (la primera, hacia la camara) a -0.5 (la ultima); una sola, en el centro. */
 const spreadOf = (index: number, count: number): number => (count > 1 ? 0.5 - index / (count - 1) : 0);
 
-/** La cara de delante de la caja de una figura, en su linea: alli se para la bala que le llega si no toca su modelo. */
+/** La cara de delante de la caja de una figura (la que mira al enemigo), en su linea. */
 export function frontOf(slot: SquadSlot, footprint: Footprint, facing: 1 | -1): SquadSlot {
   return { x: slot.x + facing * (footprint.ahead + footprint.halfLength), z: slot.z };
+}
+
+/** A que altura da lo que llega a una figura: a esa parte de su modelo, de abajo arriba. */
+const HIT_HEIGHT = 0.45;
+/** Donde revienta lo que falla a una que vuela: por delante de ella y por encima de donde le daria (por lo que mide). */
+const AIR_MISS = { ahead: 0.35, up: 0.5 };
+
+const heightOf = ({ stature }: FigureShape): number => stature.top - stature.bottom;
+const hitHeightOf = (shape: FigureShape): number => shape.stature.bottom + HIT_HEIGHT * heightOf(shape);
+
+/**
+ * Hacia donde va lo que llega a la figura de `slot` por su carril (apartado `aside` hacia la camara):
+ * a esa altura de su modelo (lo que toca de verdad lo busca el motor, con un rayo hacia aqui).
+ */
+export const aimPoint = (slot: SquadSlot, shape: FigureShape, aside: number): Point3 => ({
+  x: slot.x,
+  y: hitHeightOf(shape),
+  z: slot.z + aside,
+});
+
+/**
+ * Donde acaba lo que falla a la figura de `slot` (de una escuadra que mira hacia `facing`), por su
+ * carril: en el suelo delante de ella o, si esta en el aire, reventando por delante y por encima.
+ */
+export function missPoint(slot: SquadSlot, shape: FigureShape, facing: 1 | -1, aside: number, inAir: boolean): Point3 {
+  const { footprint } = shape;
+  const front = frontOf({ x: slot.x, z: slot.z + aside }, footprint, facing);
+  const ground = { x: front.x + facing * footprint.halfLength, y: 0, z: front.z };
+  if (!inAir) return ground;
+  const height = heightOf(shape);
+  return { x: ground.x + facing * AIR_MISS.ahead * height, y: hitHeightOf(shape) + AIR_MISS.up * height, z: ground.z };
 }

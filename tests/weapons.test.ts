@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { defaultContent } from '@core/content/default';
 import { MODELS } from '../tools/art/ashfox/models/shots.mjs';
+import { OFF_FRAME } from '../src/view3d/systems/battle/battleShots';
 import { isWeaponId, SHOT_PIECES, WEAPON_IDS, WEAPONS, weaponOf } from '../src/view3d/systems/battle/weapons';
 
 /** Las armas que llevan las unidades de units.json. */
@@ -38,10 +39,11 @@ describe('las armas de la escena de combate', () => {
     expect(weaponOf('bomb')).toBe(WEAPONS.bomb);
   });
 
-  it('cada arma suelta al menos una bala, tarda algo en cada tramo y solo explota lo que tiene explosion', () => {
+  it('cada arma suelta al menos una bala, tarda algo en cada tramo, sale del cuadro y lo que explota, explota algo', () => {
     const odd = WEAPON_IDS.filter((id) => {
-      const weapon = WEAPONS[id];
-      return weapon.burst < 1 || weapon.seconds <= 0 || weapon.crossing < 0 || (weapon.arrival === 'blast') !== weapon.blast > 0;
+      const { burst, flight, arrival } = WEAPONS[id];
+      const isBlastless = arrival.kind === 'blast' && arrival.size <= 0;
+      return burst < 1 || flight.seconds <= 0 || flight.crossing < 0 || flight.reach < OFF_FRAME || isBlastless;
     });
     expect(odd).toEqual([]);
   });

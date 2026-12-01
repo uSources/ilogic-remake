@@ -20,8 +20,8 @@ const closeTo = (point: Point3, expected: Point3) => {
 
 /** Por donde sale y llega cada disparo de ese arma (la escuadra que dispara mira hacia +x; la que recibe, hacia -x). */
 const legsOf = (weapon: Weapon, rise: number) => ({
-  outgoing: outgoingLeg(weapon, MUZZLE, 1, rise),
-  incoming: incomingLeg(weapon, TARGET, -1, rise),
+  outgoing: outgoingLeg(weapon.flight, MUZZLE, 1, rise),
+  incoming: incomingLeg(weapon.flight, TARGET, -1, rise),
 });
 
 describe('por donde vuela cada disparo', () => {
@@ -41,9 +41,9 @@ describe('por donde vuela cada disparo', () => {
 
   it('llega yendo hacia donde dice su arma', () => {
     for (const id of WEAPON_IDS) {
-      const weapon = WEAPONS[id];
-      const arriving = legAt(incomingLeg(weapon, TARGET, -1, UP), 1).heading;
-      expect(climbOf(arriving)).toBeCloseTo(climbOf(arrivalHeading(weapon, -1, UP)));
+      const { flight } = WEAPONS[id];
+      const arriving = legAt(incomingLeg(flight, TARGET, -1, UP), 1).heading;
+      expect(climbOf(arriving)).toBeCloseTo(climbOf(arrivalHeading(flight, -1, UP)));
     }
   });
 
@@ -79,18 +79,18 @@ describe('por donde vuela cada disparo', () => {
   });
 
   it('al volar reescribe el mismo punto (no crea uno por fotograma) y da lo mismo que uno nuevo', () => {
-    const leg = outgoingLeg(WEAPONS.bazooka, MUZZLE, 1, 0);
+    const leg = outgoingLeg(WEAPONS.bazooka.flight, MUZZLE, 1, 0);
     const point = newFlightPoint();
     expect(legAt(leg, 0.4, point)).toBe(point);
     expect(legAt(leg, 0.7, point)).toEqual(legAt(leg, 0.7));
   });
 
   it('lo que culebrea vuelve a su sitio al empezar y al acabar, y lo que acelera sale despacio', () => {
-    const rocket = outgoingLeg(WEAPONS.bazooka, MUZZLE, 1, 0);
-    const still = outgoingLeg({ ...WEAPONS.bazooka, wobble: 0 }, MUZZLE, 1, 0);
+    const rocket = outgoingLeg(WEAPONS.bazooka.flight, MUZZLE, 1, 0);
+    const still = outgoingLeg({ ...WEAPONS.bazooka.flight, wobble: 0 }, MUZZLE, 1, 0);
     closeTo(legAt(rocket, 1).at, legAt(still, 1).at);
     expect(legAt(rocket, 0.25).at.y).not.toBeCloseTo(legAt(still, 0.25).at.y);
-    const bullet = outgoingLeg(WEAPONS.rifle, MUZZLE, 1, 0);
+    const bullet = outgoingLeg(WEAPONS.rifle.flight, MUZZLE, 1, 0);
     const early = (leg: typeof rocket) => (legAt(leg, 0.25).at.x - MUZZLE.x) / (legAt(leg, 1).at.x - MUZZLE.x);
     expect(early(rocket)).toBeLessThan(early(bullet));
   });
