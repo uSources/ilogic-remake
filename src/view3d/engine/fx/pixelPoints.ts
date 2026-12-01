@@ -99,6 +99,12 @@ export class PixelPoints {
     this.material.uniforms.uGlow!.value = 1;
   }
 
+  /** Suelta lo que tiene en la tarjeta grafica (las que duran lo que una escena). */
+  dispose(): void {
+    this.object.geometry.dispose();
+    this.material.dispose();
+  }
+
   /** Pasa de casillas a pixeles de pantalla segun la ventana y la camara (al cambiar de tamaño). */
   setScale(viewportHeight: number, camera: THREE.PerspectiveCamera): void {
     this.material.uniforms.uScale!.value = viewportHeight / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));

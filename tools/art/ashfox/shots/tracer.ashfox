@@ -1,0 +1,12 @@
+ashfox-model 1
+asset tracer {
+  import "./tracer/rig.ashfox" as rig;
+  import "./tracer/paint.ashfox" as paint;
+  import "./tracer/body.ashfox" as body;
+  export asset tracer {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

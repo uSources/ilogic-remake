@@ -10,6 +10,7 @@ import { terrainAt } from '../../../core/gameContent';
 import type { GameState, Pos } from '../../../core/model';
 import { buildingAt } from '../../../core/rules';
 import type { MenuCommand } from '../../../controls/menu';
+import type { FighterSounds } from '../../ports/battle';
 
 /** Lo que suena de una clase de unidad. */
 export interface UnitSounds {
@@ -129,6 +130,12 @@ export function stepSounds(sounds: UnitSounds, motion: MovementMotion, surface: 
 const HIT_SOUNDS: Readonly<Record<MovementMotion, SoundName>> = { march: 'hit_infantry', drive: 'hit_armor', fly: 'hit_air' };
 
 export const hitSound = (targetMotion: MovementMotion, damage: number): SoundName => (damage > 0 ? HIT_SOUNDS[targetMotion] : 'shot_miss');
+
+/** Lo que suena de una unidad en la escena de combate: sus pasos (o su motor) al entrar sobre `surface`, su disparo y su caida. */
+export function fighterSounds(unitType: string, motion: MovementMotion, surface: Surface): FighterSounds {
+  const sounds = unitSounds(unitType, motion);
+  return { enter: stepSounds(sounds, motion, surface), shot: shotSound(unitType, motion), fall: sounds.down };
+}
 
 /** Lo que suena al aparecer una unidad comprada, segun donde se hace (ciudad, fabrica, aeropuerto). */
 const SPAWN_SOUNDS: Readonly<Record<MovementMotion, SoundName>> = {

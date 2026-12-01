@@ -81,7 +81,7 @@ describe('contenido (src/core/content/*.json)', () => {
       vision: 6,
       movement: 'foot',
       captures: false,
-      attack: { range: [2, 3], firesAfterMove: false, hitChance: { Soldier: 0.9, Sniper: 0.5 } },
+      attack: { weapon: 'rifle', range: [2, 3], firesAfterMove: false, hitChance: { Soldier: 0.9, Sniper: 0.5 } },
       builtAt: ['City'],
       repairedAt: ['City'],
     });
@@ -90,7 +90,13 @@ describe('contenido (src/core/content/*.json)', () => {
     const content = loadContent(files);
     const sniper = entryOf(content.units, 'Sniper', 'unidad');
     expect(content.units.list.indexOf(sniper)).toBe(19);
-    expect(sniper.attack).toEqual({ minRange: 2, maxRange: 3, firesAfterMove: false, hitChance: { Soldier: 0.9, Sniper: 0.5 } });
+    expect(sniper.attack).toEqual({
+      minRange: 2,
+      maxRange: 3,
+      firesAfterMove: false,
+      hitChance: { Soldier: 0.9, Sniper: 0.5 },
+      weapon: 'rifle',
+    });
     expect(sniper.cargoSlots).toBe(0);
     expect(sniper.canCapture).toBe(false);
     expect(sniper.builtAt).toEqual(['City']);

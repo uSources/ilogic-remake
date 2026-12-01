@@ -20,6 +20,7 @@ partir de descripciones cortas en `tools/art/ashfox/models/`. Se edita eso:
 | `models/units.mjs` | las 19 unidades, una por equipo (`blue`, `red`), con huesos y animaciones |
 | `models/buildings.mjs` | los 6 edificios, uno por lado (`blue`, `red`, `neutral`) |
 | `models/terrain.mjs` | casillas (con variantes de detalles) y decorado (las montañas y la arena son relieve del juego) |
+| `models/shots.mjs` | lo que vuela en la escena de combate, una pieza por arma (`SHOT_PIECES` en `src/view3d/systems/battle/weapons.ts`) |
 
 Cada modelo es una lista de cubos (`name`, `origin`, `size`, `paint`, y si hace falta `bone`,
 `rotation` + `pivot` y `stamps`); los que se mueven, ademas `bones` y `motions`. Las pinturas son
@@ -39,7 +40,7 @@ geometria). Ashfox no admite mas de 20000 caracteres por fichero y un modelo con
 El grano de la textura depende del texto de la fuente: si cambia el formato de lo generado, los GLB
 cambian de bytes aunque se vean igual.
 
-**Nunca** se tocan a mano los `.ashfox` generados (`tools/art/ashfox/{units,buildings,terrain}/`)
+**Nunca** se tocan a mano los `.ashfox` generados (`tools/art/ashfox/{units,buildings,terrain,shots}/`)
 ni los GLB (`public/assets/models/`): se regeneran.
 
 ## Antes de empezar

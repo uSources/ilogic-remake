@@ -1,0 +1,22 @@
+ashfox-model 1
+module paint {
+  import "./skin.ashfox" as skin;
+  export surface look: skin.Skin {
+    material = opaque;
+    texture atlas {
+      atlas = (64px, 8px); background = warhead; background-alpha = 255;
+      palette {
+        warhead = (#c02830, #d8323a, #e8484e);
+        steel = (#7a8394, #8a93a6, #9aa3b6);
+        copper = (#b0602c, #c46e36, #d47e44);
+      }
+
+      chart fuze box { origin = (25px, 0px); fill = warhead; }
+      chart nose box { origin = (11px, 0px); fill = steel; }
+      chart body box { origin = (0px, 0px); fill = steel; }
+      chart band box { origin = (18px, 0px); fill = copper; }
+      grain clustered { seed = 2013; }
+      tone voxel;
+    }
+  }
+}

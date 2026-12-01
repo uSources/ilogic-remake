@@ -3,19 +3,22 @@ import type { BattleBlow } from '../src/view3d/ports/battle';
 import { figuresOf } from '../src/view3d/systems/battle/battleScript';
 import { squadSlots, type SquadSlot } from '../src/view3d/systems/battle/battleShots';
 import {
+  aimPoint,
   blowReactions,
   damagedFigures,
   frontOf,
+  missPoint,
   volleyOf,
   type FigureShape,
   type Footprint,
   type GroundOffset,
-  type VolleySide,
+  type Gunners,
 } from '../src/view3d/systems/battle/battleFire';
 
 /** Un golpe que deja con `lifeAfter` a quien tenia `lifeBefore`. */
 function blowOf(lifeBefore: number, lifeAfter: number): BattleBlow {
-  return { from: 'left', damage: lifeBefore - lifeAfter, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical: null };
+  const damage = lifeBefore - lifeAfter;
+  return { from: 'left', damage, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical: null, hitSound: 'hit_infantry' };
 }
 
 const SQUAD_SIZES = Array.from({ length: 10 }, (_, index) => index + 1);
@@ -24,15 +27,22 @@ const FACINGS = [1, -1] as const;
  * Formas medidas en los modelos (en lo que mide la figura), mirando hacia +x: el tanque, con el cañon
  * doble que lo alarga por delante y una boca a cada lado; el soldado, con el fusil por delante y a un lado.
  */
+/** De abajo arriba, una figura de tierra de una casilla de alto. */
+const STATURE = { bottom: 0, top: 1 };
 const SHAPES: Record<string, FigureShape> = {
   tank: {
     footprint: { ahead: 0.1, aside: 0, halfLength: 0.5, halfWidth: 0.43 },
+    stature: STATURE,
     muzzles: [
       { ahead: 0.6, aside: 0.11 },
       { ahead: 0.6, aside: -0.11 },
     ],
   },
-  soldier: { footprint: { ahead: 0.21, aside: 0, halfLength: 0.5, halfWidth: 0.325 }, muzzles: [{ ahead: 0.69, aside: -0.19 }] },
+  soldier: {
+    footprint: { ahead: 0.21, aside: 0, halfLength: 0.5, halfWidth: 0.325 },
+    stature: STATURE,
+    muzzles: [{ ahead: 0.69, aside: -0.19 }],
+  },
 };
 const TANK = SHAPES.tank!;
 const SOLDIER = SHAPES.soldier!;
@@ -41,6 +51,7 @@ const SOLDIER = SHAPES.soldier!;
 function facingShape(shape: FigureShape, facing: 1 | -1): FigureShape {
   return {
     footprint: { ...shape.footprint, aside: facing * shape.footprint.aside },
+    stature: shape.stature,
     muzzles: shape.muzzles.map((muzzle) => ({ ...muzzle, aside: facing * muzzle.aside })),
   };
 }
@@ -50,7 +61,7 @@ const SQUADS = Object.entries(SHAPES).flatMap(([name, base]) =>
   FACINGS.flatMap((facing) => SQUAD_SIZES.map((count) => ({ name, count, facing, shape: facingShape(base, facing) }))),
 );
 
-const sideOf = (alive: number, shape: FigureShape): VolleySide => ({ alive, shape });
+const sideOf = (alive: number, shape: FigureShape, burst = 1): Gunners => ({ alive, shape, burst });
 
 // ---- Por donde van: geometria de la prueba (la escena no la necesita: la formacion ya deja los carriles libres) ----
 
@@ -161,6 +172,16 @@ describe('la escena de combate: los disparos', () => {
     const [soldierShot] = volleyOf(blowOf(100, 90), sideOf(10, SOLDIER), sideOf(10, TANK));
     expect(soldierShot!.bullets).toEqual([{ barrel: 0, delay: 0, aside: 0 }]);
   });
+
+  it('una rafaga: cada boca suelta sus balas seguidas, una tras otra, por el mismo sitio', () => {
+    const [gunShot] = volleyOf(blowOf(100, 90), sideOf(10, SOLDIER, 3), sideOf(10, TANK));
+    const bullets = gunShot!.bullets;
+    expect(bullets.map((bullet) => bullet.barrel)).toEqual([0, 0, 0]);
+    bullets.slice(1).forEach((bullet, index) => expect(bullet.delay).toBeGreaterThan(bullets[index]!.delay));
+    expect(new Set(bullets.map((bullet) => bullet.aside)).size).toBe(1);
+    const [tankShot] = volleyOf(blowOf(100, 90), sideOf(10, TANK, 3), sideOf(10, SOLDIER));
+    expect(tankShot!.bullets).toHaveLength(6);
+  });
 });
 
 describe('la escena de combate: por donde van', () => {
@@ -194,11 +215,27 @@ describe('la escena de combate: por donde van', () => {
     ];
     const left = { ahead: 0.6, aside: 0.4 };
     const right = { ahead: 0.6, aside: -0.4 };
-    expect(blockedFigures(slots, { footprint: TANK.footprint, muzzles: [left] }, 1)).toEqual([]);
-    expect(blockedFigures(slots, { footprint: TANK.footprint, muzzles: [left, right] }, 1)).toEqual([1]);
+    expect(blockedFigures(slots, { ...TANK, muzzles: [left] }, 1)).toEqual([]);
+    expect(blockedFigures(slots, { ...TANK, muzzles: [left, right] }, 1)).toEqual([1]);
   });
 
-  it('la bala que llega se para en la cara de delante de la caja, que va por delante de su sitio', () => {
+  it('la cara de delante de la caja va por delante de su sitio', () => {
     expect(frontOf({ x: 2, z: 1 }, TANK.footprint, -1)).toEqual({ x: 1.4, z: 1 });
+  });
+
+  it('lo que llega apunta a su carril, a una altura de su modelo (tambien a un avion, que vuela)', () => {
+    expect(aimPoint({ x: 2, z: 1 }, TANK, 0.1)).toEqual({ x: 2, y: 0.45, z: 1.1 });
+    const plane = { ...TANK, stature: { bottom: 2, top: 3 } };
+    expect(aimPoint({ x: 2, z: 1 }, plane, 0).y).toBeCloseTo(2.45);
+  });
+
+  it('lo que falla acaba en el suelo delante de su objetivo, en su carril; a uno que vuela, revienta por delante y por encima', () => {
+    const slot = { x: 2, z: 1 };
+    const ground = missPoint(slot, TANK, -1, 0.1, false);
+    expect([ground.x, ground.y, ground.z].map((value) => value.toFixed(3))).toEqual(['0.900', '0.000', '1.100']);
+    const air = missPoint(slot, TANK, -1, 0.1, true);
+    expect(air.x).toBeLessThan(ground.x);
+    expect(air.y).toBeGreaterThan(aimPoint(slot, TANK, 0.1).y);
+    expect(air.z).toBe(ground.z);
   });
 });

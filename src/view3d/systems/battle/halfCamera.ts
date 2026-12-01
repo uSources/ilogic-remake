@@ -7,7 +7,7 @@
  */
 import type { BattleHalf } from '../../ports/battle';
 import type { CameraPose } from '../../ports/camera';
-import { halfPose, smoothStep } from './battleShots';
+import { halfPose, smoothStep, type HalfView } from './battleShots';
 
 /** Lo que tarda en acercarse del todo con la escena y en adelantarse (o volver) al disparar, en segundos. */
 const SECONDS = { scene: 4.5, lean: 0.4 };
@@ -28,10 +28,11 @@ export class HalfCamera {
   private punch = 0;
   private shake = 0;
 
-  /** `figureHeight`: lo que mide de alto una figura de su escuadra (para mirarla a media altura). */
+  /** `figureHeight`: lo que mide de alto una figura de su escuadra (para mirarla a media altura); `view`: desde donde se filma (las que vuelan, desde abajo). */
   constructor(
     private readonly half: BattleHalf,
     private readonly figureHeight: number,
+    private readonly view: HalfView,
   ) {}
 
   /** Se adelanta hacia el enemigo (mientras su escuadra dispara) o vuelve. */
@@ -59,7 +60,7 @@ export class HalfCamera {
   /** Donde esta ahora: la pose de su mitad, con lo que tiembla. */
   get pose(): CameraPose {
     const progress = smoothStep(Math.min(this.elapsed / SECONDS.scene, 1));
-    const pose = halfPose(this.half, this.figureHeight, { progress, lean: this.lean, punch: smoothStep(this.punch) });
+    const pose = halfPose(this.half, this.figureHeight, this.view, { progress, lean: this.lean, punch: smoothStep(this.punch) });
     const jolt = this.shake * SHAKE.size;
     const { target } = pose;
     return {

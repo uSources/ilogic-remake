@@ -112,8 +112,26 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": ["range", "firesAfterMove", "hitChance"],
+                "required": ["weapon", "range", "firesAfterMove", "hitChance"],
                 "properties": {
+                  "weapon": {
+                    "type": "string",
+                    "enum": [
+                      "rifle",
+                      "pistol",
+                      "machineGun",
+                      "bazooka",
+                      "mortar",
+                      "cannon",
+                      "heavyCannon",
+                      "howitzer",
+                      "flak",
+                      "missile",
+                      "airMissile",
+                      "bomb"
+                    ],
+                    "description": "El arma que lleva: como sale, vuela, se ve y acaba su disparo en la escena de combate (src/view3d/systems/battle/weapons.ts). No cambia las reglas."
+                  },
                   "range": {
                     "type": "array",
                     "items": {

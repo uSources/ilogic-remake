@@ -1,0 +1,12 @@
+ashfox-model 1
+asset air_missile {
+  import "./air_missile/rig.ashfox" as rig;
+  import "./air_missile/paint.ashfox" as paint;
+  import "./air_missile/body.ashfox" as body;
+  export asset air_missile {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

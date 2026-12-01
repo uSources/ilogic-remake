@@ -1,4 +1,4 @@
-// Escribe los .ashfox de los modelos fijos (terreno, decorado y edificios) a partir de descripciones
+// Escribe los .ashfox de los modelos (terreno, decorado, edificios, unidades y disparos) a partir de descripciones
 // cortas (models/*.mjs, un grupo por fichero): cada modelo son cubos con su pintura. Ashfox no coloca
 // solo los trozos de textura de cada cubo (charts): aqui se calculan y se empaquetan en el atlas.
 // Despues, con --export, saca cada GLB a public/assets/models/<grupo>/ (hace falta el CLI de Ashfox:
@@ -13,13 +13,14 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import * as buildings from './models/buildings.mjs';
+import * as shots from './models/shots.mjs';
 import * as terrain from './models/terrain.mjs';
 import * as units from './models/units.mjs';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 /** Cada grupo: sus modelos y la carpeta de sus fuentes (tools/art/ashfox/<grupo>) y de sus GLB. */
-const GROUPS = { terrain: terrain.MODELS, buildings: buildings.MODELS, units: units.MODELS };
-const PAINTS = mergePaints([terrain.PAINTS, buildings.PAINTS, units.PAINTS]);
+const GROUPS = { terrain: terrain.MODELS, buildings: buildings.MODELS, units: units.MODELS, shots: shots.MODELS };
+const PAINTS = mergePaints([terrain.PAINTS, buildings.PAINTS, units.PAINTS, shots.PAINTS]);
 /** Las pinturas de todos los grupos juntas: un nombre repetido con otros colores taparia al otro sin avisar. */
 function mergePaints(groups) {
   const merged = {};

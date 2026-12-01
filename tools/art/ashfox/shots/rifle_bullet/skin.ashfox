@@ -1,0 +1,10 @@
+ashfox-model 1
+module skin {
+  export surface contract Skin {
+    atlas { width = 64px; height = 8px; }
+    chart nose box { width = 4px; height = 2px; coverage = opaque; }
+    chart jacket box { width = 10px; height = 5px; coverage = opaque; }
+    chart tracer box { width = 6px; height = 3px; coverage = opaque; }
+    material = opaque;
+  }
+}

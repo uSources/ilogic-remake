@@ -1,0 +1,14 @@
+ashfox-model 1
+module skin {
+  export surface contract Skin {
+    atlas { width = 64px; height = 32px; }
+    chart warhead box { width = 12px; height = 6px; coverage = opaque; }
+    chart front box { width = 16px; height = 8px; coverage = opaque; }
+    chart band box { width = 12px; height = 6px; coverage = opaque; }
+    chart body box { width = 34px; height = 17px; coverage = opaque; }
+    chart fins_flat box { width = 24px; height = 4px; coverage = opaque; }
+    chart fins_up box { width = 8px; height = 12px; coverage = opaque; }
+    chart nozzle box { width = 8px; height = 4px; coverage = opaque; }
+    material = opaque;
+  }
+}
