@@ -14,6 +14,8 @@ export interface PanelActions {
   side(side: OwnerSide): void;
   play(clip: UnitClip): void;
   repeatFire(on: boolean): void;
+  /** Marcar la boca del arma de cada modelo (de donde salen las balas en la escena de combate). */
+  muzzles(on: boolean): void;
   speed(multiplier: number): void;
   togglePause(): boolean;
   step(): void;
@@ -76,7 +78,7 @@ export class Panel {
     this.root = root;
     this.section('Ver', this.viewButtons(catalog));
     this.section('Lado', this.sideRow());
-    this.section('Animacion', this.clipRow(), this.fireRepeat());
+    this.section('Animacion', this.clipRow(), this.fireRepeat(), this.muzzleToggle());
     this.section('Tiempo', this.speedRow(), this.pauseRow());
     this.section(
       'Torreta',
@@ -142,6 +144,10 @@ export class Panel {
     return checkbox('Repetir el disparo', false, (on) => this.actions.repeatFire(on));
   }
 
+  private muzzleToggle(): HTMLElement {
+    return checkbox('Ver las bocas del arma', false, (on) => this.actions.muzzles(on));
+  }
+
   private speedRow(): HTMLElement {
     return this.slider('Velocidad', 0.05, 2, 1, '×', (value) => this.actions.speed(value), 0.05);
   }
@@ -198,7 +204,7 @@ export class Panel {
 }
 
 /** El texto de los detalles: que es, cuanto mide y sus animaciones. */
-function detailsText({ entry, clips, size, hasTurret }: ModelDetails): string {
+function detailsText({ entry, clips, size, hasTurret, muzzles }: ModelDetails): string {
   const measures = [size.x, size.y, size.z].map((value) => `${value.toFixed(2)} (${Math.round(value * 16)})`).join(' × ');
   const animations = clips.map((clip) => `${clip.name} ${clip.seconds.toFixed(2)} s`).join(', ') || 'ninguna';
   const file = `${entry.kind === 'unit' ? 'units' : 'buildings'}/${entry.id.toLowerCase()}_*.glb`;
@@ -208,6 +214,7 @@ function detailsText({ entry, clips, size, hasTurret }: ModelDetails): string {
     `Mide (ancho × alto × fondo, casillas y unidades de Ashfox): ${measures}`,
     `Animaciones: ${animations}`,
     `Torreta: ${hasTurret ? 'si' : 'no'}`,
+    `Bocas del arma: ${muzzles || 'no'}`,
   ].join('\n');
 }
 

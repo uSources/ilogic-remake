@@ -17,6 +17,9 @@ export const LIFE_PER_FIGURE = MAX_LIFE / 10;
 /** Las figuras de una unidad con `life` de vida. */
 export const figuresOf = (life: number): number => Math.max(0, Math.ceil(life / LIFE_PER_FIGURE));
 
+/** Las figuras de una escuadra entera (con toda la vida). */
+export const FULL_SQUAD = figuresOf(MAX_LIFE);
+
 type AttackEvent = Extract<GameEvent, { kind: 'attack' }>;
 
 /** Lo que hace falta saber para el guion: de que lado es cada equipo y el nombre de cada clase de unidad. */

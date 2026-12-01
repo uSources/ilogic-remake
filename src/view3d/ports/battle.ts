@@ -72,6 +72,8 @@ export interface BattleHud {
 
 /** Lo que suena en la escena, por clase de unidad (sus disparos, sus golpes y su caida). */
 export interface BattleSounds {
+  /** Una escuadra entra en su escenario: sus pasos (por el suelo de su casilla) o su motor. */
+  enter(fighter: BattleFighter): void;
   shot(unitType: string): void;
   hit(unitType: string, damage: number): void;
   fall(unitType: string): void;

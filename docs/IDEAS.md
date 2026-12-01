@@ -32,6 +32,11 @@ ya hace la vista 3D: al portar cada cosa, añadir su fila (`src/i18n/*/help.ts`)
     la mitad de atrás de la casilla, para que la unidad de encima quede delante sin tener que
     encogerlos ni moverlos a una esquina (ahora lo hace `sharedTile.ts`). Para cuando se retoquen los
     modelos; no corre prisa (`docs/ESTETICA.md`, «Tamaños en el tablero»).
+37. **La boca del arma también en el tablero.** La escena de combate ya saca cada bala del nodo
+    `muzzle` de su modelo (`engine/battle/bullets.ts`); en el tablero el disparo sigue saliendo de un
+    punto fijo encima de la pieza (`muzzleOf` en `engine/fx/spots.ts`). Se dejó para luego porque en
+    el tablero las piezas se ven pequeñas y no se nota, y con la escena de combate activada casi no se
+    ve ese disparo; sería que `muzzleOf` buscara ese nodo en el modelo de la pieza.
 
 ## Vida en los biomas
 

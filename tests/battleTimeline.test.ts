@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+import type { BattleBlow, BattleFighter, BattleScript } from '../src/view3d/ports/battle';
+import type { FigureShape } from '../src/view3d/systems/battle/battleFire';
+import { figuresOf } from '../src/view3d/systems/battle/battleScript';
+import { battleSteps, type BattleStepOf } from '../src/view3d/systems/battle/battleTimeline';
+import { HalfCamera } from '../src/view3d/systems/battle/halfCamera';
+
+const TANK: FigureShape = {
+  footprint: { ahead: 0.1, aside: 0, halfLength: 0.5, halfWidth: 0.43 },
+  muzzles: [
+    { ahead: 0.6, aside: 0.11 },
+    { ahead: 0.6, aside: -0.11 },
+  ],
+};
+const SOLDIER: FigureShape = {
+  footprint: { ahead: 0.21, aside: 0, halfLength: 0.5, halfWidth: 0.325 },
+  muzzles: [{ ahead: 0.69, aside: -0.19 }],
+};
+
+function fighterOf(unitType: string, life: number): BattleFighter {
+  return { uid: 1, unitType, side: 'own', name: unitType, at: null, lifeBefore: life, figures: figuresOf(life) };
+}
+
+function blowOf(from: BattleBlow['from'], lifeBefore: number, lifeAfter: number, critical: BattleBlow['critical'] = null): BattleBlow {
+  return { from, damage: lifeBefore - lifeAfter, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical };
+}
+
+/** Un tanque entero ataca a un soldado entero (le deja con 55) y el soldado responde con un critico. */
+const SCRIPT: BattleScript = {
+  left: fighterOf('Tank', 100),
+  right: fighterOf('Soldier', 100),
+  blows: [blowOf('left', 100, 55), blowOf('right', 100, 90, 'pincer')],
+};
+const STEPS = battleSteps(SCRIPT, { left: TANK, right: SOLDIER });
+const volleys = STEPS.filter((step): step is BattleStepOf<'volley'> => step.kind === 'volley');
+const reactions = STEPS.filter((step): step is BattleStepOf<'react'> => step.kind === 'react');
+
+describe('la escena de combate: sus pasos', () => {
+  it('se abre, cada golpe (se adelanta la camara de quien dispara, disparos, vuelve, llega, reaccionan), y se cierra', () => {
+    expect(STEPS.map((step) => step.kind)).toEqual([
+      'open',
+      'wait',
+      ...['lean', 'volley', 'lean', 'hit', 'react', 'wait'],
+      ...['lean', 'volley', 'lean', 'hit', 'freeze', 'react', 'wait'],
+      'wait',
+      'close',
+    ]);
+  });
+
+  it('la camara que se adelanta es la de quien dispara, y el golpe llega a la otra mitad', () => {
+    const halves = STEPS.flatMap((step) => (step.kind === 'lean' || step.kind === 'hit' ? [`${step.kind}:${step.half}`] : []));
+    expect(halves).toEqual(['lean:left', 'lean:left', 'hit:right', 'lean:right', 'lean:right', 'hit:left']);
+  });
+
+  it('solo un critico para la escena', () => {
+    const calm = battleSteps({ ...SCRIPT, blows: [blowOf('left', 100, 55)] }, { left: TANK, right: SOLDIER });
+    expect(calm.some((step) => step.kind === 'freeze')).toBe(false);
+  });
+
+  it('cada golpe dispara con las figuras que le quedan: el soldado responde con las 6 que aguantan', () => {
+    expect(volleys.map((volley) => volley.shots.length)).toEqual([10, 6]);
+    expect(volleys[0]!.shots[0]!.bullets).toHaveLength(2);
+    expect(volleys[1]!.shots[0]!.bullets).toHaveLength(1);
+  });
+
+  it('y reaccionan las que pierden vida: caen 4 soldados y se sacude 1; del tanque (de 100 a 90), cae el ultimo', () => {
+    expect(reactions.map((step) => step.reactions)).toEqual([
+      { falling: [6, 7, 8, 9], flinching: [5] },
+      { falling: [9], flinching: [] },
+    ]);
+  });
+});
+
+describe('la escena de combate: la camara de cada mitad', () => {
+  /** Una camara de la mitad izquierda, tras `seconds` y lo que se le pida antes. */
+  function cameraAfter(seconds: number, before: (camera: HalfCamera) => void = () => undefined): HalfCamera {
+    const camera = new HalfCamera('left', 1);
+    before(camera);
+    camera.update(seconds);
+    return camera;
+  }
+
+  it('se acerca despacio mientras dura la escena', () => {
+    expect(cameraAfter(5).pose.distance).toBeLessThan(cameraAfter(0).pose.distance);
+  });
+
+  it('se adelanta hacia el enemigo mientras su escuadra dispara y luego vuelve', () => {
+    const leaning = cameraAfter(1, (camera) => camera.leanTowardEnemy(true));
+    expect(leaning.pose.target.x).toBeGreaterThan(cameraAfter(1).pose.target.x);
+    leaning.leanTowardEnemy(false);
+    leaning.update(1);
+    expect(leaning.pose.target.x).toBeCloseTo(cameraAfter(2).pose.target.x);
+  });
+
+  it('al recibir se acerca de golpe y se le pasa; solo con un critico tiembla', () => {
+    const calm = cameraAfter(0.05);
+    const hit = cameraAfter(0.05, (camera) => camera.takeHit(false));
+    const critical = cameraAfter(0.05, (camera) => camera.takeHit(true));
+    expect(hit.pose.distance).toBeLessThan(calm.pose.distance);
+    expect(hit.pose.target).toEqual(calm.pose.target);
+    expect(critical.pose.target).not.toEqual(calm.pose.target);
+    hit.update(3);
+    expect(hit.pose.distance).toBeCloseTo(cameraAfter(3.05).pose.distance);
+  });
+});

@@ -7,6 +7,18 @@ Lo que va antes de `<!-- en -->` sale con el juego en español; lo de después, 
 Este fichero va dentro del juego (por si no hay conexión) y `npm run release` lo publica como
 Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas al día.
 
+## [Sin publicar]
+
+### Novedades
+- **Balas de verdad en las escenas de combate**: cada figura dispara desde la boca de su arma (las de dos cañones, por los dos) y cada bala va a una figura que pierde vida; si hay más tocadas que tiradores, disparan otra ronda. Las escuadras forman en dos filas al tresbolillo, cada figura en su carril, así que ninguna bala atraviesa a los suyos, y se paran donde tocan a su objetivo. Al empezar, cada figura llega a su sitio, y al recibir solo reaccionan las que pierden vida: caen o se sacuden.
+- **La cámara ya no se acerca a las escuadras pequeñas**: encuadra siempre una escuadra entera, así que con pocas figuras se ve que quedan pocas.
+
+<!-- en -->
+
+### New
+- **Real bullets in battle scenes**: every figure fires from the muzzle of its weapon (twin guns, from both) and every bullet goes to a figure that loses life; if more are hit than there are shooters, they fire another round. Squads line up in two staggered rows, each figure in its own lane, so no bullet goes through a teammate, and bullets stop where they touch their target. At the start each figure moves into place, and when hit only the ones that lose life react: they fall or shake.
+- **The camera no longer zooms in on small squads**: it always frames a full squad, so you can see when only a few figures are left.
+
 ## [0.20.0] - 2026-11-30 — Escenas de combate y el daño firme
 
 ### Cambios de juego

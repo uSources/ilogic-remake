@@ -6,6 +6,11 @@
  */
 import type { BattleHalf } from '../../ports/battle';
 import type { CameraPose } from '../../ports/camera';
+import type { FigureShape } from './battleFire';
+import { FULL_SQUAD } from './battleScript';
+
+/** Una curva de 0 a 1 que arranca y frena suave (lo que se ha hecho de algo, de 0 a 1). */
+export const smoothStep = (progress: number): number => progress * progress * (3 - 2 * progress);
 
 /** Una figura de la escuadra: su sitio en el suelo de su escenario (x hacia el enemigo, z hacia la camara). */
 export interface SquadSlot {
@@ -14,29 +19,80 @@ export interface SquadSlot {
 }
 
 /**
- * La escuadra: filas de cuatro a lo largo de la linea del ataque (asi no se tapan), una detras de otra
- * hacia el fondo y corridas media figura una si y otra no. La primera fila, la de delante (caen las de
- * atras). Las distancias, por lo que mide la figura por el suelo (un soldado, menos que un tanque).
+ * La escuadra: dos filas de cara al enemigo, al tresbolillo. Cada figura va en su carril (una franja
+ * del suelo a lo largo de la linea del ataque), una si y otra no en la fila de delante y en la de
+ * detras: asi ninguna tiene a otra delante y todas disparan rectas. Los carriles van lo justo de
+ * juntos para que la bala de uno pase al lado de las figuras de los de al lado (que, por eso, van en
+ * la otra fila: si no, se pisarian). Lo que se aparta la bala (por lo ancha que es la figura) y lo que
+ * queda entre una fila y la otra (por lo larga que es).
  */
-const SQUAD = { columns: 4, gap: 1.15, rowGap: 1.05, rowShift: 0.5 };
+const SQUAD = { laneClearance: 0.25, rankGap: 0.15 };
 
-/** Donde va cada una de las `count` figuras de una escuadra de figuras de `size`, mirando hacia `facing` (1: +x). */
-export function squadSlots(count: number, size: number, facing: 1 | -1): SquadSlot[] {
-  const rows = Math.ceil(count / SQUAD.columns);
+/** Lo que va de un carril al de al lado y de la fila de delante a la de detras, para figuras de esa forma. */
+export function squadSpacing(shape: FigureShape): { lane: number; rank: number } {
+  const { footprint, muzzles } = shape;
+  const widestMuzzle = Math.max(0, ...muzzles.map((muzzle) => Math.abs(muzzle.aside)));
+  return {
+    lane: footprint.halfWidth * (1 + SQUAD.laneClearance) + Math.abs(footprint.aside) + widestMuzzle,
+    rank: footprint.halfLength * 2 * (1 + SQUAD.rankGap),
+  };
+}
+
+/** Donde va cada una de las `count` figuras de una escuadra de figuras de esa forma, mirando hacia `facing` (1: +x). La primera, la mas cerca de la camara (caen las del fondo). */
+export function squadSlots(count: number, shape: FigureShape, facing: 1 | -1): SquadSlot[] {
+  const { lane, rank } = squadSpacing(shape);
+  const ranks = Math.min(count, 2);
   return Array.from({ length: count }, (_, index) => {
-    const row = Math.floor(index / SQUAD.columns);
-    const inRow = Math.min(count - row * SQUAD.columns, SQUAD.columns);
-    const along = ((index % SQUAD.columns) - (inRow - 1) / 2 + (row % 2) * SQUAD.rowShift) * SQUAD.gap * size;
-    const back = (row - (rows - 1) / 2) * SQUAD.rowGap * size;
-    return { x: along * facing, z: -back };
+    const isBehind = index % 2 === 1;
+    const along = (ranks - 1) * (isBehind ? -rank / 2 : rank / 2);
+    return { x: along * facing, z: ((count - 1) / 2 - index) * lane };
   });
 }
 
-/** Lo que ocupa una escuadra por el suelo (de punta a punta), para encuadrarla. */
-export function squadWidth(slots: readonly SquadSlot[], size: number): number {
-  if (slots.length === 0) return size;
-  const xs = slots.map((slot) => slot.x);
-  return Math.max(...xs) - Math.min(...xs) + size;
+/**
+ * Lo que encuadra siempre la camara de cada mitad, de lado a lado: una escuadra entera de la unidad
+ * mas ancha (10 cazas, que miden 7,2 vistos por la camara, `squadWidth`). Es igual en todas las
+ * escenas, tenga la escuadra las figuras que tenga y sea de lo que sea: cada unidad se ve a su tamaño
+ * frente a las demas (un soldado, mas pequeño que un tanque) y, si le quedan pocas, se ven pocas, con
+ * sitio vacio alrededor. Si llega una unidad mas ancha, se sube.
+ */
+export const FRAME_WIDTH = 7.3;
+
+/** De donde sale una figura al entrar (detras de su sitio, en su carril) y cuanto espera para echar a andar (segundos). */
+export interface SlotEntrance {
+  readonly from: SquadSlot;
+  readonly delay: number;
+}
+
+/**
+ * La entrada de la escuadra al abrirse la escena: cada figura llega a su sitio por su carril, desde
+ * detras (lejos del enemigo) y frenando. Echan a andar de la mas cercana a la camara a la del fondo y
+ * las de la fila de detras un poco despues que las de al lado de delante: asi van siempre detras de
+ * ellas y nunca se pisan. Lo lejos que salen, por lo ancho que encuadra la camara (que entren desde el
+ * borde); los tiempos, en segundos.
+ */
+const ENTRANCE = { reach: 1, extra: 2, stagger: 0.04, rankDelay: 0.1, walk: 0.7 };
+
+/** Como entra cada figura de la escuadra (en el orden de `slots`), que mira hacia `facing`. */
+export function squadEntrance(slots: readonly SquadSlot[], facing: 1 | -1): SlotEntrance[] {
+  const distance = FRAME_WIDTH * ENTRANCE.reach + ENTRANCE.extra;
+  const front = Math.max(...slots.map((slot) => facing * slot.x));
+  return slots.map((slot, index) => ({
+    from: { x: slot.x - facing * distance, z: slot.z },
+    delay: index * ENTRANCE.stagger + (facing * slot.x < front ? ENTRANCE.rankDelay : 0),
+  }));
+}
+
+/** Lo que dura la entrada entera, hasta que llega la ultima. */
+export const entranceSeconds = (entrances: readonly SlotEntrance[]): number =>
+  Math.max(0, ...entrances.map((entrance) => entrance.delay)) + ENTRANCE.walk;
+
+/** Donde va una figura `elapsed` segundos despues de empezar la entrada (frenando al llegar) y si ya esta en su sitio, `slot`. */
+export function enteringAt(slot: SquadSlot, entrance: SlotEntrance, elapsed: number): { at: SquadSlot; arrived: boolean } {
+  const progress = Math.max((elapsed - entrance.delay) / ENTRANCE.walk, 0);
+  if (progress >= 1) return { at: slot, arrived: true };
+  const braking = 1 - (1 - progress) ** 3;
+  return { at: { x: entrance.from.x + (slot.x - entrance.from.x) * braking, z: slot.z }, arrived: false };
 }
 
 /** La camara de cada mitad. */
@@ -46,7 +102,7 @@ export const HALF_CAMERA = {
   /** Lo que gira mas mientras dura la escena (un paseo lento). */
   drift: 0.06,
   pitch: 0.6,
-  /** La distancia por cada casilla de ancho de la escuadra, y lo que se le suma (de lejos y ya cerca). */
+  /** La distancia por cada casilla de ancho de lo que encuadra (`FRAME_WIDTH`), y lo que se le suma (de lejos y ya cerca). */
   perWidth: 2.3,
   farExtra: 6.5,
   nearExtra: 4.8,
@@ -58,6 +114,33 @@ export const HALF_CAMERA = {
   leanAhead: 0.8,
 } as const;
 
+/**
+ * Lo que ocupa una escuadra de lado a lado vista desde la camara de su mitad (de punta a punta, con lo
+ * que mide una figura): la camara la mira en tres cuartos, asi que cuentan lo largo y lo hondo.
+ */
+export function squadWidth(slots: readonly SquadSlot[], size: number, facing: 1 | -1): number {
+  if (slots.length === 0) return size;
+  const yaw = facing * HALF_CAMERA.turn;
+  const across = slots.map((slot) => slot.x * Math.cos(yaw) - slot.z * Math.sin(yaw));
+  return Math.max(...across) - Math.min(...across) + size;
+}
+
+/** El suelo que ocupa una escuadra: de ancho (como lo ve la camara) y de fondo (por z). */
+export interface SquadGround {
+  readonly width: number;
+  readonly depth: number;
+}
+
+/**
+ * El suelo de una escuadra entera de figuras de esa forma (y `size` de grandes), que el escenario deja
+ * sin decorado: el mismo hueco tenga las figuras que tenga, asi que las que faltan se notan.
+ */
+export function fullSquadGround(shape: FigureShape, size: number, facing: 1 | -1): SquadGround {
+  const slots = squadSlots(FULL_SQUAD, shape, facing);
+  const deepest = Math.max(...slots.map((slot) => Math.abs(slot.z)));
+  return { width: squadWidth(slots, size, facing), depth: deepest * 2 + size };
+}
+
 /** Como esta ahora la camara de una mitad: lo avanzada que va la escena (0 a 1), lo que mira hacia el enemigo y el golpe que acaba de recibir. */
 export interface HalfFraming {
   readonly progress: number;
@@ -68,11 +151,11 @@ export interface HalfFraming {
 /** De que lado mira la escuadra de esa mitad: la de la izquierda, hacia la derecha (+x). */
 export const facingOf = (half: BattleHalf): 1 | -1 => (half === 'left' ? 1 : -1);
 
-/** La pose de la camara de una mitad, para una escuadra de `width` de ancho y figuras de `height` de alto. */
-export function halfPose(half: BattleHalf, width: number, height: number, framing: HalfFraming): CameraPose {
+/** La pose de la camara de una mitad, con figuras de `height` de alto: encuadra siempre lo mismo (`FRAME_WIDTH`). */
+export function halfPose(half: BattleHalf, height: number, framing: HalfFraming): CameraPose {
   const facing = facingOf(half);
   const extra = HALF_CAMERA.farExtra + (HALF_CAMERA.nearExtra - HALF_CAMERA.farExtra) * framing.progress;
-  const distance = width * HALF_CAMERA.perWidth + extra - framing.punch * HALF_CAMERA.punch - framing.lean * HALF_CAMERA.push;
+  const distance = FRAME_WIDTH * HALF_CAMERA.perWidth + extra - framing.punch * HALF_CAMERA.punch - framing.lean * HALF_CAMERA.push;
   return {
     target: { x: facing * framing.lean * HALF_CAMERA.leanAhead, y: height * HALF_CAMERA.lookHeight, z: 0 },
     distance,

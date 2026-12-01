@@ -6,6 +6,7 @@
 //
 //   node tools/art/ashfox/generate.mjs            escribe los .ashfox
 //   node tools/art/ashfox/generate.mjs --export   y exporta los GLB (ASHFOX=<ruta del ejecutable>)
+//   node tools/art/ashfox/generate.mjs --muzzles  solo pone las bocas de las armas en los GLB que ya hay (sin Ashfox)
 //   ... --only soldier_blue                        solo ese modelo (o varios, separados por comas)
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -183,12 +184,14 @@ ${tracks.join('\n')}
   }`;
 }
 
-/** Cada cubo cuelga de un hueso que existe (si no, Ashfox dejaria su textura sin usar y no diria por que). */
+/** Cada cubo cuelga de un hueso que existe (si no, Ashfox dejaria su textura sin usar y no diria por que), y la boca del arma tambien. */
 function checkBones(name, model) {
   const names = new Set(bonesOf(model).map((bone) => bone.name));
   for (const cube of model.cubes)
     if (!names.has(cube.bone ?? 'body'))
       throw new Error(`${name}: el cubo ${cube.name} cuelga de ${cube.bone ?? 'body'}, que no es un hueso del modelo`);
+  for (const muzzle of model.muzzles ?? [])
+    if (!names.has(muzzle.bone)) throw new Error(`${name}: una boca del arma cuelga de ${muzzle.bone}, que no es un hueso del modelo`);
 }
 
 /** El modulo del esqueleto: huesos y animaciones. */
@@ -311,12 +314,15 @@ const detailOf = (model) => model.detail ?? 1;
 
 const GLB_HEADER = 12;
 const CHUNK_HEADER = 8;
-/** Cambia la escala del nodo raiz de la escena de un GLB (el JSON va relleno con espacios hasta multiplo de 4). */
-function scaleGlbRoot(path, scale) {
+/** Unidades del modelo por unidad del GLB (la `density` de cada modelo, en entrySource). */
+const DENSITY = 16;
+
+/** Lee el JSON de un GLB, lo cambia con `edit` y lo vuelve a escribir (relleno con espacios hasta multiplo de 4). */
+function editGlb(path, edit) {
   const glb = readFileSync(path);
   const jsonLength = glb.readUInt32LE(GLB_HEADER);
   const gltf = JSON.parse(glb.subarray(GLB_HEADER + CHUNK_HEADER, GLB_HEADER + CHUNK_HEADER + jsonLength).toString());
-  for (const node of gltf.scenes[gltf.scene ?? 0].nodes) gltf.nodes[node].scale = [scale, scale, scale];
+  edit(gltf);
   const text = JSON.stringify(gltf);
   const json = Buffer.from(text.padEnd(Math.ceil(text.length / 4) * 4, ' '));
   const rest = glb.subarray(GLB_HEADER + CHUNK_HEADER + jsonLength);
@@ -328,7 +334,55 @@ function scaleGlbRoot(path, scale) {
   writeFileSync(path, Buffer.concat([header, json, rest]));
 }
 
-/** Exporta cada modelo a su GLB (Ashfox no sobrescribe: se borra antes), encogido si va con mas detalle. */
+/** Encoge el modelo: la escala de los nodos raiz de la escena. */
+function scaleRoot(gltf, scale) {
+  for (const node of gltf.scenes[gltf.scene ?? 0].nodes) gltf.nodes[node].scale = [scale, scale, scale];
+}
+
+/**
+ * Cuelga del hueso de cada boca del arma un nodo vacio (`muzzle`, `muzzle_2`...) en su punto. Si ya
+ * estaba se reutiliza (se pueden volver a poner sin exportar); uno nuevo va al final, para no mover los
+ * indices de los que ya hay, que son los que nombran las animaciones.
+ */
+function placeMuzzleNodes(gltf, model) {
+  model.muzzles.forEach(({ bone, at }, muzzle) => {
+    const parent = gltf.nodes.find((node) => node.name === bone);
+    if (!parent) throw new Error(`El GLB no tiene el hueso ${bone} de la boca del arma`);
+    const pivot = pivotOf(bonesOf(model), bone);
+    const name = units.muzzleNodeName(muzzle);
+    const index = nodeIndexOf(gltf, name);
+    gltf.nodes[index] = { name, translation: at.map((value, axis) => tidy((value - pivot[axis]) / DENSITY)) };
+    detachNode(gltf, index);
+    parent.children = [...(parent.children ?? []), index];
+  });
+}
+
+/** Donde esta (o ira, al final) el nodo con ese nombre. */
+function nodeIndexOf(gltf, name) {
+  const found = gltf.nodes.findIndex((node) => node.name === name);
+  return found >= 0 ? found : gltf.nodes.length;
+}
+
+/** Quita el nodo de los hijos de quien lo tenga (glTF no admite listas de hijos vacias). */
+function detachNode(gltf, index) {
+  for (const node of gltf.nodes) {
+    if (!node.children?.includes(index)) continue;
+    node.children = node.children.filter((child) => child !== index);
+    if (node.children.length === 0) delete node.children;
+  }
+}
+
+const isArmed = (model) => (model.muzzles?.length ?? 0) > 0;
+
+/** Lo que Ashfox no hace y se hace en el GLB exportado: encoger los modelos con detalle y poner las bocas de las armas. */
+function finishGlb(gltf, model) {
+  if (detailOf(model) !== 1) scaleRoot(gltf, 1 / detailOf(model));
+  if (isArmed(model)) placeMuzzleNodes(gltf, model);
+}
+
+const needsFinishing = (model) => detailOf(model) !== 1 || isArmed(model);
+
+/** Exporta cada modelo a su GLB (Ashfox no sobrescribe: se borra antes), encogido si va con mas detalle y con las bocas de sus armas. */
 function exportModels(group, models) {
   const ashfox = process.env.ASHFOX ?? 'ashfox';
   mkdirSync(outputOf(group), { recursive: true });
@@ -337,9 +391,19 @@ function exportModels(group, models) {
     rmSync(output, { force: true });
     const input = join(sourcesOf(group), `${name}.ashfox`);
     execFileSync(ashfox, ['export', input, '--output', output], { stdio: ['ignore', 'ignore', 'inherit'] });
-    if (detailOf(model) !== 1) scaleGlbRoot(output, 1 / detailOf(model));
+    if (needsFinishing(model)) editGlb(output, (gltf) => finishGlb(gltf, model));
   }
   console.log(`${group}: ${Object.keys(models).length} GLB`);
+}
+
+/** Solo pone las bocas de las armas en los GLB que ya hay, sin Ashfox: para moverlas sin volver a exportar. */
+function placeMuzzles(group, models) {
+  const armed = Object.entries(models).filter(([, model]) => isArmed(model));
+  for (const [name, model] of armed) {
+    checkBones(name, model);
+    editGlb(join(outputOf(group), `${name}.glb`), (gltf) => placeMuzzleNodes(gltf, model));
+  }
+  console.log(`${group}: ${armed.length} GLB con las bocas de sus armas`);
 }
 
 /** Los modelos pedidos con --only (todos si no se pide ninguno). */
@@ -353,6 +417,10 @@ function chosen(models) {
 for (const [group, allModels] of Object.entries(GROUPS)) {
   const models = chosen(allModels);
   if (Object.keys(models).length === 0) continue;
+  if (process.argv.includes('--muzzles')) {
+    placeMuzzles(group, models);
+    continue;
+  }
   writeSources(group, models);
   if (process.argv.includes('--export')) exportModels(group, models);
 }

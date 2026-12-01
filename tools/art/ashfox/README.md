@@ -35,6 +35,7 @@ Desde la raiz del juego:
 node tools/art/ashfox/generate.mjs                                                       # escribe los .ashfox
 ASHFOX=<carpeta>/node_modules/.bin/ashfox node tools/art/ashfox/generate.mjs --export    # y los GLB
 ASHFOX=... node tools/art/ashfox/generate.mjs --export --only soldier_blue,soldier_red   # solo esos
+node tools/art/ashfox/generate.mjs --muzzles                                             # solo las bocas del arma en los GLB que hay
 ```
 
 Cada modelo sale repartido en modulos: `<grupo>/<nombre>.ashfox` importa los de `<grupo>/<nombre>/`
@@ -47,6 +48,14 @@ Ashfox pone siempre un pixel de textura por unidad (16 por casilla, la mitad que
 por lado; al exportarlo, el generador encoge su hueso raiz a la mitad en el GLB y el juego lo ve del
 tamaño de siempre. Por eso esos modelos se exportan con el generador (`--only`), no con
 `ashfox export` a mano. El soldado (`trooper` en `models/units.mjs`) es el primero asi.
+
+Cada unidad que ataca lleva tambien las bocas de su arma: un nodo vacio `muzzle` en el GLB (y
+`muzzle_2` si tiene dos cañones: el tanque, el antiaereo y el caza), colgado del hueso del arma (asi va
+con la torreta, el cañon y la animacion `fire`), de donde salen las balas de la escena de combate: una
+por boca en cada disparo (el daño es el de una). Se eligen en `MUZZLES` (`models/units.mjs`): los cubos
+del arma, en orden, y la cara por la que sale (de frente, salvo el mortero, por arriba). El generador
+los pone en el JSON del GLB al exportar (con el nombre que da `muzzleNodeName`, el mismo que busca el juego) y, con `--muzzles`, en los GLB que ya hay sin pasar por Ashfox
+(respeta `--only`). En el playground, «Ver las bocas del arma» las marca en cada modelo.
 
 Lo que Ashfox exige (el generador ya lo cumple o avisa):
 

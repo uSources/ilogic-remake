@@ -21,6 +21,22 @@ const BADGE_HEIGHT = 0.7;
 const BADGE_GAP = 0.12;
 /** Vueltas por segundo del rotor de los helicopteros. */
 export const ROTOR_SPEED = 14;
+/**
+ * Los nodos vacios de las bocas del arma en los GLB de las unidades que atacan, en orden (los nombra
+ * asi `muzzleNodeName` de tools/art/ashfox/models/units.mjs): `muzzle` y, si tiene mas cañones, `muzzle_2`...
+ */
+const muzzleNodeName = (index: number): string => (index === 0 ? 'muzzle' : `muzzle_${index + 1}`);
+
+/** Las bocas del arma de un modelo, en orden (ninguna, si no las tiene: uno de bloques o uno que no ataca). */
+export function muzzlesOf(object: THREE.Object3D): THREE.Object3D[] {
+  const muzzles: THREE.Object3D[] = [];
+  let next = object.getObjectByName(muzzleNodeName(0));
+  while (next) {
+    muzzles.push(next);
+    next = object.getObjectByName(muzzleNodeName(muzzles.length));
+  }
+  return muzzles;
+}
 
 export interface UnitPiece {
   readonly uid: number;
@@ -61,11 +77,13 @@ interface UnitModel {
   glb: GlbUnit | null;
 }
 
-/** Una unidad suelta, sin marcas: su objeto, su modelo GLB (si lo tiene) y su rotor (si lo tiene). */
+/** Una unidad suelta, sin marcas: su objeto, su modelo GLB (si lo tiene), su rotor y las bocas de su arma (si los tiene). */
 export interface UnitFigure {
   object: THREE.Group;
   glb: GlbUnit | null;
   rotor: THREE.Object3D | null;
+  /** Los nodos de donde salen sus disparos, uno por cañon (`muzzlesOf`): van con la torreta y el cañon. */
+  muzzles: THREE.Object3D[];
 }
 
 function unitModel(look: Pick<UnitLook, 'type' | 'side' | 'modelSize'>, glbModels: GlbLibrary): UnitModel {
@@ -86,7 +104,7 @@ function unitModel(look: Pick<UnitLook, 'type' | 'side' | 'modelSize'>, glbModel
 /** Una figura suelta de esa unidad, sin marcas encima (la escena de combate): su objeto, su GLB y su rotor. */
 export function unitFigure(type: string, side: UnitLook['side'], glbModels: GlbLibrary): UnitFigure {
   const { object, glb } = unitModel({ type, side, modelSize: 1 }, glbModels);
-  return { object, glb, rotor: object.getObjectByName('rotor') ?? null };
+  return { object, glb, rotor: object.getObjectByName('rotor') ?? null, muzzles: muzzlesOf(object) };
 }
 
 /** Una pieza nueva para esa unidad, empezando a aparecer. */

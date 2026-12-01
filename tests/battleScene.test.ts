@@ -3,11 +3,22 @@ import { newUnit } from '@core/measure';
 import type { GameEventOf } from '@core/model';
 import { seededRng } from '@core/util/random';
 import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
-import { battleScriptOf, figuresOf, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
+import { battleScriptOf, figuresOf, FULL_SQUAD, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
 import type { BattleScenes } from '../src/settings';
 import { splitLayout } from '../src/view3d/engine/battle/splitComposite';
-import { facingOf, halfPose, squadSlots, squadWidth } from '../src/view3d/systems/battle/battleShots';
+import {
+  enteringAt,
+  entranceSeconds,
+  facingOf,
+  FRAME_WIDTH,
+  fullSquadGround,
+  halfPose,
+  squadEntrance,
+  squadSlots,
+  squadWidth,
+} from '../src/view3d/systems/battle/battleShots';
+import type { FigureShape } from '../src/view3d/systems/battle/battleFire';
 import { blankState, diceFrom, ENEMY, fight, PLAYER, unitTypeNamed } from './helpers';
 
 const SHOOTER = 1;
@@ -92,26 +103,70 @@ describe('la escena de combate: cuando sale', () => {
   });
 });
 
+/** Una figura cualquiera (en lo que mide): su caja, centrada, y la boca del arma delante. */
+const SHAPE: FigureShape = { footprint: { ahead: 0, aside: 0, halfLength: 0.5, halfWidth: 0.4 }, muzzles: [{ ahead: 0.5, aside: 0 }] };
+
 describe('la escena de combate: como se filma', () => {
-  it('la escuadra va en filas de cuatro a lo largo de la linea del ataque; la primera, la de delante', () => {
-    const slots = squadSlots(10, 1, 1);
+  it('la escuadra va en dos filas al tresbolillo, cada figura en su carril; la primera, la mas cerca de la camara', () => {
+    const slots = squadSlots(10, SHAPE, 1);
     expect(slots).toHaveLength(10);
-    expect(slots[0]!.z).toBeGreaterThan(slots[4]!.z);
-    expect(slots[4]!.z).toBeGreaterThan(slots[8]!.z);
-    expect(new Set(slots.slice(0, 4).map((slot) => slot.z)).size).toBe(1);
+    slots.slice(1).forEach((slot, index) => expect(slot.z).toBeLessThan(slots[index]!.z));
+    expect(new Set(slots.map((slot) => slot.x)).size).toBe(2);
+    expect(slots[0]!.x).toBeGreaterThan(slots[1]!.x);
+    expect(slots[2]!.x).toBe(slots[0]!.x);
     // La de la derecha mira al otro lado: la misma escuadra, de espejo.
-    squadSlots(10, 1, -1).forEach((mirrored, index) => expect(mirrored.x + slots[index]!.x).toBeCloseTo(0));
+    squadSlots(10, SHAPE, -1).forEach((mirrored, index) => expect(mirrored.x + slots[index]!.x).toBeCloseTo(0));
+    expect(squadSlots(1, SHAPE, 1)).toEqual([{ x: 0, z: 0 }]);
   });
 
-  it('el ancho de la escuadra es de punta a punta, con lo que mide una figura', () => {
-    expect(squadWidth(squadSlots(1, 1, 1), 1)).toBe(1);
-    expect(squadWidth(squadSlots(4, 1, 1), 1)).toBeCloseTo(3 * 1.15 + 1);
+  it('al abrirse la escena, cada figura entra por su carril desde detras y acaba en su sitio', () => {
+    for (const facing of [1, -1] as const) {
+      const slots = squadSlots(10, SHAPE, facing);
+      const entrances = squadEntrance(slots, facing);
+      entrances.forEach((entrance, index) => {
+        expect(entrance.from.z).toBe(slots[index]!.z);
+        expect(facing * (entrance.from.x - slots[index]!.x)).toBeLessThan(0);
+        expect(enteringAt(slots[index]!, entrance, entranceSeconds(entrances))).toEqual({ at: slots[index], arrived: true });
+      });
+      expect(entrances[0]!.delay).toBe(0);
+    }
+  });
+
+  it('y, mientras entran, ninguna pisa a otra (las de detras van siempre detras de las de al lado)', () => {
+    const { halfLength, halfWidth } = SHAPE.footprint;
+    const slots = squadSlots(10, SHAPE, 1);
+    const entrances = squadEntrance(slots, 1);
+    for (let elapsed = 0; elapsed <= entranceSeconds(entrances); elapsed += 0.01) {
+      const places = slots.map((slot, index) => enteringAt(slot, entrances[index]!, elapsed).at);
+      const touching = places.flatMap((place, index) =>
+        places
+          .slice(index + 1)
+          .filter((other) => Math.abs(other.x - place.x) < 2 * halfLength && Math.abs(other.z - place.z) < 2 * halfWidth),
+      );
+      expect({ elapsed, touching }).toEqual({ elapsed, touching: [] });
+    }
+  });
+
+  it('el ancho de la escuadra es el que ve la camara, de punta a punta, con lo que mide una figura', () => {
+    expect(squadWidth(squadSlots(1, SHAPE, 1), 1, 1)).toBe(1);
+    expect(squadWidth(squadSlots(10, SHAPE, 1), 1, 1)).toBeGreaterThan(squadWidth(squadSlots(4, SHAPE, 1), 1, 1));
+    expect(squadWidth(squadSlots(10, SHAPE, -1), 1, -1)).toBeCloseTo(squadWidth(squadSlots(10, SHAPE, 1), 1, 1));
+  });
+
+  it('la camara encuadra siempre lo mismo, tenga la escuadra las figuras que tenga: si le quedan pocas, se ven pocas', () => {
+    const framing = { progress: 0, lean: 0, punch: 0 };
+    expect(halfPose('left', 0.5, framing).distance).toBe(halfPose('left', 1.2, framing).distance);
+    expect(squadWidth(squadSlots(FULL_SQUAD, SHAPE, 1), 1, 1)).toBeLessThan(FRAME_WIDTH);
+    // Entran desde el mismo sitio (el borde de lo que se ve) y el escenario deja el hueco de la escuadra entera.
+    const entering = (count: number) => squadEntrance(squadSlots(count, SHAPE, 1), 1).map((entrance) => entrance.from.x);
+    expect(entering(2)).toEqual(entering(FULL_SQUAD).slice(0, 2));
+    expect(fullSquadGround(SHAPE, 1, 1).width).toBe(squadWidth(squadSlots(FULL_SQUAD, SHAPE, 1), 1, 1));
   });
 
   it('la camara mira en tres cuartos, desde delante y hacia donde mira su escuadra: cada mitad, de espejo', () => {
     const framing = { progress: 0, lean: 0, punch: 0 };
-    const left = halfPose('left', 4, 1, framing);
-    const right = halfPose('right', 4, 1, framing);
+    const left = halfPose('left', 1, framing);
+    const right = halfPose('right', 1, framing);
     expect(left.yaw).toBeGreaterThan(0.3);
     expect(right.yaw).toBeCloseTo(-left.yaw);
     expect(facingOf('left')).toBe(1);
@@ -120,11 +175,11 @@ describe('la escena de combate: como se filma', () => {
 
   it('se acerca con la escena y de golpe al recibir; al disparar se adelanta hacia el enemigo', () => {
     const at = (framing: Partial<{ progress: number; lean: number; punch: number }>) =>
-      halfPose('left', 4, 1, { progress: 0, lean: 0, punch: 0, ...framing });
+      halfPose('left', 1, { progress: 0, lean: 0, punch: 0, ...framing });
     expect(at({ progress: 1 }).distance).toBeLessThan(at({}).distance);
     expect(at({ punch: 1 }).distance).toBeLessThan(at({}).distance);
     expect(at({ lean: 1 }).target.x).toBeGreaterThan(at({}).target.x);
-    expect(halfPose('right', 4, 1, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
+    expect(halfPose('right', 1, { progress: 0, lean: 1, punch: 0 }).target.x).toBeLessThan(0);
   });
 });
 

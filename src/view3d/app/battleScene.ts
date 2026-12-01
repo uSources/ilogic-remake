@@ -20,7 +20,7 @@ import { BattleView } from '../engine/battle/battleView';
 import type { MatchScene } from '../engine/matchScene';
 import type { GlbLibrary } from '../engine/pieces/glbModels';
 import type { BattleLookup } from '../systems/battle/battleScript';
-import { hitSound, shotSound, unitSounds } from '../systems/sound/soundCues';
+import { hitSound, shotSound, stepSounds, surfaceOf, unitSounds } from '../systems/sound/soundCues';
 
 /** Lo que se mira alrededor de cada unidad (casillas) para el fondo de su escenario. */
 const NEARBY_REACH = 3;
@@ -70,16 +70,22 @@ function battleVM(state: BattleHudState): BattleVM {
 /** La escena de combate de esta partida, con su entrada para saltarla. */
 export function startBattleScene(host: BattleSceneHost): BattleView {
   const motionOf = (unitType: string) => unitTypeOf(host.state(), { type: unitType }).motion;
+  const tileOf = (fighter: BattleFighter) => fighter.at ?? host.scene.board.tileOf(fighter.uid) ?? { x: 0, y: 0 };
+  const enterSounds = (fighter: BattleFighter) => {
+    const motion = motionOf(fighter.unitType);
+    return stepSounds(unitSounds(fighter.unitType, motion), motion, surfaceOf(host.state(), tileOf(fighter)));
+  };
   const view = new BattleView({
     world: host.scene.world,
     library: host.glbModels,
     hud: { show: (state) => ui.set({ battle: state && battleVM(state) }) },
     sounds: {
+      enter: (fighter) => enterSounds(fighter).forEach((sound) => host.sounds.play(sound)),
       shot: (unitType) => host.sounds.play(shotSound(unitType, motionOf(unitType))),
       hit: (unitType, damage) => host.sounds.play(hitSound(motionOf(unitType), damage)),
       fall: (unitType) => host.sounds.play(unitSounds(unitType, motionOf(unitType)).down),
     },
-    settingOf: (fighter) => settingOf(host.state(), host.viewer(), fighter.at ?? host.scene.board.tileOf(fighter.uid) ?? { x: 0, y: 0 }),
+    settingOf: (fighter) => settingOf(host.state(), host.viewer(), tileOf(fighter)),
     weather: () => host.state().weather?.kind ?? null,
   });
   skipOnInput(view);
