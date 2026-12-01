@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { newUnit } from '@core/measure';
 import type { GameEventOf } from '@core/model';
 import { seededRng } from '@core/util/random';
+import { samePos } from '@core/geom';
+import type { BattleScript } from '../src/view3d/ports/battle';
 import type { PieceLookup, ShownPiece } from '../src/view3d/ports/stage';
 import { battleScriptOf, figuresOf, FULL_SQUAD, wantsBattle, type BattleLookup } from '../src/view3d/systems/battle/battleScript';
 import { stepsOf, type DayLookup } from '../src/view3d/systems/events/eventSteps';
@@ -41,13 +43,30 @@ const lookupOf = (visible: Record<number, boolean>): PieceLookup => ({
   shotDistance: () => 1,
 });
 const BOTH_SEEN = lookupOf({ [SHOOTER]: true, [TARGET]: true });
+/** Donde esta el tanque que dispara, en el tablero (el suceso no lo dice). */
+const SHOOTER_TILE = { x: 5, y: 5 };
 const BATTLE: BattleLookup = {
   sideOf: (team) => (team === PLAYER ? 'own' : 'enemy'),
   nameOf: (unitType) => unitType,
   weaponOf: (unitType) => (unitType === 'Tank' ? 'heavyCannon' : 'rifle'),
-  fliesOf: (unitType) => unitType === 'Bomber',
+  motionOf: (unitType) => (unitType === 'Tank' ? 'drive' : 'march'),
+  // El soldado esta en la arena; el tanque, en el barro.
+  surfaceAt: (pos) => (samePos(pos, SHOOTER_TILE) ? 'mud' : 'sand'),
+  tileOf: (uid) => (uid === SHOOTER ? SHOOTER_TILE : null),
 };
-const dayWith = (battleScenes: BattleScenes): DayLookup => ({ viewer: PLAYER, incomeSpots: () => [], battleScenes, battle: BATTLE });
+const dayWith = (battleScenes: BattleScenes, battle = BATTLE): DayLookup => ({
+  viewer: PLAYER,
+  incomeSpots: () => [],
+  battleScenes,
+  battle,
+});
+
+/** El guion de ese ataque (que lo tiene: el tanque esta en el tablero). */
+function scriptOf(event: GameEventOf<'attack'>): BattleScript {
+  const script = battleScriptOf(event, SHOOTER, BATTLE);
+  if (!script) throw new Error('el ataque no tiene guion');
+  return script;
+}
 
 describe('la escena de combate: el guion', () => {
   it('una figura por cada 10 de vida (o lo que quede)', () => {
@@ -56,8 +75,14 @@ describe('la escena de combate: el guion', () => {
 
   it('el atacante a la izquierda, quien recibe a la derecha, y los golpes: el ataque y el contraataque', () => {
     const event = attackEvent();
-    const script = battleScriptOf(event, SHOOTER, BATTLE);
-    expect(script.left).toMatchObject({ uid: SHOOTER, unitType: 'Tank', side: 'own', lifeBefore: event.combat.attackerLife });
+    const script = scriptOf(event);
+    expect(script.left).toMatchObject({
+      uid: SHOOTER,
+      unitType: 'Tank',
+      side: 'own',
+      at: SHOOTER_TILE,
+      lifeBefore: event.combat.attackerLife,
+    });
     expect(script.right).toMatchObject({ uid: TARGET, unitType: 'Soldier', side: 'enemy', at: event.at });
     expect([script.left.weapon, script.right.weapon]).toEqual(['heavyCannon', 'rifle']);
     expect([script.left.flies, script.right.flies]).toEqual([false, false]);
@@ -72,13 +97,28 @@ describe('la escena de combate: el guion', () => {
   });
 
   it('sin contraataque (o si cae), un solo golpe; y dice si fue critico', () => {
-    expect(battleScriptOf(attackEvent({ counter: 0 }), SHOOTER, BATTLE).blows).toHaveLength(1);
-    const killed = battleScriptOf(attackEvent({ killed: true, damage: 100 }), SHOOTER, BATTLE);
+    expect(scriptOf(attackEvent({ counter: 0 })).blows).toHaveLength(1);
+    const killed = scriptOf(attackEvent({ killed: true, damage: 100 }));
     expect(killed.blows).toHaveLength(1);
     expect(killed.blows[0]!.figuresAfter).toBe(0);
     const event = attackEvent();
-    const critical = battleScriptOf({ ...event, combat: { ...event.combat, critical: 'pincer' } }, SHOOTER, BATTLE);
+    const critical = scriptOf({ ...event, combat: { ...event.combat, critical: 'pincer' } });
     expect(critical.blows[0]!.critical).toBe('pincer');
+  });
+
+  it('trae lo que suena: al entrar, por el suelo de su casilla; su disparo y su caida; y en cada golpe, segun a quien le da', () => {
+    const { left, right, blows } = scriptOf(attackEvent());
+    expect(left.sounds).toEqual({ enter: ['step_tracks', 'step_mud'], shot: 'shot_cannon_heavy', fall: 'explosion' });
+    expect(right.sounds).toEqual({ enter: ['step_sand'], shot: 'shot_rifle', fall: 'unit_down_infantry' });
+    expect(blows.map((blow) => blow.hitSound)).toEqual(['hit_infantry', 'hit_armor']);
+    expect(scriptOf(attackEvent({ damage: 0 })).blows[0]!.hitSound).toBe('shot_miss');
+  });
+
+  it('sin saber donde esta el atacante no hay guion: el ataque se ve en el tablero', () => {
+    const lost = { ...BATTLE, tileOf: () => null };
+    expect(battleScriptOf(attackEvent(), SHOOTER, lost)).toBeNull();
+    const steps = stepsOf(attackEvent(), BOTH_SEEN, dayWith('always', lost));
+    expect(steps.map((step) => step.kind)).not.toContain('battle');
   });
 });
 

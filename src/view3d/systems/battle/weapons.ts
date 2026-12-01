@@ -1,8 +1,9 @@
 /**
- * Las armas de la escena de combate (puro, sin three.js): como sale, vuela, se ve y acaba el disparo
- * de cada una. Cada unidad dice la suya en units.json (`attack.weapon`); un arma nueva es una entrada
- * mas (y su nombre en units.schema.json). No cambian las reglas: el daño es el del ataque.
+ * Las armas de la escena de combate (puro, sin three.js): como sale, vuela, se ve, suena y acaba el
+ * disparo de cada una. Cada unidad dice la suya en units.json (`attack.weapon`); un arma nueva es una
+ * entrada mas (y su nombre en units.schema.json). No cambian las reglas: el daño es el del ataque.
  */
+import type { SoundName } from '../../../audio/sounds';
 
 /** Las piezas que vuelan: los modelos de tools/art/ashfox/models/shots.mjs (`shots/<pieza>.glb`). */
 export const SHOT_PIECES = [
@@ -50,12 +51,14 @@ export interface Weapon {
   readonly arrival: Arrival;
   /** Lo grande de la explosion al llegar (con `blast`; 1 es la de un vehiculo que cae). */
   readonly blast: number;
-  /** Si se le oye silbar al caer (lo que llega en arco o cayendo desde arriba). */
-  readonly whistles: boolean;
+  /** Lo que se le oye antes de llegar (el silbido de lo que cae en arco o desde arriba); null, nada. */
+  readonly incoming: SoundName | null;
 }
 
 const DIRECT: Flight = { kind: 'direct' };
 const lob = (launch: number, descent: number): Flight => ({ kind: 'lob', launch, descent });
+/** Lo que silba al caer desde arriba (como en el tablero, en los disparos en arco). */
+const WHISTLE: SoundName = 'shell_incoming';
 
 /** Una bala: recta, rapida y sin humo; al llegar, chispas. */
 const BULLET: Weapon = {
@@ -71,7 +74,7 @@ const BULLET: Weapon = {
   trail: false,
   arrival: 'sparks',
   blast: 0,
-  whistles: false,
+  incoming: null,
 };
 /** Un obus de cañon: recto, con humo en la boca, y explota. */
 const SHELL: Weapon = { ...BULLET, piece: 'cannon_shell', muzzleSmoke: 3, arrival: 'blast', blast: 0.35 };
@@ -95,7 +98,7 @@ export const WEAPONS = {
   cannon: SHELL,
   heavyCannon: { ...SHELL, size: 1.25, blast: 0.45 },
   bazooka: ROCKET,
-  mortar: { ...SHELL, piece: 'mortar_shell', flight: lob(1.35, 1.4), seconds: 0.45, crossing: 0.45, whistles: true },
+  mortar: { ...SHELL, piece: 'mortar_shell', flight: lob(1.35, 1.4), seconds: 0.45, crossing: 0.45, incoming: WHISTLE },
   howitzer: {
     ...SHELL,
     piece: 'howitzer_shell',
@@ -104,7 +107,7 @@ export const WEAPONS = {
     crossing: 0.35,
     muzzleSmoke: 5,
     blast: 0.55,
-    whistles: true,
+    incoming: WHISTLE,
   },
   flak: { ...BULLET, piece: 'flak_shell', muzzleSmoke: 1, arrival: 'flak' },
   missile: { ...ROCKET, piece: 'missile', flight: lob(1.3, 1.15), seconds: 0.6, crossing: 0.4, wobble: 0.03, muzzleSmoke: 6, blast: 0.7 },
@@ -118,7 +121,7 @@ export const WEAPONS = {
     accelerates: true,
     muzzleSmoke: 0,
     blast: 0.65,
-    whistles: true,
+    incoming: WHISTLE,
   },
 } as const satisfies Readonly<Record<string, Weapon>>;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BattleBlow, BattleFighter, BattleScript } from '../src/view3d/ports/battle';
+import type { BattleBlow, BattleFighter, BattleScript, FighterSounds } from '../src/view3d/ports/battle';
 import type { FigureShape } from '../src/view3d/systems/battle/battleFire';
 import { figuresOf } from '../src/view3d/systems/battle/battleScript';
 import { HALF_VIEWS } from '../src/view3d/systems/battle/battleShots';
@@ -27,13 +27,18 @@ const FIGHTERS: Readonly<Record<string, { weapon: string; flies: boolean }>> = {
   Bomber: { weapon: 'bomb', flies: true },
 };
 
+/** Lo que suena de cualquiera (la escena solo lo toca: aqui no cuenta). */
+const SOUNDS: FighterSounds = { enter: ['step_grass'], shot: 'shot_rifle', fall: 'unit_down_infantry' };
+
 function fighterOf(unitType: string, life: number): BattleFighter {
   const { weapon, flies } = FIGHTERS[unitType] ?? { weapon: 'rifle', flies: false };
-  return { uid: 1, unitType, side: 'own', name: unitType, at: null, lifeBefore: life, figures: figuresOf(life), weapon, flies };
+  const at = { x: 0, y: 0 };
+  return { uid: 1, unitType, side: 'own', name: unitType, at, lifeBefore: life, figures: figuresOf(life), weapon, flies, sounds: SOUNDS };
 }
 
 function blowOf(from: BattleBlow['from'], lifeBefore: number, lifeAfter: number, critical: BattleBlow['critical'] = null): BattleBlow {
-  return { from, damage: lifeBefore - lifeAfter, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical };
+  const damage = lifeBefore - lifeAfter;
+  return { from, damage, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical, hitSound: 'hit_infantry' };
 }
 
 /** Un tanque entero ataca a un soldado entero (le deja con 55) y el soldado responde con un critico. */

@@ -319,7 +319,7 @@ export class BattleView implements Stage {
         figure.model.glb?.play(arrived ? 'idle' : 'drive');
       });
     placeAll(0);
-    this.host.sounds.enter(side.fighter);
+    side.fighter.sounds.enter.forEach((sound) => this.host.sounds.play(sound));
     await this.animate(seconds, (progress) => placeAll(progress * seconds));
   }
 
@@ -334,7 +334,7 @@ export class BattleView implements Stage {
   /** Llega el golpe: suena, sale el daño y la camara de esa mitad lo recibe. */
   private landHit({ half, blow }: BattleStepOf<'hit'>): void {
     const side = this.side(half);
-    this.host.sounds.hit(side.fighter.unitType, blow.damage);
+    this.host.sounds.play(blow.hitSound);
     side.framing.takeHit(!!blow.critical);
     this.hit = { half, damage: blow.damage, critical: blow.critical, id: ++this.hits };
     this.showHud();
@@ -402,10 +402,10 @@ export class BattleView implements Stage {
   /** Una bala, en su momento: sale de su boca, cruza a la otra mitad (silbando, si su arma silba) y llega a su objetivo. */
   private async bullet(aim: Aim, bullet: Bullet, exchange: Exchange): Promise<void> {
     await this.wait(bullet.delay);
-    if (aim.shot.isHeard) this.host.sounds.shot(exchange.shooter.fighter.unitType);
+    if (aim.shot.isHeard) this.host.sounds.play(exchange.shooter.fighter.sounds.shot);
     await this.shoot(exchange, aim.gunner, bullet.barrel);
     await this.wait(exchange.weapon.crossing);
-    if (aim.shot.isHeard && exchange.weapon.whistles) this.host.sounds.incoming();
+    if (aim.shot.isHeard && exchange.weapon.incoming) this.host.sounds.play(exchange.weapon.incoming);
     await this.arrive(aim, bullet, exchange);
   }
 
@@ -492,7 +492,7 @@ export class BattleView implements Stage {
     figure.alive = false;
     const { object } = figure.model;
     const home = figure.home;
-    this.host.sounds.fall(side.fighter.unitType);
+    this.host.sounds.play(side.fighter.sounds.fall);
     this.loose(explosion(this.fx(side), home.clone().setY(FALL.blastUp * side.height), home.clone().setY(side.floor), FALL.blast));
     await this.animate(FALL.seconds, (progress) => {
       object.position.x = home.x - side.facing * FALL.back * side.height * smoothStep(progress);

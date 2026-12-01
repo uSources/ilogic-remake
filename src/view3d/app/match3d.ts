@@ -171,6 +171,7 @@ export function playMatch(
     battle: battleLookupOf(
       () => state,
       () => seat.team,
+      (uid) => scene.board.tileOf(uid),
     ),
   };
   /** El ambiente: el fondo del tema, el clima, lo que suena cerca de donde mira la camara, los truenos y los animales. */

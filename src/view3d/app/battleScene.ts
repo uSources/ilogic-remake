@@ -20,18 +20,15 @@ import { BattleView } from '../engine/battle/battleView';
 import type { MatchScene } from '../engine/matchScene';
 import type { GlbLibrary } from '../engine/pieces/glbModels';
 import type { BattleLookup } from '../systems/battle/battleScript';
-import { hitSound, shotSound, stepSounds, surfaceOf, unitSounds } from '../systems/sound/soundCues';
+import { surfaceOf } from '../systems/sound/soundCues';
 
 /** Lo que se mira alrededor de cada unidad (casillas) para el fondo de su escenario. */
 const NEARBY_REACH = 3;
 
-/** Lo que suena cuando le llega algo desde arriba (como en el tablero, en los disparos en arco). */
-const INCOMING_SOUND = 'shell_incoming';
-
 /** Las teclas que saltan la escena (las demas no hacen nada mientras se ve). */
 const SKIP_KEYS = new Set(['Enter', 'NumpadEnter', 'Space', 'Escape']);
 
-/** Lo que necesita: la partida de ahora, quien mira, la escena del tablero, los modelos y el sonido. */
+/** Lo que necesita: la partida de ahora, quien mira, la escena del tablero, los modelos y el sonido (suena lo que diga el guion). */
 export interface BattleSceneHost {
   readonly state: () => GameState;
   readonly viewer: () => TeamId;
@@ -72,24 +69,12 @@ function battleVM(state: BattleHudState): BattleVM {
 
 /** La escena de combate de esta partida, con su entrada para saltarla. */
 export function startBattleScene(host: BattleSceneHost): BattleView {
-  const motionOf = (unitType: string) => unitTypeOf(host.state(), { type: unitType }).motion;
-  const tileOf = (fighter: BattleFighter) => fighter.at ?? host.scene.board.tileOf(fighter.uid) ?? { x: 0, y: 0 };
-  const enterSounds = (fighter: BattleFighter) => {
-    const motion = motionOf(fighter.unitType);
-    return stepSounds(unitSounds(fighter.unitType, motion), motion, surfaceOf(host.state(), tileOf(fighter)));
-  };
   const view = new BattleView({
     world: host.scene.world,
     library: host.glbModels,
     hud: { show: (state) => ui.set({ battle: state && battleVM(state) }) },
-    sounds: {
-      enter: (fighter) => enterSounds(fighter).forEach((sound) => host.sounds.play(sound)),
-      shot: (unitType) => host.sounds.play(shotSound(unitType, motionOf(unitType))),
-      hit: (unitType, damage) => host.sounds.play(hitSound(motionOf(unitType), damage)),
-      fall: (unitType) => host.sounds.play(unitSounds(unitType, motionOf(unitType)).down),
-      incoming: () => host.sounds.play(INCOMING_SOUND),
-    },
-    settingOf: (fighter) => settingOf(host.state(), host.viewer(), tileOf(fighter)),
+    sounds: host.sounds,
+    settingOf: (fighter) => settingOf(host.state(), host.viewer(), fighter.at),
     weather: () => host.state().weather?.kind ?? null,
   });
   skipOnInput(view);
@@ -140,14 +125,20 @@ function skipOnInput(view: BattleView): void {
   window.addEventListener('pointerdown', swallow, true);
 }
 
-/** Como se nombra, de que lado es, que arma lleva y si vuela cada uno en la escena, para quien mira. */
-export function battleLookupOf(state: () => GameState, viewer: () => TeamId): BattleLookup {
+/**
+ * Lo que necesita el guion de la escena, para quien mira: como se nombra, de que lado es, que arma
+ * lleva y como se mueve cada uno, el suelo de cada casilla y, de `tileOf`, donde esta cada pieza en el
+ * tablero (el atacante, que el suceso no lo dice; los pasos de un suceso se deciden justo antes de verse).
+ */
+export function battleLookupOf(state: () => GameState, viewer: () => TeamId, tileOf: (uid: number) => Pos | null): BattleLookup {
   const typeOf = (unitType: string) => unitTypeOf(state(), { type: unitType });
   return {
     sideOf: (team) => sideOf(state(), viewer(), team),
     nameOf: (unitType) => nameOf(typeOf(unitType)),
     weaponOf: (unitType) => typeOf(unitType).attack?.weapon ?? null,
-    fliesOf: (unitType) => typeOf(unitType).motion === 'fly',
+    motionOf: (unitType) => typeOf(unitType).motion,
+    surfaceAt: (pos) => surfaceOf(state(), pos),
+    tileOf,
   };
 }
 

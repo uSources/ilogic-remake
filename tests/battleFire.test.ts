@@ -15,7 +15,8 @@ import {
 
 /** Un golpe que deja con `lifeAfter` a quien tenia `lifeBefore`. */
 function blowOf(lifeBefore: number, lifeAfter: number): BattleBlow {
-  return { from: 'left', damage: lifeBefore - lifeAfter, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical: null };
+  const damage = lifeBefore - lifeAfter;
+  return { from: 'left', damage, lifeBefore, lifeAfter, figuresAfter: figuresOf(lifeAfter), critical: null, hitSound: 'hit_infantry' };
 }
 
 const SQUAD_SIZES = Array.from({ length: 10 }, (_, index) => index + 1);

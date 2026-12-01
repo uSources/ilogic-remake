@@ -4,6 +4,7 @@
  * El guion (quien sale a cada lado, los golpes, cuantas figuras caen) lo decide systems/battle; lo
  * dibuja el motor (engine/battle) por este puerto.
  */
+import type { SoundName } from '../../audio/sounds';
 import type { CriticalKind, Pos } from '../../core/model';
 import type { OwnerSide } from '../../ui/sides';
 
@@ -19,8 +20,8 @@ export interface BattleFighter {
   readonly side: OwnerSide;
   /** Su nombre, como se enseña («Tanque»). */
   readonly name: string;
-  /** La casilla en la que esta (su terreno); null: la que tenga su pieza en el tablero. */
-  readonly at: Pos | null;
+  /** La casilla en la que esta: su terreno y el suelo que pisa al entrar. */
+  readonly at: Pos;
   readonly lifeBefore: number;
   /** Las figuras con las que empieza (una por cada 10 de vida o lo que quede). */
   readonly figures: number;
@@ -28,6 +29,14 @@ export interface BattleFighter {
   readonly weapon: string | null;
   /** Si vuela: se filma alta y desde abajo, con el cielo detras. */
   readonly flies: boolean;
+  readonly sounds: FighterSounds;
+}
+
+/** Lo que suena de una de las dos (systems/sound/soundCues.ts): al entrar (sus pasos por su suelo, o su motor), al disparar y al caer. */
+export interface FighterSounds {
+  readonly enter: readonly SoundName[];
+  readonly shot: SoundName;
+  readonly fall: SoundName;
 }
 
 /** Un golpe de un lado al otro: cuanto quita, a quien deja con cuanto y cuantas figuras le quedan. */
@@ -41,6 +50,8 @@ export interface BattleBlow {
   readonly figuresAfter: number;
   /** Si fue critico (regla de los criticos), por que: sale «¡Crítico!» y pega mas fuerte. */
   readonly critical: CriticalKind | null;
+  /** Lo que suena al llegar: el golpe segun a quien le da o, si no le hace nada, el disparo que falla. */
+  readonly hitSound: SoundName;
 }
 
 /** La escena entera: las dos unidades y los golpes en orden (el ataque y, si lo hay, el contraataque). */
@@ -74,13 +85,7 @@ export interface BattleHud {
   show(state: BattleHudState | null): void;
 }
 
-/** Lo que suena en la escena, por clase de unidad (sus disparos, sus golpes y su caida). */
+/** Lo que suena en la escena: los sonidos que ya trae el guion (y el arma), por su nombre. */
 export interface BattleSounds {
-  /** Una escuadra entra en su escenario: sus pasos (por el suelo de su casilla) o su motor. */
-  enter(fighter: BattleFighter): void;
-  shot(unitType: string): void;
-  hit(unitType: string, damage: number): void;
-  fall(unitType: string): void;
-  /** Lo que llega desde arriba (en arco o cayendo) silba antes de llegar. */
-  incoming(): void;
+  play(sound: SoundName): void;
 }

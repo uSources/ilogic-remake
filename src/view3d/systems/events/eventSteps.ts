@@ -13,6 +13,7 @@ import type { GameEvent, GameState, IncomeSource, Pos, TeamId } from '../../../c
 import { buildingIncome, visibility } from '../../../core/rules';
 import { t, type BattleScenes } from '../../../settings';
 import { battleScriptOf, wantsBattle, type BattleLookup } from '../battle/battleScript';
+import type { BattleScript } from '../../ports/battle';
 import type { PieceLookup, ShownPiece, Spot } from '../../ports/stage';
 import { captureSound, hitSound, shotSound, spawnSound, stepSounds, surfaceOf, unitSounds, type Surface } from '../sound/soundCues';
 import { feet, muzzle, sound, together, type AnimationStep } from './steps';
@@ -201,10 +202,8 @@ function exchangeSteps(shooter: number | null, target: number | null, hit: Hit, 
 
 /** Atacar: el golpe y, si el blanco sigue en pie y responde, el contraataque. */
 function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): AnimationStep[] {
-  const scenes = day?.battleScenes ?? 'never';
-  if (day?.battle && event.attacker !== null && wantsBattle(event, scenes, day.viewer, pieces)) {
-    return [{ kind: 'battle', script: battleScriptOf(event, event.attacker, day.battle) }, ...afterBattleSteps(event, pieces)];
-  }
+  const script = battleOf(event, pieces, day);
+  if (script) return [{ kind: 'battle', script }, ...afterBattleSteps(event, pieces)];
   const { attackerLife, defenderLife } = event.combat;
   const hit = { lifeBefore: defenderLife, damage: event.damage, killed: event.killed, critical: !!event.combat.critical };
   const warCry = event.attacker !== null && day?.viewer === event.actor ? atVisiblePiece('voice_attack', event.attacker, pieces) : [];
@@ -217,6 +216,13 @@ function attackSteps(event: EventOf<'attack'>, { pieces, day }: StepContext): An
     critical: !!event.combat.counterCritical,
   };
   return [...attack, ...exchangeSteps(event.target, event.attacker, counterHit, pieces)];
+}
+
+/** La escena de combate de ese ataque, si toca (la opcion del jugador, las dos a la vista y el atacante en el tablero). */
+function battleOf(event: EventOf<'attack'>, pieces: PieceLookup, day: DayLookup | null): BattleScript | null {
+  const scenes = day?.battleScenes ?? 'never';
+  if (!day?.battle || event.attacker === null || !wantsBattle(event, scenes, day.viewer, pieces)) return null;
+  return battleScriptOf(event, event.attacker, day.battle);
 }
 
 /**
