@@ -13,6 +13,9 @@ y un núcleo PvE bueno.
 - **Una IA más humana** (planes que duran, mapas de influencia, memoria, personalidades y
   dificultad): plan por fases en `docs/PLAN-IA.md`, para revisar antes de tocar código. Recoge
   también las ideas 1 (partidas que acaben) y 3 (dificultad).
+- **La Conquista** (la guerra por el mapamundi, idea 35): plan por fases en `docs/PLAN-CONQUISTA.md`,
+  para revisar antes de tocar código: la guerra en el núcleo y por texto, sus batallas, la isla 3D,
+  la vuelta entera en la pantalla y la primera guerra en el menú.
 
 ## Vista 3D (lo que tenía el 2D y aún falta)
 
@@ -70,7 +73,8 @@ cosa en su PR:
 
 35. **La campaña como una guerra entera, no misiones sueltas.** Idea del usuario (24-11-2026); los
     conceptos de pantalla están en el lienzo de diseño «Ilogic · Rediseño de Jugar en línea»,
-    páginas «Conquista» (en estilo C) y «Campaña: mapamundi» (los primeros bocetos).
+    páginas «Conquista» (en estilo C) y «Campaña: mapamundi» (los primeros bocetos). El plan para
+    hacerla, por fases: `docs/PLAN-CONQUISTA.md`.
     - **El mapamundi**: el mundo partido en territorios (regiones), cada uno de un bando o neutral.
       Cada territorio es un mapa de batalla. Lo que se gana o se pierde se pinta en el mapamundi.
     - **El mapamundi es un tablero 3D** (decidido el 30-11-2026; la A de la página «Conquista»): una
