@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import type { Pos } from '../../../core/model';
+import type { SquadGround } from '../../systems/battle/battleShots';
 import type { BuildingLook } from '../../systems/board/boardScene';
 import { Sky } from '../core/sky';
 import { GROUND_FILL, SUN_DIRECTION, type Mood } from '../core/world';
@@ -32,20 +33,24 @@ const DECOR_SCALE = 0.85;
 /** El edificio de detras, mas grande que en el tablero (la escuadra son muchas figuras). */
 const BUILDING_SCALE = 2.2;
 const BUILDING_GAP = 1.4;
-/** La niebla, para que el borde del suelo se funda con el horizonte. */
-const FOG = { near: 12, far: 30 } as const;
+/**
+ * La niebla, para que el borde del suelo se funda con el horizonte: empieza algo detras de la
+ * escuadra, que la camara mira siempre desde unas 22 casillas (encuadra siempre lo mismo,
+ * `FRAME_WIDTH`), asi que la escuadra se ve limpia y lo del fondo se pierde.
+ */
+const FOG = { near: 20, far: 42 } as const;
 
 export class BattleStage {
   readonly scene = new THREE.Scene();
   private readonly sky: Sky;
   private readonly disposables: { dispose(): void }[] = [];
 
-  /** `squad`: lo que ocupa la escuadra (de punta a punta por x, y de fondo por z), para no taparla. */
+  /** `squad`: lo que ocupa una escuadra entera (de punta a punta por x, y de fondo por z), para no taparla. */
   constructor(
     private readonly library: GlbLibrary,
     setting: BattleSetting,
     mood: Mood,
-    squad: { width: number; depth: number },
+    squad: SquadGround,
   ) {
     this.sky = new Sky(new THREE.Vector3(), SUN_DIRECTION.clone(), mood.look);
     this.scene.add(this.sky.object);
@@ -81,7 +86,7 @@ export class BattleStage {
     this.scene.add(sun, sun.target, new THREE.HemisphereLight(mood.sky, GROUND_FILL, mood.skyIntensity));
   }
 
-  private addGround(setting: BattleSetting, squad: { width: number; depth: number }): void {
+  private addGround(setting: BattleSetting, squad: SquadGround): void {
     const top = BattleStage.groundOf(setting);
     const tiles: Pos[] = [];
     for (let x = GROUND.minX; x <= GROUND.maxX; x++) for (let z = GROUND.minZ; z <= GROUND.maxZ; z++) tiles.push({ x, y: z });
@@ -99,7 +104,7 @@ export class BattleStage {
   }
 
   /** Lleva decorado: lejos de la escuadra, no delante de la camara y, de las que quedan, algo mas de la mitad. */
-  private hasDecor(tile: Pos, setting: BattleSetting, squad: { width: number; depth: number }): boolean {
+  private hasDecor(tile: Pos, setting: BattleSetting, squad: SquadGround): boolean {
     const nearSquad = Math.abs(tile.x) < squad.width / 2 + CLEAR.aroundSquad && tile.y > -squad.depth / 2 - CLEAR.aroundSquad;
     if (nearSquad || tile.y > CLEAR.front) return false;
     if (!decorOf(tile, setting)) return false;
