@@ -16,8 +16,9 @@ const trailOfUnit = (id: string): GroundTrail => {
 };
 
 describe('lo que dejan las unidades en el suelo', () => {
-  it('las orugas y los coches, dos rodadas a la vez', () => {
+  it('las orugas y los coches, dos rodadas a la vez; la moto, una por el centro', () => {
     for (const id of ['Tank', 'Car']) expect(printsOf(trailOfUnit(id), 2).map((print) => print.length)).toEqual([2, 2]);
+    expect(printsOf(trailOfUnit('FSoldier'), 3)).toEqual([[0], [0], [0]]);
   });
 
   it('la infanteria, un pie y otro, sin polvo; los aviones, nada', () => {
@@ -41,8 +42,8 @@ describe('lo que dejan las unidades en el suelo', () => {
 
   it('cada pieza del tablero lleva la suya', () => {
     const s = blankState({ fog: false });
-    const tank = newUnit(s, unitTypeNamed('Tank'), PLAYER, { x: 2, y: 2 });
-    const look = boardScene(s, PLAYER).units.find((unit) => unit.uid === tank.uid);
-    expect(look?.trail).toEqual(trailOfUnit('Tank'));
+    const biker = newUnit(s, unitTypeNamed('FSoldier'), PLAYER, { x: 2, y: 2 });
+    const look = boardScene(s, PLAYER).units.find((unit) => unit.uid === biker.uid);
+    expect(look?.trail).toEqual(trailOfUnit('FSoldier'));
   });
 });
