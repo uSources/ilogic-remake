@@ -10,12 +10,16 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 ## [Sin publicar]
 
 ### Novedades
+- **Balas de verdad en las escenas de combate**: cada figura dispara desde la boca de su arma (las de dos cañones, por los dos) y cada bala va a una figura que pierde vida; si hay más tocadas que tiradores, disparan otra ronda. Las escuadras forman en dos filas al tresbolillo, cada figura en su carril, así que ninguna bala atraviesa a los suyos, y se paran donde tocan a su objetivo. Al empezar, cada figura llega a su sitio, y al recibir solo reaccionan las que pierden vida: caen o se sacuden.
+- **La cámara ya no se acerca a las escuadras pequeñas**: encuadra siempre una escuadra entera, así que con pocas figuras se ve que quedan pocas.
 - **Cada arma, su disparo**: en las escenas de combate cada unidad dispara a su manera y se ve volar lo que dispara, en 3D. Los fusiles y los cañones disparan recto y las ametralladoras, ráfagas de trazadoras; el mortero y la artillería, en arco, y lo suyo cae desde arriba silbando; los misiles suben empinados y caen en picado, los cohetes del bazuca dejan estela, el bombardero suelta sus bombas y el antiaéreo revienta en nubes negras junto a los aviones. Los cañones echan humo y los obuses, cohetes y bombas explotan al llegar.
 - **Los aviones, en el cielo**: en las escenas de combate, los que vuelan salen altos y vistos desde abajo, con el cielo y las nubes detrás. Las bombas caen por debajo y lo que les disparan desde tierra sube hacia ellos.
 
 <!-- en -->
 
 ### New
+- **Real bullets in battle scenes**: every figure fires from the muzzle of its weapon (twin guns, from both) and every bullet goes to a figure that loses life; if more are hit than there are shooters, they fire another round. Squads line up in two staggered rows, each figure in its own lane, so no bullet goes through a teammate, and bullets stop where they touch their target. At the start each figure moves into place, and when hit only the ones that lose life react: they fall or shake.
+- **The camera no longer zooms in on small squads**: it always frames a full squad, so you can see when only a few figures are left.
 - **Every weapon, its own shot**: in battle scenes every unit fires its own way and you see what it fires fly, in 3D. Rifles and cannons shoot straight and machine guns fire bursts of tracers; mortars and artillery fire in an arc and their shells whistle down from above; missiles climb steeply and dive, bazooka rockets leave a trail, bombers drop their bombs and anti-air bursts in black clouds next to the planes. Cannons puff smoke, and shells, rockets and bombs explode on arrival.
 - **Planes, up in the sky**: in battle scenes, flying units appear high up and seen from below, with the sky and clouds behind them. Bombs fall out of the bottom and ground fire climbs up towards them.
 
