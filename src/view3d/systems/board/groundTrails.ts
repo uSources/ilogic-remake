@@ -1,7 +1,8 @@
 /**
  * Lo que deja cada clase de unidad en el suelo al moverse, segun su modelo: las orugas y los coches,
- * dos rodadas; la moto, una; la infanteria, un pie y otro; los aviones, nada. Y el polvo que levanta
- * detras. Solo decide (datos, sin three.js); lo pinta engine/pieces/groundMarks.ts.
+ * dos rodadas; la moto, una; el aerodeslizador, ninguna (solo polvo); la infanteria, un pie y otro; los
+ * aviones, nada. Y el polvo que levanta detras. Solo decide (datos, sin three.js); lo pinta
+ * engine/pieces/groundMarks.ts.
  */
 import type { MovementMotion } from '../../../core/content';
 
@@ -27,6 +28,8 @@ const VEHICLE_DUST = 3;
 const TWO_RUTS: GroundTrail = { prints: [[-0.25, 0.25]], width: 0.14, length: RUT_LENGTH, dust: VEHICLE_DUST };
 /** Una rodada por el centro, estrecha (las dos ruedas de la moto van en fila). */
 const ONE_RUT: GroundTrail = { prints: [[0]], width: 0.07, length: RUT_LENGTH, dust: VEHICLE_DUST };
+/** Sin rodadas: va sobre su colchon de aire, que solo levanta polvo (el anfibio). */
+const AIR_CUSHION: GroundTrail = { prints: [], width: 0, length: 0, dust: VEHICLE_DUST };
 /** Un pie y otro, sin polvo. */
 const FOOTPRINTS: GroundTrail = { prints: [[-0.1], [0.1]], width: 0.09, length: 0.13, dust: 0 };
 const NO_TRAIL: GroundTrail = { prints: [], width: 0, length: 0, dust: 0 };
@@ -34,6 +37,7 @@ const NO_TRAIL: GroundTrail = { prints: [], width: 0, length: 0, dust: 0 };
 /** Las clases de unidad (id de units.json) que no dejan lo de su forma de moverse, por su modelo. */
 const UNIT_TRAILS: Readonly<Record<string, GroundTrail>> = {
   FSoldier: ONE_RUT,
+  WTank: AIR_CUSHION,
 };
 
 /** Lo que deja una clase de unidad que no esta en `UNIT_TRAILS`: lo de su forma de moverse (movements.json, "motion"). */

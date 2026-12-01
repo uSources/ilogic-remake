@@ -17,6 +17,7 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 
 ### Arreglos
 - La moto deja una sola rodada en el suelo al moverse, no las dos de los tanques.
+- El tanque anfibio, que va sobre su colchón de aire, ya no deja rodadas: solo levanta polvo.
 
 <!-- en -->
 
@@ -28,6 +29,7 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 
 ### Fixes
 - The motorbike leaves a single tyre track on the ground as it moves, not the two of the tanks.
+- The amphibious tank, riding on its air cushion, no longer leaves tracks: it only kicks up dust.
 
 ## [0.20.0] - 2026-11-30 — Escenas de combate y el daño firme
 

@@ -21,6 +21,12 @@ describe('lo que dejan las unidades en el suelo', () => {
     expect(printsOf(trailOfUnit('FSoldier'), 3)).toEqual([[0], [0], [0]]);
   });
 
+  it('el aerodeslizador no deja rodadas, pero levanta polvo', () => {
+    const hover = trailOfUnit('WTank');
+    expect(printsOf(hover, 2)).toEqual([[], []]);
+    expect(hover.dust).toBeGreaterThan(0);
+  });
+
   it('la infanteria, un pie y otro, sin polvo; los aviones, nada', () => {
     const feet = trailOfUnit('Soldier');
     const [left, right, leftAgain] = printsOf(feet, 3);
