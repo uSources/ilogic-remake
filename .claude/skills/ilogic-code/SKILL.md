@@ -28,6 +28,9 @@ Para los modelos 3D, ademas, la skill `ashfox`. Del juego 2D de antes solo queda
   La partida por la red es `src/core/net.ts` (fachada de `net/`: protocolo, sala, niebla de los
   sucesos; ver "Red"): esta encima de todo el nucleo, nada de debajo la importa (ESLint, `NO_NET`),
   y manda por la sesion (`GameSession.act`), nunca con `dispatch`.
+  La guerra de la Conquista es `src/core/war.ts` (fachada de `war/`): como la partida, cambia solo
+  con `dispatchWar`, sus reglas no importan su IA y su IA solo propone (`nextWarAction`, de la vista
+  de su bando); se prueba con `npm run guerra` (`docs/ARQUITECTURA.md`, "La guerra de la Conquista").
   Fuera de core se importa de la fachada; dentro, del modulo concreto, sin crear ciclos. Un import
   por modulo, con los tipos dentro (`import { a, type B }`; lo vigila ESLint).
 - `src/core` **no** importa three.js, Preact, DOM, `localStorage` ni `settings` (lo impide ESLint).

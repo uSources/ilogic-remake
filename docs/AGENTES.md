@@ -9,6 +9,7 @@ codigo estan en la skill `ilogic-code`; la arquitectura en `docs/ARQUITECTURA.md
 |---|---|---|
 | Tipos, lint, formato, tests | `npm run check` | Siempre antes de terminar |
 | Ver una regla funcionando | `npm run play -- --seed 7 -e "..."` | Cambios de reglas o IA |
+| La guerra de la Conquista funcionando | `npm run guerra -- --seed 7 -e "..."` | Reglas o IA de la guerra (`src/core/war/`) |
 | Equilibrio | `npm run balance -- run ...` | Cambios de numeros o de IA (skill `equilibrar`) |
 | Jugarlo en un navegador | `npm run dev` y abrir `http://localhost:5173/` | Interfaz, menus, vista 3D, sonido |
 | Ver los modelos 3D y sus animaciones | `npm run dev` y abrir `/units3d.html` | Modelos de Ashfox (skill `ashfox`) |
@@ -16,6 +17,22 @@ codigo estan en la skill `ilogic-code`; la arquitectura en `docs/ARQUITECTURA.md
 
 No hay capturas de referencia: lo que cambia a la vista se comprueba mirandolo (captura del
 navegador) y se dice en el commit.
+
+## La guerra por texto (`npm run guerra`)
+
+```bash
+npm run guerra --silent -- -e "status; map; teams"
+npm run guerra --silent -- --seed 7 -e "recruit reconocimiento; order 2 valle; scout pantano; end; teams"
+npm run guerra --silent -- -e "ai; ai; ai; status"
+npm run guerra                      # interactivo (help)
+```
+
+La guerra de la Conquista (`src/core/war/`, fachada `core/war.ts`) sin pantalla: juegas el bando
+`human` de wars.json y la IA el resto. `map` da cada territorio (de quien es, lo que da, con quien
+linda y lo que sabes de lo que hay); `teams`, tus equipos (fuerza, estrellas, orden y en cuantos
+turnos llegan); `end` termina tus ordenes: juega la IA, todo se mueve a la vez y se resuelven las
+batallas (a los dados hasta la fase 1 de `docs/PLAN-CONQUISTA.md`). Solo se cuenta lo que sabe tu
+bando. `state` da el JSON para seguir con `--load`. Si una orden falla, `error:` y sale con 1.
 
 ## Cazador de fallos (`npm run fuzz`)
 

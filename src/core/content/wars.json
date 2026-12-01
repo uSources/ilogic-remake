@@ -1,0 +1,170 @@
+{
+  "$schema": "./wars.schema.json",
+  "rules": {
+    "trainReach": 3,
+    "scoutPrice": 1500,
+    "spyPrice": 4000,
+    "starsAt": [1, 3, 6]
+  },
+  "ai": {
+    "reserve": 2000,
+    "attackRatio": 1.3,
+    "resupplyBelow": 0.7,
+    "recruitOrder": ["blindados", "artilleria", "infanteria", "reconocimiento"],
+    "maxTeams": 8,
+    "capitalGuard": 1,
+    "freshIntelTurns": 2
+  },
+  "teamKinds": [
+    {
+      "id": "infanteria",
+      "name": { "es": "Infantería", "en": "Infantry" },
+      "units": ["Soldier", "Soldier", "Soldier", "Soldier", "BSoldier", "BSoldier"],
+      "price": 9000,
+      "upkeep": 800,
+      "footSpeed": 1
+    },
+    {
+      "id": "blindados",
+      "name": { "es": "Blindados", "en": "Armour" },
+      "units": ["Tank", "Tank", "LTank"],
+      "price": 24000,
+      "upkeep": 1400,
+      "footSpeed": 1
+    },
+    {
+      "id": "artilleria",
+      "name": { "es": "Artillería", "en": "Artillery" },
+      "units": ["Artillery", "Artillery", "Antiair"],
+      "price": 16000,
+      "upkeep": 1200,
+      "footSpeed": 1
+    },
+    {
+      "id": "reconocimiento",
+      "name": { "es": "Reconocimiento", "en": "Recon" },
+      "units": ["Car", "Car", "THelicopter"],
+      "price": 8000,
+      "upkeep": 700,
+      "footSpeed": 2,
+      "patrols": true
+    }
+  ],
+  "worlds": [
+    {
+      "id": "cobre",
+      "title": { "es": "La guerra del Cobre", "en": "The Copper War" },
+      "territories": [
+        {
+          "id": "puerto",
+          "name": { "es": "Puerto Azul", "en": "Blue Harbour" },
+          "biome": "Plains",
+          "income": 5000,
+          "neighbours": ["llanura", "bosque", "colinas"]
+        },
+        {
+          "id": "llanura",
+          "name": { "es": "Llanura Verde", "en": "Green Plain" },
+          "biome": "Plains",
+          "income": 2000,
+          "neighbours": ["puerto", "colinas"]
+        },
+        {
+          "id": "bosque",
+          "name": { "es": "Bosque Hondo", "en": "Deep Wood" },
+          "biome": "Forest",
+          "income": 2000,
+          "neighbours": ["puerto", "colinas", "paso"]
+        },
+        {
+          "id": "colinas",
+          "name": { "es": "Colinas Bajas", "en": "Low Hills" },
+          "biome": "Plains",
+          "income": 2000,
+          "neighbours": ["puerto", "llanura", "bosque", "valle", "paso", "pantano"]
+        },
+        {
+          "id": "valle",
+          "name": { "es": "Valle del Cobre", "en": "Copper Valley" },
+          "biome": "Desert",
+          "income": 2500,
+          "neighbours": ["colinas", "pantano", "meseta"]
+        },
+        {
+          "id": "paso",
+          "name": { "es": "Paso Helado", "en": "Frozen Pass" },
+          "biome": "Snowy",
+          "income": 1500,
+          "neighbours": ["bosque", "colinas", "pantano", "dunas"]
+        },
+        {
+          "id": "pantano",
+          "name": { "es": "Pantano Gris", "en": "Grey Marsh" },
+          "biome": "Swamp",
+          "income": 2000,
+          "neighbours": ["colinas", "valle", "paso", "meseta", "dunas", "costa"]
+        },
+        {
+          "id": "meseta",
+          "name": { "es": "Meseta Alta", "en": "High Mesa" },
+          "biome": "Desert",
+          "income": 2000,
+          "neighbours": ["valle", "pantano", "costa"]
+        },
+        {
+          "id": "dunas",
+          "name": { "es": "Dunas Rojas", "en": "Red Dunes" },
+          "biome": "Desert",
+          "income": 2000,
+          "neighbours": ["paso", "pantano", "fortaleza"]
+        },
+        {
+          "id": "costa",
+          "name": { "es": "Costa Quemada", "en": "Burnt Coast" },
+          "biome": "Plains",
+          "income": 2000,
+          "neighbours": ["pantano", "meseta", "fortaleza"]
+        },
+        {
+          "id": "fortaleza",
+          "name": { "es": "Fortaleza Roja", "en": "Red Fortress" },
+          "biome": "Desert",
+          "income": 5000,
+          "neighbours": ["dunas", "costa"]
+        }
+      ],
+      "factions": [
+        {
+          "id": "azul",
+          "name": { "es": "Azul", "en": "Blue" },
+          "controller": "human",
+          "capital": "puerto",
+          "budget": 10000,
+          "territories": ["puerto", "llanura", "bosque", "colinas"],
+          "teams": [
+            { "kind": "infanteria", "at": "puerto" },
+            { "kind": "blindados", "at": "colinas" },
+            { "kind": "reconocimiento", "at": "colinas" }
+          ]
+        },
+        {
+          "id": "rojo",
+          "name": { "es": "Rojo", "en": "Red" },
+          "controller": "ai",
+          "capital": "fortaleza",
+          "budget": 10000,
+          "territories": ["pantano", "meseta", "dunas", "costa", "fortaleza"],
+          "teams": [
+            { "kind": "infanteria", "at": "fortaleza" },
+            { "kind": "blindados", "at": "pantano" },
+            { "kind": "artilleria", "at": "meseta" }
+          ]
+        }
+      ],
+      "garrisons": [
+        { "at": "valle", "units": ["Soldier", "Soldier", "Car"] },
+        { "at": "paso", "units": ["Soldier", "Soldier"] }
+      ]
+    }
+  ]
+}

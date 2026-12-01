@@ -41,6 +41,7 @@ const CORE_FACADES_ONLY = [
       '**/core/autopilot/*',
       '**/core/controllers/*',
       '**/core/net/*',
+      '**/core/war/*',
       '@core/rules/*',
       '@core/squads/*',
       '@core/actions/*',
@@ -48,9 +49,10 @@ const CORE_FACADES_ONLY = [
       '@core/autopilot/*',
       '@core/controllers/*',
       '@core/net/*',
+      '@core/war/*',
     ],
     message:
-      "Fuera del nucleo se usan sus fachadas ('core/rules', 'core/squads', 'core/actions', 'core/ai', 'core/autopilot', 'core/controllers', 'core/net'); la partida cambia con dispatch.",
+      "Fuera del nucleo se usan sus fachadas ('core/rules', 'core/squads', 'core/actions', 'core/ai', 'core/autopilot', 'core/controllers', 'core/net', 'core/war'); la partida cambia con dispatch y la guerra con dispatchWar.",
   },
 ];
 
@@ -104,6 +106,12 @@ const NOT_THE_AI_FILES = [
   'src/core/autopilot.ts',
   'src/core/session/**/*.ts',
   'src/core/session.ts',
+  'src/core/war/rules/**/*.ts',
+  'src/core/war/actions/**/*.ts',
+  'src/core/war/steps.ts',
+  'src/core/war/state.ts',
+  'src/core/war/view.ts',
+  'src/core/war/save.ts',
 ];
 const NO_AI = {
   regex: '(^|/)(ai|controllers)(\\.ts)?(/.*)?$',
@@ -204,6 +212,23 @@ const READER_FILES = ['src/core/controllers/**/*.ts', 'src/core/controllers.ts',
 const SESSION_FILES = ['src/core/session/**/*.ts', 'src/core/session.ts'];
 const AI_FILES = ['src/core/ai/**/*.ts', 'src/core/ai.ts'];
 const AUTOPILOT_FILES = ['src/core/autopilot/**/*.ts', 'src/core/autopilot.ts'];
+/**
+ * La IA de la guerra (war/ai/), como la de la partida, solo propone (`nextWarAction`) y solo lee la
+ * vista de su bando: no manda acciones, no cambia la guerra a mano, no tira de sus dados, no se hace
+ * su propia vista ni crea, lee o juega guerras. Lo prueba tests/layers.test.ts.
+ */
+const WAR_AI_FILES = ['src/core/war/ai/**/*.ts'];
+export const WAR_DECIDERS_ONLY_PROPOSE = [
+  {
+    regex: '(^|/)(actions|steps|state|save|runner)(\\.ts)?(/.*)?$',
+    message: 'La IA de la guerra no manda ni cambia nada: propone la siguiente accion y la manda quien juega por ella (war/runner.ts).',
+  },
+  {
+    regex: '(^|/)view(\\.ts)?$',
+    importNames: ['warView'],
+    message: 'La IA de la guerra recibe la vista de su bando (WarView): no se la hace de la guerra de verdad.',
+  },
+];
 
 /**
  * L7: las reglas y las acciones no importan las piezas que se enchufan (el clima, las habilidades) ni los modulos de reglas concretos o su lista: preguntan a la partida por lo
@@ -296,6 +321,11 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', { patterns: [...CORE_LIMITS, NO_DEFAULT_CONTENT, ...DECIDERS_ONLY_PROPOSE, ...APPLY_STEPS] }],
     },
+  },
+  {
+    // La IA de la guerra solo propone y solo lee la vista de su bando (WAR_DECIDERS_ONLY_PROPOSE).
+    files: WAR_AI_FILES,
+    rules: { 'no-restricted-imports': ['error', { patterns: [...CORE_LIMITS, NO_DEFAULT_CONTENT, ...WAR_DECIDERS_ONLY_PROPOSE] }] },
   },
   {
     // Y autopilot/, ademas, sin la IA (NO_AI).

@@ -13,6 +13,7 @@ Los numeros del juego estan en ficheros JSON, sin tocar codigo:
 | `src/core/content/weather.json` | Los climas: cuanto quitan de movimiento, vision y punteria, cuantos dias duran y en que terreno salen |
 | `src/core/content/settings.json` | Reglas por defecto de una partida (dinero inicial, contraataque, niebla, captura...) |
 | `src/core/content/ai.json` | Pesos de la IA (cuanto valora matar, capturar, defender la Base...) |
+| `src/core/content/wars.json` | La guerra de la Conquista: sus reglas (tren, precio de reconocer y espiar, estrellas), los pesos de su IA, los tipos de equipo y los mundos (territorios, bandos y guarniciones). Ver "Guerras" |
 | `src/core/content/missions.json` | Las misiones de la campaña, en orden: mapa en texto, edificios, unidades y equipos (quien los juega, su dinero y su objetivo, si tiene; skill `nueva-mision`) |
 
 Cada fichero tiene su esquema (`units.schema.json`, `buildings.schema.json`): VS Code y otros editores
@@ -258,6 +259,24 @@ ruta (`tools/balance/variant.ts`): `--set UNIT.move.Car=7 --set HIT_CHANCE.Tank.
 --set MOVE_COST.vehicle.Woods=3 --set TERRAIN.protection.Woods=0.8 --set AI.killBonus=60
 --set SETTINGS.initialFunds=8000` (`UNIT.<campo>.<unidad>` con los campos de units.json: `cost`,
 `command`, `move`, `vision`; `TERRAIN.<campo>.<terreno>`: `protection`, `buildable`, `water`).
+
+## Guerras
+
+`wars.json` es la Conquista (idea 35 de `docs/IDEAS.md`, plan en `docs/PLAN-CONQUISTA.md`). Va aparte
+del contenido de la partida y se comprueba contra el: `loadWarContent(fichero, warUnitsContextOf(contenido))`
+(las unidades de cada equipo tienen que existir y su precio es lo que pesa su fuerza; el bioma de cada
+territorio es un tema de themes.json). El del juego, `defaultWarContent()`.
+
+- `rules`: `trainReach` (cuantos territorios por turno en tren por lo unido a la capital),
+  `scoutPrice` y `spyPrice` (lo que cuesta reconocer y espiar) y `starsAt` (cuantas victorias da cada estrella).
+- `ai`: los pesos de la IA de la guerra: `reserve` (lo que guarda), `attackRatio` (cuanta mas fuerza
+  quiere para atacar), `resupplyBelow`, `recruitOrder`, `maxTeams`, `capitalGuard` (cuantos equipos
+  deja en su capital) y `freshIntelTurns` (cuantos turnos se fia de lo que supo de un territorio).
+- `teamKinds`: cada tipo de equipo con sus unidades (fijas), su precio, su mantenimiento, su
+  `footSpeed` (territorios por turno a pie) y si patrulla (`patrols`: ve gratis lo de al lado).
+- `worlds`: cada mundo con sus territorios (nombre, `biome`, `income` y `neighbours`, que tienen que
+  ser simetricos), sus bandos (quien juega, `capital`, dinero, territorios y equipos de salida) y las
+  guarniciones de los territorios neutrales.
 
 ## Como esta hecho
 

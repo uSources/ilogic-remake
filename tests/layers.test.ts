@@ -74,3 +74,28 @@ describe('capas: la red esta encima del nucleo', () => {
     expect(loaded.has('actions/dispatch.ts')).toBe(true);
   });
 });
+
+const isWarAi = (file: string) => /^war\/(ai\/|runner\.ts$)/.test(file);
+const changesTheWar = (file: string) => /^war\/(actions\/|steps\.ts$|state\.ts$|save\.ts$|runner\.ts$)/.test(file);
+
+/** La guerra de la Conquista, igual que la partida: sus reglas no cargan su IA, y su IA solo propone (no manda ni cambia nada). */
+describe('capas: la guerra', () => {
+  it.each(['war/actions/dispatch.ts', 'war/state.ts', 'war/save.ts', 'war/view.ts'])('%s no carga la IA de la guerra', (entry) => {
+    expect([...loadedBy(entry)].filter(isWarAi)).toEqual([]);
+  });
+
+  it('la IA de la guerra no carga nada que la cambie', () => {
+    expect([...loadedBy('war/ai/plan.ts')].filter(changesTheWar)).toEqual([]);
+  });
+
+  it('quien juega por la IA si la carga, y manda con dispatchWar (para comprobar que la prueba mira de verdad)', () => {
+    const loaded = loadedBy('war/runner.ts');
+    expect(loaded.has('war/ai/plan.ts')).toBe(true);
+    expect(loaded.has('war/actions/dispatch.ts')).toBe(true);
+  });
+
+  it('nada de la partida carga la guerra', () => {
+    const isWar = (file: string) => /^(war\/|war\.ts$)/.test(file);
+    for (const entry of ['session.ts', 'actions.ts', 'rules.ts', 'ai.ts', 'net.ts']) expect([...loadedBy(entry)].filter(isWar)).toEqual([]);
+  });
+});
