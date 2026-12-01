@@ -8,14 +8,17 @@ Estado a 26 de noviembre de 2026, con la versión 0.18.0 publicada: el juego en 
 vista 3D tenga lo que tenía el 2D, con su forma por sistemas (`docs/ARQUITECTURA.md`, "Vista 3D"),
 y un núcleo PvE bueno.
 
+## En marcha
+
+- **La Conquista** (la guerra por el mapamundi, idea 35): plan por fases en `docs/PLAN-CONQUISTA.md`.
+  Hecha la fase 0 (la guerra en el núcleo, `src/core/war/`, jugable por texto con `npm run guerra`);
+  siguen sus batallas, la isla 3D, la vuelta entera en la pantalla y la primera guerra en el menú.
+
 ## Plan escrito, sin empezar
 
 - **Una IA más humana** (planes que duran, mapas de influencia, memoria, personalidades y
   dificultad): plan por fases en `docs/PLAN-IA.md`, para revisar antes de tocar código. Recoge
   también las ideas 1 (partidas que acaben) y 3 (dificultad).
-- **La Conquista** (la guerra por el mapamundi, idea 35): plan por fases en `docs/PLAN-CONQUISTA.md`,
-  para revisar antes de tocar código: la guerra en el núcleo y por texto, sus batallas, la isla 3D,
-  la vuelta entera en la pantalla y la primera guerra en el menú.
 
 ## Vista 3D (lo que tenía el 2D y aún falta)
 

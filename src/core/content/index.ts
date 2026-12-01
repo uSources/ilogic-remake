@@ -19,6 +19,7 @@ import settingsFile from './settings.json';
 import terrainFile from './terrain.json';
 import themesFile from './themes.json';
 import unitsFile from './units.json';
+import warsFile from './wars.json';
 import weatherFile from './weather.json';
 import { validateAi } from './ai';
 import { validateBuildings } from './buildings';
@@ -34,6 +35,7 @@ import { validateThemes, type ThemeDef } from './themes';
 import type { BuildingDef, ContentContext, TerrainDef, UnitDef } from './types';
 import { validateUnits } from './units';
 import { validateWeather, type WeatherDef } from './weather';
+import type { WarsFile, WarUnitsContext } from './wars';
 
 export * from './types';
 export { catalogOf, entryOf, findEntry, isEntryId, type Catalog, type Identified } from './catalog';
@@ -48,6 +50,8 @@ export type { MountainRanges, TerrainChance, Theme, ThemeDef, ThemeGenerator } f
 export type { UnitAttack, UnitType } from './units';
 export { ABILITY_KINDS, ABILITY_SHAPES } from './abilities';
 export type { WeatherDef, WeatherType } from './weather';
+export { loadWarContent, validateWars } from './wars';
+export type { FactionDef, GarrisonDef, TeamKindDef, TerritoryDef, WarAiDef, WarContent, WarRulesDef, WarsFile, WorldDef } from './wars';
 
 /** Lee los ficheros JSON del juego (sin validar). */
 export function readContentFiles(): Content {
@@ -119,4 +123,17 @@ export function loadContent(source: DeepReadonly<Content>): GameContent {
   const content: GameContent = { files, ...resolveContent(files) };
   deepFreeze(content);
   return content;
+}
+
+/** Lee wars.json, las guerras de la Conquista (sin validar). */
+export function readWarFile(): WarsFile {
+  return warsFile as unknown as WarsFile;
+}
+
+/** Lo que el contenido de las guerras pregunta al de la partida: el precio de cada unidad y los temas. */
+export function warUnitsContextOf(content: GameContent): WarUnitsContext {
+  return {
+    unitCosts: Object.fromEntries(content.units.list.map((unit) => [unit.id, unit.cost])),
+    themeIds: new Set(content.themes.list.map((theme) => theme.id)),
+  };
 }

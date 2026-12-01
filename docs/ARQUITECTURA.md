@@ -66,8 +66,8 @@ flowchart TB
 
 ### El nucleo por dentro
 
-`actions.ts`, `rules.ts`, `ai.ts`, `autopilot.ts`, `session.ts`, `controllers.ts`, `squads.ts` y
-`net.ts` son fachadas: reexportan lo publico de sus modulos, uno por tema, y desde fuera de `src/core` se importa
+`actions.ts`, `rules.ts`, `ai.ts`, `autopilot.ts`, `session.ts`, `controllers.ts`, `squads.ts`,
+`net.ts` y `war.ts` (la guerra de la Conquista: "La guerra") son fachadas: reexportan lo publico de sus modulos, uno por tema, y desde fuera de `src/core` se importa
 siempre de ellas (`'../core/rules'`, `'@core/actions'`); ESLint no deja que la vista, la interfaz
 ni las herramientas importen los modulos de dentro. Dentro de core, mejor del modulo concreto
 (`'./rules/movement'`): menos acoplamiento y sin ciclos. **La IA es un jugador mas**: las reglas,
@@ -1132,6 +1132,39 @@ archivo y por donde pasa cada cosa, en `docs/RED.md`. Las decisiones:
 `ilogic.server`: A crea la sala, B entra por el enlace, juegan dos rondas (los dos ven lo mismo), B
 recarga y vuelve a la partida, y A se rinde (los dos ven el final). Deja capturas en
 `tests/visual/out/online-*.png`.
+
+## La guerra de la Conquista (`core/war`)
+
+La Conquista (idea 35 de `docs/IDEAS.md`, plan en `docs/PLAN-CONQUISTA.md`) es una guerra por
+turnos en un mapamundi: cada bando da ordenes a sus equipos, todo se mueve a la vez y donde coinciden
+equipos de dueños distintos hay una batalla (una partida de las de siempre, desde la fase 1; hasta
+entonces, a los dados). Esta en `src/core/war/`, con su fachada `war.ts`, y se hace como la partida:
+
+- **Solo cambia con acciones**: `dispatchWar(war, bando, accion)` (`war/actions/dispatch.ts`)
+  comprueba lo comun (la forma, `isWarAction`; que la mande un bando; que no se haya acabado; que
+  sea su momento: las ordenes mientras no haya dicho que ha terminado, `settleBattle` con las
+  batallas), luego lo de la accion (`validate`), la hace (`apply`) y deja la guerra en orden
+  (`WAR_INVARIANTS`). Una accion nueva: su forma en `WarAction` y `WAR_ACTION_SHAPES`, su suceso en
+  `WarEvent` y su entrada en `WAR_ACTIONS` (el tipo obliga a tenerlas todas).
+- **El turno**: `endOrders` de todos → todos se mueven a la vez, paso a paso
+  (`war/rules/encounters.ts`: los que se cruzan se encuentran y el mas fuerte empuja; quien entra
+  donde hay otro dueño se para) → donde hay equipos de dueños distintos, batalla; lo ajeno sin nadie
+  se toma → con las batallas cerradas (`settleBattle`, con lo que queda de cada equipo), se cobra,
+  se mira si alguien ha perdido su capital y empieza el turno siguiente.
+- **Reglas que solo preguntan** (`war/rules/`: mundo, suministro, movimiento, dinero, inteligencia,
+  batallas, victoria) y **pasos que cambian** aparte (`war/steps.ts`: `addTeam`, `pay`, `setOwner`,
+  `rollWarDice`...), que solo usan las acciones y `newWar`; la fachada no los da.
+- **La IA solo propone**: `nextWarAction(vista)` (`war/ai/plan.ts`) da la siguiente orden de su
+  bando mirando su `WarView` (sin los equipos ni el dinero de los demas: solo lo que ve o ha pagado
+  por saber); la cumple `advanceWar` (`war/runner.ts`), que juega por los bandos de la IA hasta que
+  le toca a una persona y, hasta la fase 1, resuelve las batallas a los dados. ESLint lo vigila
+  (`WAR_DECIDERS_ONLY_PROPOSE`; las reglas y las acciones, sin la IA: `NO_AI`) y `tests/layers.test.ts`
+  comprueba que la IA no carga nada que cambie la guerra y que nada de la partida carga la guerra.
+- **Contenido aparte**: `wars.json` (`docs/CONTENIDO.md`, "Guerras"), comprobado contra el de la
+  partida; va con la guerra (`war.content`) y no se guarda.
+- **Guardar**: `serializeWar` / `readWarSave(json, contenido)`, con su `WAR_SAVE_VERSION` y sin
+  migraciones, como las partidas.
+- **Por texto**: `npm run guerra` (`tools/war/`, `docs/AGENTES.md`).
 
 ## Graficos
 

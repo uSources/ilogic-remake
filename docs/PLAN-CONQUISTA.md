@@ -2,9 +2,11 @@
 
 ## Estado (30-11-2026)
 
-Sin empezar. Este documento es el plan para revisar antes de tocar código. Recoge la idea 35 de
-`docs/IDEAS.md` (lo decidido y lo que falta por decidir) y la vuelta entera dibujada en el lienzo de
-diseño «Ilogic · Rediseño de Jugar en línea», página «Conquista». Cada fase es una PR o dos, y al
+**Fase 0 hecha**: la guerra está en el núcleo (`src/core/war/`, fachada `core/war.ts`; ver
+`docs/ARQUITECTURA.md`, "La guerra de la Conquista") y se juega por texto (`npm run guerra`), con la
+IA, guardada y con las batallas resueltas a los dados. Lo siguiente es la fase 1. Recoge la idea 35
+de `docs/IDEAS.md` (lo decidido y lo que falta por decidir) y la vuelta entera dibujada en el lienzo
+de diseño «Ilogic · Rediseño de Jugar en línea», página «Conquista». Cada fase es una PR o dos, y al
 acabar cada una hay algo que se puede jugar o mirar.
 
 ## Qué es
@@ -71,8 +73,8 @@ Todo lo de la guerra, jugable por texto antes de dibujar nada.
   bando, de quién es cada territorio, los equipos (tipo, nombre, veteranía, sus unidades con su vida,
   su reserva, dónde están y adónde van), lo que sabe cada bando de cada territorio (y de cuándo), las
   batallas pendientes, las semillas y quién ha ganado.
-- **El contenido** (`content/wars.json` y `content/warTeams.json`, con su esquema, resueltos como el
-  resto: `docs/CONTENIDO.md`). Cada mundo: sus territorios (nombre, bioma, si es capital, lo que da,
+- **El contenido** (`content/wars.json`, uno solo con los tipos de equipo y los mundos, con su
+  esquema, resuelto como el resto: `docs/CONTENIDO.md`, "Guerras"). Cada mundo: sus territorios (nombre, bioma, si es capital, lo que da,
   sus vecinos, sus casillas en la isla y su mapa de batalla, en el formato de las misiones), las
   capitales de cada bando, el presupuesto del principio y los equipos con los que empieza cada uno.
   Cada tipo de equipo: su composición, su precio, su mantenimiento y su velocidad a pie.
@@ -98,6 +100,26 @@ Todo lo de la guerra, jugable por texto antes de dibujar nada.
   con una regla simple marcada como provisional.
 - **Se comprueba**: tests de cada regla y de cada acción, el cazador de fallos con acciones al azar e
   invariantes de la guerra, y una guerra entera de la IA contra la IA por texto que acaba.
+
+**Cómo quedó** (30-11-2026), lo que no estaba escrito arriba o cambió:
+
+- Las casillas de cada territorio en la isla y sus mapas de batalla aún no están en `wars.json`:
+  llegan con la fase 1 (los mapas) y la 2 (la isla).
+- **Todos se mueven a la vez, paso a paso** (`war/rules/encounters.ts`). Dos equipos enemigos que se
+  cruzan por la misma frontera se encuentran: el más fuerte empuja al otro y pelean en el territorio
+  del que salía el más débil (a igualdad, empuja el más antiguo). Quien entra donde ya hay otro dueño
+  se para allí, como al entrar en territorio ajeno. Sin esto, dos equipos que se atacaban a la vez se
+  cambiaban de sitio sin pelear.
+- Los territorios neutrales tienen **guarnición**: un equipo sin bando ni tipo que no se mueve.
+- Quien pierde una batalla y sigue vivo **vuelve** por donde vino o a un territorio suyo de al lado;
+  si no tiene adónde, se pierde.
+- **La IA** (`war/ai/plan.ts`), en orden: reabastecer lo gastado, mirar lo de al lado de su capital,
+  defenderla, reclutar el tipo del que menos tiene, reconocer la frontera y atacar lo que más da por
+  turno de camino si le llega la fuerza (`attackRatio`). Deja equipos en su capital (`capitalGuard`).
+  Sus pesos, en `wars.json` (`ai`).
+- Las batallas, a los dados mientras tanto (`provisionalOutcome`, marcado como provisional): gana un
+  lado con más probabilidad cuanta más fuerza tiene, y cada uno pierde vida según la del otro.
+- La guerra del Cobre es corta: la IA contra sí misma acaba en 5 a 9 turnos. Se equilibra en la fase 4.
 
 ## Fase 1: las batallas de la guerra
 
@@ -196,11 +218,11 @@ puede empezar en cuanto la 0 tenga el estado y el contenido del mundo.
 
 ## Decisiones abiertas
 
-Antes de la fase 0:
+Tomadas al empezar la fase 0 (las propuestas; se pueden cambiar):
 
-- **¿Cuántas batallas por turno de guerra?** Propuesta: todas las que salgan, una detrás de otra.
-- **Las velocidades**: la idea 35 dice Reconocimiento 2 e Infantería y Blindados 1 a pie, y el tren
-  3. ¿Se queda así?
+- **Todas las batallas** que salgan en un turno, una detrás de otra.
+- **Las velocidades** de la idea 35: Reconocimiento 2 a pie, el resto 1, y el tren 3 (en `wars.json`).
+- **Los que se cruzan se encuentran y empuja el más fuerte** (ver «Cómo quedó», en la fase 0).
 
 Antes de la fase 1:
 
