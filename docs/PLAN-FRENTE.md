@@ -1,0 +1,74 @@
+# Plan: la escaramuza de frente
+
+## Estado (2-12-2026)
+
+Sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
+dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
+un modo nuevo, «Frente»; si se juega bien y se equilibra, pasa a ser el modo principal. Cada fase es
+una PR (o dos), se mide con `npm run balance` antes y después y se puede parar en cualquiera.
+
+## Qué cambia para el jugador
+
+- **No hay dinero.** Cada bando empieza con una **reserva** (un presupuesto de ejército) y saca de
+  ella las unidades que quiera, cuando quiera: sin tope de mando. La reserva casi no se repone, así
+  que cada baja duele y la partida se acaba sola cuando un bando se queda sin ejército ni reserva
+  (la derrota sin ejército, módulo `rout`).
+- **El mapa está hecho de sectores.** Los edificios ya no salen sueltos: salen en **complejos**
+  prefabricados (una Fábrica con su Fortaleza, un Aeropuerto con su Fortaleza…) y cada complejo es
+  un sector, con su frontera pintada en el tablero.
+- **El terreno da tres cosas:**
+  - **Reserva:** cada sector propio suma un poco al día; mucho menos que los ingresos de ahora.
+  - **Suministro:** un sector está **conectado** si hay un camino de sectores propios hasta tu Base.
+    En uno **aislado** los edificios no curan ni sacan unidades. Cortar el frente del rival es una
+    jugada en sí, como las líneas de suministro de la Conquista.
+  - **Despliegue:** las unidades de la reserva solo entran por edificios de sectores conectados.
+
+## Decidido
+
+- **El dinero desaparece** en este modo; solo hay reserva. Dos monedas confundirían.
+- **Sectores por complejos**, no casilla a casilla ni por influencia: se calculan (cada casilla es
+  del complejo más cercano), no se guardan, se leen claros y conquistarlos es capturar, que ya existe
+  y la IA ya valora. Por influencia, las fronteras se mueven cada turno; casilla a casilla, hay que
+  guardar estado y la IA lo tiene difícil.
+- **Un edificio corazón por complejo** (la Fortaleza; en el tuyo de salida, la Base): quien lo tiene
+  se queda el sector. Si contaran todos, un sector a medias no sería de nadie.
+- **Pocos sectores:** 8-12 en 32×32 y 5-7 en 20×20, para que cada uno sea una decisión.
+- **Victoria por control, de momento no:** primero ver si la reserva y el suministro acaban las
+  partidas solos.
+- **Primero un modo aparte** («Frente»); Normal y Rápida no cambian hasta medirlo.
+
+## Propuesta (a confirmar al hacerlo)
+
+- **Plantillas de complejo**, como datos en `mapgen.json`: Puesto (Fábrica y Fortaleza), Base aérea
+  (Aeropuerto y Fortaleza), Pueblo (Ciudad, Ciudad y Fortaleza), Refinería (Pozo de petróleo y
+  Fortaleza). El de salida: Base, Fábrica, Ciudad y Aeropuerto.
+- **Los edificios sin dinero:** el Pozo de petróleo da reserva extra a su sector (la Refinería es el
+  complejo que se disputa por la economía); la Ciudad solo cura (si se queda corta, algo de reserva).
+  Fábrica y Aeropuerto son por donde entra la reserva; la Fortaleza, defensa y corazón.
+- **La reserva se gasta al sacar la unidad** a su precio de siempre (units.json, "cost"): otra
+  producción (`Production`, `rules/production.ts`), que ya está pensada para esto (`docs/IDEAS.md`,
+  36).
+
+## Fases
+
+1. **Complejos en el generador** (`src/core/mapgen/buildings.ts`), detrás de un ajuste: las
+   plantillas en `mapgen.json`, separadas entre sí y repartidas entre los dos bandos de forma justa.
+   Se puede jugar ya con las reglas de siempre. Medir: partidas sin ganador y equilibrio entre bandos.
+2. **Sectores:** de quién es cada casilla (calculado desde los corazones) y su vista, las fronteras
+   del color del equipo en el tablero y en el minimapa (sistema en `src/view3d/systems`, dibujo en el
+   motor).
+3. **Reserva en vez de dinero:** la producción de reserva, lo que suma cada sector al día y el HUD
+   (la barra de arriba enseña la reserva en vez del dinero y el mando).
+4. **Suministro:** conectado o aislado; los aislados no curan ni producen. Se ve en el tablero (el
+   sector aislado, apagado).
+5. **IA:** que valore los sectores por lo que dan (conectar los suyos, cortar los del rival) y que
+   gaste una reserva que no se repone. Es lo más caro del plan: tenerlo presente desde la fase 1.
+6. **¿Modo principal?** Con lo medido y jugado, decidir si «Frente» pasa a ser la escaramuza por
+   defecto.
+
+## Preguntas abiertas
+
+- ¿Cuánta reserva al empezar y cuánta da cada sector? (`npm run balance`, skill `equilibrar`.)
+- ¿Hay mantenimiento (`upkeep`)? Con una reserva que no se repone quizá sobra.
+- ¿Los complejos neutrales traen alguna unidad de guarnición, para que no se capturen gratis?
+- ¿Cómo se ve un sector aislado sin tapar el terreno? (`docs/ESTETICA.md`)
