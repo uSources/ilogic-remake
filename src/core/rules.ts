@@ -24,7 +24,7 @@
  * | `movementProfile` | como se mueve cada tipo: por donde, lo que cuesta cada casilla, lo que puede gastar |
  * | `passage` | lo que hacen las demas unidades: por donde no se pasa, por donde sin pararse, donde hay que pararse (las `passRules` de los modulos; `passBlockers` y `letsAlliesThrough` para medir) |
  * | `movement` | cada paso (`stepAllowed`), alcance (`moveRange`), caminos (`plannedPath`, `validPath`, `approachPath`) y el paso hacia algo (`stepToward`) |
- * | `distance` | pasos por tierra sin limite (`distanceMap`) y lo que corta el paso al medir (`Blockers`) |
+ * | `distance` | pasos por tierra sin limite (`distanceMap`), el origen mas barato de varios (`nearestSources`) y lo que corta el paso al medir (`Blockers`) |
  * | `traverse` | recorrer de verdad un camino (`traverse`, `moveAlong`): lo corta el primer `pathInterruptions` de los modulos (la emboscada); el suceso de mover |
  * | `travel` | viajes de varios turnos (usa `movement`) |
  * | `engagement` | un combate como pregunta: quien, a quien, desde donde y con que vida (`engagement`) |
@@ -96,7 +96,17 @@ export {
   type StepKind,
 } from './rules/movement';
 export { moveEvent, endsInterrupted, type Traversal } from './rules/traverse';
-export { distanceMap, noBlockers, unitsBlock, type Blockers, type DistanceMap } from './rules/distance';
+export {
+  distanceMap,
+  nearestSources,
+  noBlockers,
+  terrainEnterCost,
+  unitsBlock,
+  type Blockers,
+  type DistanceMap,
+  type EnterCost,
+  type NearestSources,
+} from './rules/distance';
 export { movementProfile, terrainAccess, pathCost, type MovementProfile, type TerrainAccess } from './rules/movementProfile';
 export { letsAlliesThrough, passBlockers, surroundingsOf, type Surroundings, type TileOccupancy } from './rules/passage';
 export {

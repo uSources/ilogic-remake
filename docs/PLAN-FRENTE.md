@@ -29,7 +29,8 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
 
 - **El dinero desaparece** en este modo; solo hay reserva. Dos monedas confundirían.
 - **Sectores por complejos**, no casilla a casilla ni por influencia: se calculan (cada casilla es
-  del complejo más cercano), no se guardan, se leen claros y conquistarlos es capturar, que ya existe
+  del complejo más cercano a pie: las montañas y el agua separan sectores y cada uno queda de una
+  pieza, lo que necesita el suministro), no se guardan, se leen claros y conquistarlos es capturar, que ya existe
   y la IA ya valora. Por influencia, las fronteras se mueven cada turno; casilla a casilla, hay que
   guardar estado y la IA lo tiene difícil.
 - **Un edificio corazón por complejo** (la Fortaleza; en el tuyo de salida, la Base): quien lo tiene
@@ -64,8 +65,8 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    probablemente porque hay menos edificios sueltos que capturar de camino (sin comprobar). No preocupa todavía: la fase 3 cambia la
    economía entera, y ahí es donde hay que medir.
 2. **Sectores** (hecho, menos el minimapa): de quién es cada casilla, `sectorGrid`
-   (`src/core/rules/sectors.ts`: cada casilla de tierra, del corazón más cercano en casillas, sin
-   contar el agua), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, dibujadas por
+   (`src/core/rules/sectors.ts`: cada casilla de tierra, del corazón al que se llega antes a pie,
+   con lo que cuesta cada terreno y sin el tiempo; `nearestSources`, `rules/distance.ts`), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, dibujadas por
    `engine/fx/sectorLines.ts`): líneas del color de quien tiene el sector y grises las de nadie
    (`docs/ESTETICA.md`, «Fronteras de los sectores»). Falta pintarlas en el minimapa.
 3. **Reserva en vez de dinero:** la producción de reserva, lo que suma cada sector al día y el HUD

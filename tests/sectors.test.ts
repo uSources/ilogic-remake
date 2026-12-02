@@ -4,12 +4,12 @@ import { newGameState } from '@core/gameState';
 import { blankMap } from '@core/mapGrid';
 import { settingsWith } from '@core/matchSettings';
 import type { GameState, Pos } from '@core/model';
-import { canMoveOn, sectorGrid, sectorOwner } from '@core/rules';
+import { canMoveOn, sectorGrid, sectorOwner, terrainMoveCost } from '@core/rules';
 import { duel } from '@core/teams';
 import { sectorBorders, type SectorBorder } from '../src/view3d/systems/board/sectorBorders';
 import { BLANK_SEEDS } from './helpers';
 
-/** [CAMBIO] Los sectores de la escaramuza de frente: cada casilla de tierra es del corazon mas cercano. */
+/** [CAMBIO] Los sectores de la escaramuza de frente: cada casilla de tierra es del corazon mas cercano a pie. */
 
 const SIZE = 6;
 /** Un mapa llano de 6x6 con dos complejos: el del equipo 0 a la izquierda y uno neutral a la derecha. */
@@ -29,6 +29,24 @@ function twoSectors(): GameState {
     { type: 'Outpost', heart: { x: 4, y: 2 } },
   ];
   return s;
+}
+
+const landMovement = () => defaultContent().mapgen.landMovement;
+/** Un terreno que cuesta mas de 1 a pie (las montañas) y otro por el que no se va (el agua). */
+const footTerrain = (wanted: (cost: number | null) => boolean) =>
+  defaultContent().terrain.list.find((terrain) =>
+    wanted(canMoveOn(landMovement(), terrain) ? terrainMoveCost(landMovement(), terrain) : null),
+  )!;
+const column = (s: GameState, x: number, id: string) => s.map[x]!.fill(id);
+
+/** Lleva el corazon del complejo `index` (y su edificio) a `pos`. */
+function moveHeart(s: GameState, index: number, pos: Pos): void {
+  const heart = s.complexes![index]!.heart;
+  Object.assign(
+    s.buildings.find((building) => building.x === heart.x && building.y === heart.y)!,
+    pos,
+  );
+  s.complexes![index]!.heart = pos;
 }
 
 const bordersAt = (borders: readonly SectorBorder[], pos: Pos) =>
@@ -57,9 +75,29 @@ describe('sectores', () => {
 
   it('lo que no se pisa a pie (el agua) no es de ningun sector', () => {
     const s = twoSectors();
-    const water = defaultContent().terrain.list.find((terrain) => !canMoveOn(defaultContent().mapgen.landMovement, terrain))!;
-    s.map[0]![0] = water.id;
+    s.map[0]![0] = footTerrain((cost) => cost === null).id;
     expect(sectorGrid(s)!.at({ x: 0, y: 0 })).toBeNull();
+  });
+
+  it('se mide a pie: una cordillera cerca de un corazon le quita terreno', () => {
+    const s = twoSectors();
+    moveHeart(s, 1, { x: 5, y: 2 });
+    // En linea recta la columna 3 esta a 2 de cada corazon (es del primero); a pie, las montañas de
+    // la columna 2 se lo encarecen al primero.
+    column(s, 2, footTerrain((cost) => cost !== null && cost > 1).id);
+    const sectors = sectorGrid(s)!;
+    for (let y = 0; y < SIZE; y++) expect([2, 3].map((x) => sectors.at({ x, y }))).toEqual([0, 1]);
+  });
+
+  it('se mide a pie: lo que queda al otro lado del agua es del corazon al que se llega por tierra', () => {
+    const s = twoSectors();
+    moveHeart(s, 0, { x: 2, y: 2 });
+    moveHeart(s, 1, { x: 5, y: 5 });
+    column(s, 3, footTerrain((cost) => cost === null).id);
+    const sectors = sectorGrid(s)!;
+    // En linea recta, (4, 2) esta a 2 del primero y a 4 del segundo; a pie el primero no llega.
+    expect(sectors.at({ x: 4, y: 2 })).toBe(1);
+    expect(sectors.at({ x: 3, y: 2 })).toBeNull();
   });
 
   it('una linea a cada lado de la frontera, del color de su sector, que sigue recta', () => {
