@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { defaultContent } from '@core/content/default';
 import { newGameState } from '@core/gameState';
+import { GAME_MODES } from '@core/modes';
 import { blankMap } from '@core/mapGrid';
 import { settingsWith } from '@core/matchSettings';
 import type { GameState } from '@core/model';
-import { buyProblem, isCutOff, isRuleOn, productionBlock, suppliedSectors } from '@core/rules';
+import { buyProblem, incomeOf, isCutOff, isRuleOn, productionBlock, suppliedSectors } from '@core/rules';
 import { newUnit } from '@core/rules/lifecycle';
 import { endRound } from '@core/rules/round';
 import { duel } from '@core/teams';
@@ -27,7 +28,8 @@ function cutFront(): GameState {
   const content = defaultContent();
   const s = newGameState({
     map: blankMap(9, content.plainTerrain.id),
-    settings: settingsWith(content, { buildingLayout: 'complexes' }),
+    // Las reglas que fija el modo (GAME_MODES.front): sin cobrar por edificios, sin mantenimiento ni mando.
+    settings: settingsWith(content, GAME_MODES.front.fixedSettings),
     content,
     mode: 'front',
     teams: duel('human', 'ai'),
@@ -75,6 +77,14 @@ describe('suministro de los sectores', () => {
     middleHeart(s).owner = 0;
     expect([...suppliedSectors(s, 0)].sort()).toEqual([0, 1, 2]);
     expect(productionBlock(s, factoryOf(s))).toBeNull();
+  });
+
+  it('un sector cortado no da reserva: solo los conectados', () => {
+    const s = cutFront();
+    const reserveOf = (type: string) => s.content.complexes.byId[type]!.gives[0]!.amount;
+    expect(incomeOf(s, 0)).toBe(reserveOf(s.content.homeComplex.id));
+    middleHeart(s).owner = 0;
+    expect(incomeOf(s, 0)).toBe(reserveOf(s.content.homeComplex.id) + 2 * reserveOf('Outpost'));
   });
 
   it('un edificio de un sector cortado no cura', () => {

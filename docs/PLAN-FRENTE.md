@@ -71,7 +71,7 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    (`docs/ESTETICA.md`, «Fronteras de los sectores»). Falta pintarlas en el minimapa.
 3. **Reserva en vez de dinero** (hecho): el modo `front` (`GAME_MODES.front`, `core/modes.ts`) fija
    los complejos, quita los ingresos de los edificios, el mantenimiento y el mando, y empieza con
-   15 000 de reserva; cada sector da lo de su complejo al acabar la ronda (módulo `sectorReserve`,
+   8 000 de reserva (al principio 15 000: ver «Equilibrio»); cada sector conectado da lo de su complejo al acabar la ronda (módulo `sectorReserve`,
    sobre la lista `incomes` de los módulos, la misma que usan ya los edificios). La reserva es el
    dinero del equipo: se gasta igual al sacar unidades (`PURCHASE`), así que no hace falta otra
    producción ni otra moneda. «Frente» se elige en Nueva partida (no por la red: el servidor aún no
@@ -83,7 +83,7 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    sectores tuyos (`suppliedSectors`, `isCutOff`: `rules/sectors.ts`, con los vecinos de cada sector
    calculados una vez por partida); en uno cortado, o en uno que no es tuyo, tus edificios no curan
    ni sacan unidades (módulo `sectorSupply`, con dos listas genéricas: `healingBlocks` y la nueva
-   `productionBlocks`). La reserva sí la sigue dando. En el tablero, sus fronteras van apagadas
+   `productionBlocks`) ni da reserva. En el tablero, sus fronteras van apagadas
    (`docs/ESTETICA.md`). Medido (`balance/reports/frente-suministro.md`): casi no cambia nada, porque
    la IA aún no corta ni protege sectores (fase 5); simular las partidas cuesta un 20 % más.
    Los módulos del modo van en `MODE_RULE_MODULES` (`ruleModules/registry.ts`) y no en `GAME_MODES`:
@@ -94,17 +94,35 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    complejos todo es 0 (la huella no cambia). Medido cabeza a cabeza en 20×20 (80 partidas, la IA con
    estos pesos contra la misma con ellos a 0, cambiando de bando): gana 39 y pierde 31 (10 sin
    acabar); con pesos el doble de fuertes, igual. **Lo que se ha aprendido:** la eleccion de que
-   capturar no decide las partidas porque los sectores pesan poco: 500-1000 al dia frente a 15 000
-   al empezar. Antes de seguir con la IA (gastar bien la reserva, cortar al rival) hay que
-   equilibrar eso: menos reserva al empezar y mas por sector, para que el terreno importe.
+   capturar no decidia las partidas porque los sectores pesaban poco (500-1000 al dia frente a
+   15 000 al empezar): ver «Equilibrio».
+
+## Equilibrio (2-12-2026)
+
+La pregunta: ¿importa el terreno? Medida: con la misma IA en los dos bandos, en 20×20, ¿gana quien
+tiene mas sectores conectados el dia 10? (160 partidas por configuracion, dos tandas de semillas.)
+
+| Reserva inicial | Por sector | Gana quien lleva mas sectores | Dias (mediana) | Sin acabar |
+|---|---|---|---|---|
+| 15 000 | 500-1000 (antes) | 41 de 62 (66 %) | 31 | 18 % |
+| 8 000 | 1000-2000 (ahora) | 57 de 68 (84 %) | 37 | 25 % |
+| 5 000 | 1500-3000 | 21 de 27 (78 %), 80 partidas | 38 | 25 % |
+
+Con 8 000 y lo de cada sector al doble, el terreno decide: quien gana sectores pronto gana la
+partida. El precio, partidas mas largas y mas sin acabar (con menos reserva la IA tarda mas en
+rematar). Ademas, un sector cortado ya no da reserva, asi que cortar al rival le quita ingresos.
+
+Comparar la IA con y sin los pesos de sectores (cabeza a cabeza) no sirvio para elegir cifras: en
+un complejo el corazon esta junto a los demas edificios y las dos IAs acaban capturando casi lo
+mismo. Lo que mide si el modo funciona es la tabla de arriba; estaria bien tenerla en
+`npm run balance` (ahora se hizo con un script suelto).
 6. **¿Modo principal?** Con lo medido y jugado, decidir si «Frente» pasa a ser la escaramuza por
    defecto.
 
 ## Preguntas abiertas
 
-- ¿Cuánta reserva al empezar y cuánta da cada sector? (`npm run balance`, skill `equilibrar`.) Lo
-  medido en la fase 5 dice que ahora los sectores pesan demasiado poco.
-- ¿Un sector cortado deja de dar reserva? (Ahora la sigue dando.)
+- ¿Partidas mas cortas? Con las cifras nuevas duran 37 dias de mediana en 20×20 (objetivo 15-25): lo
+  siguiente seria que la IA remate antes (gastar la reserva en lo que gana, no solo Soldados).
 - ¿Hay mantenimiento (`upkeep`)? Con una reserva que no se repone quizá sobra.
 - ¿Los complejos neutrales traen alguna unidad de guarnición, para que no se capturen gratis?
 - ¿Cómo se ve un sector aislado sin tapar el terreno? (`docs/ESTETICA.md`)

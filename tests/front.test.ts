@@ -30,7 +30,7 @@ describe('escaramuza de frente', () => {
 
   it('se empieza con la reserva del modo, aunque se pida otro dinero', () => {
     const s = createMatch(skirmishConfig({ seed: 1, mode: 'front', teams: duel('ai', 'ai'), settingChanges: { initialFunds: 100 } }));
-    expect(s.teams.map((team) => team.funds)).toEqual([15000, 15000]);
+    expect(s.teams.map((team) => team.funds)).toEqual([8000, 8000]);
   });
 
   it('al acabar la ronda, cada equipo cobra lo de sus sectores (al empezar, el de salida)', () => {

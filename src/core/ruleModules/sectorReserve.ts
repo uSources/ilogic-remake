@@ -1,12 +1,13 @@
 /**
  * [CAMBIO] La reserva de los sectores (la escaramuza de frente, docs/PLAN-FRENTE.md): al acabar la
- * ronda, cada sector da a quien tiene su corazon lo que diga su complejo (complexes.json, "gives").
- * Lo lleva el modo `front` (`GameMode.ruleModules`), no el juego: en el frente no se cobra por
- * edificios, la reserva sale de aqui.
+ * ronda, cada sector conectado da a quien tiene su corazon lo que diga su complejo (complexes.json,
+ * "gives"); uno cortado (`suppliedSectors`, rules/sectors.ts) no da nada, asi cortar al rival le
+ * quita reserva. Lo lleva el modo `front` (MODE_RULE_MODULES, registry.ts), no el juego: en el
+ * frente no se cobra por edificios, la reserva sale de aqui.
  */
 import { entryOf, type ComplexEffectDef, type ComplexType } from '../content';
 import type { GameState, TeamId } from '../model';
-import { sectorOwner } from '../rules/queries';
+import { suppliedSectors } from '../rules/sectors';
 import type { IncomePart, RuleModule } from './hooks';
 
 declare module './hooks' {
@@ -35,10 +36,11 @@ export const EFFECT_RESERVE: { readonly [K in ComplexEffectDef['kind']]: (effect
 export const sectorReserve = (type: ComplexType): number =>
   type.gives.reduce((total, effect) => total + EFFECT_RESERVE[effect.kind](effect), 0);
 
-/** Lo que da cada sector del equipo. */
+/** Lo que da cada sector conectado del equipo. */
 function sectorParts(s: GameState, team: TeamId): IncomePart[] {
+  const supplied = suppliedSectors(s, team);
   return (s.complexes ?? [])
-    .filter((complex) => sectorOwner(s, complex) === team)
+    .filter((_, sector) => supplied.has(sector))
     .map((complex) => {
       const type = entryOf(s.content.complexes, complex.type, 'complejo');
       return { from: type, amount: sectorReserve(type), at: complex.heart };

@@ -13,7 +13,7 @@
       "gives": [
         {
           "kind": "reserve",
-          "amount": 1000
+          "amount": 2000
         }
       ],
       "comment": "El de salida de cada equipo. Las cantidades de reserva son provisionales hasta la fase 3 (docs/PLAN-FRENTE.md)."
@@ -30,7 +30,7 @@
       "gives": [
         {
           "kind": "reserve",
-          "amount": 500
+          "amount": 1000
         }
       ]
     },
@@ -47,7 +47,7 @@
       "gives": [
         {
           "kind": "reserve",
-          "amount": 500
+          "amount": 1000
         }
       ]
     },
@@ -63,7 +63,7 @@
       "gives": [
         {
           "kind": "reserve",
-          "amount": 500
+          "amount": 1000
         }
       ]
     },
@@ -79,7 +79,7 @@
       "gives": [
         {
           "kind": "reserve",
-          "amount": 1000
+          "amount": 2000
         }
       ]
     }

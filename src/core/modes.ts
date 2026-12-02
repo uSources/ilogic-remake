@@ -83,7 +83,7 @@ const FRONT_SETTINGS: Partial<MatchSettings> = {
   incomeScale: 0,
   upkeep: 0,
   commandPoints: null,
-  initialFunds: 15000,
+  initialFunds: 8000,
 };
 
 /** Los modos del juego (congelados: un modo es lo que dice aqui, no se cambia en marcha). */
