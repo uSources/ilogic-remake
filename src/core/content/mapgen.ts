@@ -37,31 +37,18 @@ export interface MapgenDef {
   passMovement: string;
   /** Distancia minima entre dos salidas en un mapa de 32 (se escala con el lado). */
   minSpawnDistance: number;
-  /** Los complejos del ajuste `buildingLayout` = 'complexes' (en vez de edificios neutrales sueltos). */
+  /** Cuantos complejos con la regla `buildingLayout` = 'complexes' (en vez de edificios neutrales sueltos). */
   complexes: ComplexesDef;
 }
 
-/** Los complejos neutrales: grupos de edificios, cada uno un sector (docs/PLAN-FRENTE.md). */
+/** Cuantos complejos neutrales y como se reparten (los complejos, en complexes.json; docs/PLAN-FRENTE.md). */
 export interface ComplexesDef {
   /** Cuantos en un mapa de 32x32, sin contar los de salida (se escala con la superficie). */
   count: Range;
-  /** Radio (rombo) alrededor del corazon en el que van los demas edificios. */
-  radius: number;
-  /** Distancia minima entre dos corazones, y de un corazon a una salida, en un mapa de 32 (se escala con el lado). */
+  /** Distancia minima entre dos corazones, y de un corazon a una Base, en un mapa de 32 (se escala con el lado). */
   spacing: number;
   /** Pasos de diferencia que se admiten entre las copias de una tanda (lo cerca que quedan de cada casa y la ventaja sobre las demas). */
   fairness: number;
-  templates: ComplexTemplate[];
-}
-
-/** Una plantilla de complejo. */
-export interface ComplexTemplate {
-  /** Nombre (para depurar). */
-  id: string;
-  /** Sus edificios (por id); el primero es el corazon, que decide de quien es el sector. */
-  buildings: string[];
-  /** Cuanto sale respecto a las demas. */
-  weight: number;
 }
 
 const isRange = (value: unknown): value is Range =>
@@ -85,20 +72,12 @@ export function validateMapgen(settings: MapgenDef, context: ContentContext, che
   scope.known('landMovement', settings?.landMovement, context.movementIds, 'el movimiento ');
   scope.known('passMovement', settings?.passMovement, context.movementIds, 'el movimiento ');
   scope.num('minSpawnDistance', settings?.minSpawnDistance, { min: 1, int: true });
-  validateComplexes(settings?.complexes, context, check);
+  validateComplexes(settings?.complexes, check);
 }
 
-function validateComplexes(complexes: ComplexesDef | undefined, context: ContentContext, check: Checker): void {
+function validateComplexes(complexes: ComplexesDef | undefined, check: Checker): void {
   const scope = check.scope('mapgen.json, complexes');
   scope.expect(isRange(complexes?.count), 'count tiene que ser [minimo, maximo]');
-  scope.num('radius', complexes?.radius, { min: 1, max: 4, int: true });
   scope.num('spacing', complexes?.spacing, { min: 1, int: true });
   scope.num('fairness', complexes?.fairness, { min: 0, int: true });
-  scope.expect(!!complexes?.templates?.length, 'templates tiene que tener alguna plantilla');
-  for (const template of complexes?.templates ?? []) {
-    const templateScope = check.scope(`mapgen.json, complejo ${template.id}`);
-    templateScope.expect(!!template.buildings?.length, 'buildings no puede estar vacio');
-    templateScope.refs('buildings', template.buildings, context.buildingIds);
-    templateScope.num('weight', template.weight, { min: Number.MIN_VALUE });
-  }
 }

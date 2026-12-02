@@ -1,4 +1,5 @@
 import type { Building } from './building';
+import type { MapComplex } from './complex';
 import type { GameModeId } from './match';
 import type { Objective } from './objective';
 import type { TeamId, TeamState } from './team';
@@ -28,6 +29,8 @@ export interface GameState {
   teams: TeamState[];
   units: Unit[];
   buildings: Building[];
+  /** [CAMBIO] Los complejos de edificios del mapa (regla `buildingLayout` = 'complexes'); sin poner, no hay. */
+  complexes?: MapComplex[];
   nextUid: number;
   /** El numero de la siguiente escuadra: como `nextUid`, solo sube (un numero nombra siempre a la misma). */
   nextSquadId: number;

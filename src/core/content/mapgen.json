@@ -19,30 +19,7 @@
   "minSpawnDistance": 14,
   "complexes": {
     "count": [8, 12],
-    "radius": 2,
     "spacing": 6,
-    "fairness": 2,
-    "templates": [
-      {
-        "id": "outpost",
-        "buildings": ["Stronghold", "Factory"],
-        "weight": 3
-      },
-      {
-        "id": "airbase",
-        "buildings": ["Stronghold", "Airport"],
-        "weight": 1
-      },
-      {
-        "id": "town",
-        "buildings": ["Stronghold", "City", "City"],
-        "weight": 3
-      },
-      {
-        "id": "refinery",
-        "buildings": ["Stronghold", "Oil", "Oil"],
-        "weight": 2
-      }
-    ]
+    "fairness": 2
   }
 }

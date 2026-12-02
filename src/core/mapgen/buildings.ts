@@ -35,9 +35,8 @@ export function placeStartingUnits(s: GameState, spawn: Pos, team: TeamId, rng: 
   });
 }
 
-/** Edificios iniciales (mapgen.json, "startingBuildings") en la zona de inicio. Falla si no caben. */
-export function placeStartingBuildings(s: GameState, spawn: Pos, team: TeamId, rng: Rng): boolean {
-  const starting = settingsOf(s).startingBuildings;
+/** Edificios iniciales (`starting`, por id: los de mapgen.json, "startingBuildings", o los del complejo de salida) en la zona de inicio. Falla si no caben. */
+export function placeStartingBuildings(s: GameState, spawn: Pos, team: TeamId, rng: Rng, starting: readonly string[]): boolean {
   const total = starting.length;
   for (let index = 0; index < total; index++) {
     const free = spawnZone(s, spawn).filter((pos) => terrainAt(s, pos).buildable && !buildingAt(s, pos));

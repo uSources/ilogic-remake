@@ -41,9 +41,11 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
 
 ## Propuesta (a confirmar al hacerlo)
 
-- **Plantillas de complejo**, como datos en `mapgen.json`: Puesto (Fábrica y Fortaleza), Base aérea
-  (Aeropuerto y Fortaleza), Pueblo (Ciudad, Ciudad y Fortaleza), Refinería (Pozo de petróleo y
-  Fortaleza). El de salida: Base, Fábrica, Ciudad y Aeropuerto.
+- **Complejos como datos** (hecho): `complexes.json`, uno por entrada, sin tocar código para uno
+  nuevo; las clases de forma, colocación y efecto, en listas de código (`docs/CONTENIDO.md`,
+  «Complejos»). Los de ahora: Puesto (Fábrica), Base aérea (Aeropuerto, como mucho 2), Pueblo (dos
+  Ciudades) y Refinería (dos Pozos), con la Fortaleza de corazón; el de salida, Base, Ciudad,
+  Fábrica, Pozo y Aeropuerto.
 - **Los edificios sin dinero:** el Pozo de petróleo da reserva extra a su sector (la Refinería es el
   complejo que se disputa por la economía); la Ciudad solo cura (si se queda corta, algo de reserva).
   Fábrica y Aeropuerto son por donde entra la reserva; la Fortaleza, defensa y corazón.
@@ -53,14 +55,14 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
 
 ## Fases
 
-1. **Complejos en el generador** (hecho): `src/core/mapgen/complexes.ts`, con las plantillas en
-   `mapgen.json` («complexes»). Se ponen por tandas, una copia de la misma plantilla por equipo a los
+1. **Complejos en el generador** (hecho): `src/core/mapgen/complexes.ts`, con los complejos de
+   `complexes.json`; la partida apunta los suyos (`GameState.complexes`). Se ponen por tandas, una copia del mismo complejo por equipo a los
    mismos pasos de su Base y con la misma ventaja sobre la otra (2 pasos de tolerancia); lo que no
    llega a una tanda va al medio. Con las reglas de siempre (dinero) y 60 partidas IA contra IA,
    sin ganador el día 60 sube del 47 % al 60 % (`balance/reports/comparar-frente-sueltos-vs-frente-complejos.md`):
    probablemente porque hay menos edificios sueltos que capturar de camino (sin comprobar). No preocupa todavía: la fase 3 cambia la
    economía entera, y ahí es donde hay que medir.
-2. **Sectores:** de quién es cada casilla (calculado desde los corazones) y su vista, las fronteras
+2. **Sectores:** de quién es cada casilla (calculado desde `GameState.complexes`) y su vista, las fronteras
    del color del equipo en el tablero y en el minimapa (sistema en `src/view3d/systems`, dibujo en el
    motor).
 3. **Reserva en vez de dinero:** la producción de reserva, lo que suma cada sector al día y el HUD
