@@ -46,7 +46,8 @@ linea empieza por `error:` y el programa sale con 1.
   de la pagina: al empezar una se recarga, y salir al menu tambien (`src/view3d/app/gameStart.ts`).
 - `/?seed=2013`: una escaramuza directa (la persona contra la IA) con ese mapa; `&elevation=0`, sin la
   regla de altura (el relieve se ve igual); `&layout=complexes`, los edificios en complejos
-  (la escaramuza de frente, `docs/PLAN-FRENTE.md`). Siempre el mismo mapa: sirve para comparar antes y despues.
+  (sin cambiar nada mas); `&mode=front`, la escaramuza de frente entera (complejos, reserva de los
+  sectores; `docs/PLAN-FRENTE.md`). Siempre el mismo mapa: sirve para comparar antes y despues.
 - `/units3d.html`: el playground de modelos (todas las unidades y edificios, sus animaciones, luz por
   clima, las bocas del arma de cada uno; `?model=Tank&side=enemy`). Desde la consola, `window.ilogicPlayground`.
 

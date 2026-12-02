@@ -14,7 +14,7 @@ import { newGameState } from '../gameState';
 import type { TeamSetup } from '../teams';
 import { blankMap, mapGrid } from '../mapGrid';
 import { pick, seedFromDraw, shuffleInPlace, type MatchSeeds } from '../util/random';
-import type { BuildingLayoutId, GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
+import type { BuildingLayoutId, GameModeId, GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
 import type { GameModeRegistry } from '../modes';
 import { areaScale, MAX_ATTEMPTS_FOR_LAND, ORIGINAL_MAP_SIDE, settingsOf } from './common';
 import { raiseMountains } from './mountains';
@@ -30,7 +30,7 @@ function emptyState(size: number, options: NewMapOptions, seeds: MatchSeeds): Ga
     map: blankMap(size, plain),
     settings: options.settings,
     content: options.content,
-    mode: 'skirmish',
+    mode: options.mode ?? 'skirmish',
     teams: options.teams,
     firstTeam: options.firstTeam,
     seeds,
@@ -171,6 +171,8 @@ export interface NewMapOptions {
   teams: readonly TeamSetup[];
   /** El equipo que juega primero cada ronda (si no, el primero). */
   firstTeam?: TeamId;
+  /** El modo de la partida (si no, la escaramuza): el generador no lo mira, la partida lo guarda. */
+  mode?: GameModeId;
   /** Los modos que se conocen (si no, los del juego): ver MatchSetupContext.modes. */
   modes?: GameModeRegistry;
 }

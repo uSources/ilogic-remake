@@ -130,6 +130,8 @@ export type {
   CounterRule,
   HitModifier,
   CoverPiercing,
+  IncomePart,
+  IncomeRule,
   RoundPhase,
   RoundReportPart,
   RoundStage,
@@ -154,7 +156,8 @@ export { combatForecast, threatMap, unitThreat, attackZone, type CombatForecast 
 export { boundedDistribution, DAMAGE_MODELS, DAMAGE_MODEL_IDS, damageModelFor, SHOT_BY_SHOT, spreadAround } from './damage';
 export { mergeTargets, mergeProblem, loadTargets, loadProblem, unloadTiles, unloadProblem } from './rules/transport';
 export { canRepair, canSupply } from './rules/supply';
-export { sectorGrid, sectorOwner } from './rules/sectors';
+export { sectorGrid } from './rules/sectors';
+export { sectorOwner } from './rules/queries';
 export {
   commandUsed,
   armyLimit,
@@ -162,6 +165,8 @@ export {
   usesCommandPoints,
   commandPointsCap,
   upkeepOf,
+  incomeFrom,
+  incomeOf,
   projectedIncome,
   buildingIncome,
   buyOptions,

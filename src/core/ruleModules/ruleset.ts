@@ -39,6 +39,7 @@ const HOOK_LISTS = {
   defeatRules: true,
   killRewards: true,
   statCounters: true,
+  incomes: true,
   roundPhases: true,
   roundReportParts: true,
   matchSetup: true,

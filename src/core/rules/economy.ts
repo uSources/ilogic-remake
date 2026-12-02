@@ -11,7 +11,7 @@ import { newUnit } from './lifecycle';
 import { PURCHASE, type Production, type ProductionShortage } from './production';
 import { gameModeOf } from '../modes';
 import { hooksOf, isRuleOn } from '../ruleModules/ruleset';
-import type { ArmyLimitRule } from '../ruleModules/hooks';
+import type { ArmyLimitRule, IncomeRule } from '../ruleModules/hooks';
 
 /** Los ingresos y el mantenimiento se redondean a multiplos de esto. */
 const MONEY_STEP = 100;
@@ -73,17 +73,16 @@ export function buildingIncome(s: GameState, buildingType: BuildingType): number
   return roundToMoneyStep(buildingType.earning * s.settings.incomeScale);
 }
 
-/**
- * Lo que ganara el equipo la ronda que viene si nada cambia: lo que pagan sus edificios menos el
- * mantenimiento de sus unidades.
- */
-export function projectedIncome(s: GameState, team: TeamId): number {
-  const income = s.buildings.reduce(
-    (total, building) => total + (building.owner === team ? buildingIncome(s, buildingTypeOf(s, building)) : 0),
-    0,
-  );
-  return income - upkeepOf(s, team);
-}
+/** Lo que cobra el equipo al acabar la ronda de una fuente (`incomes` de los modulos), si nada cambia. */
+export const incomeFrom = (s: GameState, team: TeamId, rule: IncomeRule): number =>
+  rule.parts(s, team).reduce((total, part) => total + part.amount, 0);
+
+/** Lo que cobra el equipo al acabar la ronda de todas sus fuentes, si nada cambia. */
+export const incomeOf = (s: GameState, team: TeamId): number =>
+  hooksOf(s, 'incomes').reduce((total, rule) => total + incomeFrom(s, team, rule), 0);
+
+/** Lo que ganara el equipo la ronda que viene si nada cambia: lo que cobra menos el mantenimiento de sus unidades. */
+export const projectedIncome = (s: GameState, team: TeamId): number => incomeOf(s, team) - upkeepOf(s, team);
 
 export interface BuyOption {
   unitType: UnitType;

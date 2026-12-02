@@ -6,7 +6,7 @@
  *
  * Una lista nueva que se pueda ampliar es un campo mas de `RuleHooks`, con el tipo de sus entradas.
  */
-import type { MoveType, UnitType } from '../content';
+import type { MoveType, Texts, UnitType } from '../content';
 import type {
   ArmyLimit,
   AttackRecord,
@@ -16,6 +16,7 @@ import type {
   Engagement,
   GameEvent,
   GameState,
+  IncomeSource,
   InterruptionKind,
   MatchSettings,
   Pos,
@@ -75,6 +76,25 @@ export interface RoundPhase {
   /** En que momento va (dentro de cada uno, los de siempre primero y luego los de los modulos). */
   readonly stage: RoundStage;
   run(s: GameState): GameEvent[];
+}
+
+/**
+ * Una parte de lo que cobra un equipo al acabar la ronda: de que sale (un tipo de edificio, un
+ * complejo), cuanto y donde (el edificio, el corazon del sector: ahi se ve cobrar).
+ */
+export interface IncomePart {
+  readonly from: { readonly name: Texts };
+  readonly amount: number;
+  readonly at: Pos;
+}
+
+/**
+ * Una fuente de lo que cobra cada equipo al acabar la ronda (los edificios, los sectores): lo que le
+ * da ahora, por partes. Lo cobra la partida (rules/round.ts) y lo enseña el desglose del dinero.
+ */
+export interface IncomeRule {
+  readonly source: IncomeSource;
+  parts(s: GameState, team: TeamId): IncomePart[];
 }
 
 /** Una parte del resumen de la ronda: apunta en el resumen los sucesos que son suyos (y no hace nada con los demas). */
@@ -225,6 +245,8 @@ export interface RuleHooks {
   readonly defeatRules?: readonly DefeatRule[];
   /** Lo que se cobra por destruir una unidad (ver `killReward`, rules/economy.ts). */
   readonly killRewards?: readonly KillReward[];
+  /** De donde cobra cada equipo al acabar la ronda (rules/economy.ts, `incomeOf`). */
+  readonly incomes?: readonly IncomeRule[];
   /** Pasos del fin de ronda (ver ROUND_PHASES, rules/round.ts). */
   readonly roundPhases?: readonly RoundPhase[];
   /** Partes del resumen de la ronda (ver ROUND_REPORT_PARTS, rules/round.ts). */

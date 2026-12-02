@@ -10,6 +10,7 @@
  */
 import { deepFreeze } from './util/freeze';
 import type { RuleModule } from './ruleModules/hooks';
+import { SECTOR_RESERVE } from './ruleModules/sectorReserve';
 import type { Production } from './rules/production';
 import type { ActionDispatcher, GameEvent, GameModeId, GameState, MatchSettings, TeamId, VictoryRuleId } from './model';
 
@@ -66,6 +67,20 @@ function startingWith(teams: readonly TeamId[], first: TeamId | null): TeamId[] 
  */
 export type GameModeRegistry = { readonly [M in GameModeId]?: GameMode & { readonly id: M } };
 
+/**
+ * [CAMBIO] Lo que fija la escaramuza de frente: los edificios en complejos (cada uno un sector), sin
+ * cobrar por edificios ni mantenimiento ni tope de mando; se empieza con una reserva y lo que entra
+ * despues lo dan los sectores (modulo sectorReserve). La reserva es el dinero del equipo con otro
+ * nombre: se gasta igual al sacar unidades. Las cifras son de partida: se equilibran midiendo.
+ */
+const FRONT_SETTINGS: Partial<MatchSettings> = {
+  buildingLayout: 'complexes',
+  incomeScale: 0,
+  upkeep: 0,
+  commandPoints: null,
+  initialFunds: 15000,
+};
+
 /** Los modos del juego (congelados: un modo es lo que dice aqui, no se cambia en marcha). */
 export const GAME_MODES = {
   skirmish: { id: 'skirmish', victory: ['lastAllianceStanding', 'dayLimit'], turnOrder: startingWith, saves: true },
@@ -79,6 +94,14 @@ export const GAME_MODES = {
   // Una partida preparada para ver algo (el laboratorio de animaciones): ni se acaba ni se guarda, y
   // sin clima que cambie lo que se mira.
   sandbox: { id: 'sandbox', victory: [], turnOrder: startingWith, fixedSettings: { weather: false, routDefeat: false }, saves: false },
+  front: {
+    id: 'front',
+    victory: ['lastAllianceStanding', 'dayLimit'],
+    turnOrder: startingWith,
+    fixedSettings: FRONT_SETTINGS,
+    ruleModules: [SECTOR_RESERVE],
+    saves: true,
+  },
 } as const satisfies GameModeRegistry;
 deepFreeze(GAME_MODES);
 

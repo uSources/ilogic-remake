@@ -3,7 +3,7 @@ import type { Translation } from '../translation';
 
 export const economy: Translation<typeof es> = {
   ecoIncome: 'Income per day',
-  ecoNoBuildings: 'No buildings',
+  ecoNoBuildings: 'No income',
   ecoScale: 'Income rule',
   ecoUpkeep: 'Upkeep',
   ecoUpkeepNote: "of your army's price, rounded to 100",

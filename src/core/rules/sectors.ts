@@ -2,12 +2,11 @@
  * [CAMBIO] Los sectores de la escaramuza de frente (docs/PLAN-FRENTE.md): con complejos en el mapa
  * (`GameState.complexes`), cada casilla de tierra es del complejo cuyo corazon tiene mas cerca a pie
  * (no en linea recta: las montañas y el agua separan sectores), y el sector es de quien tiene ese
- * corazon. Se calcula, no se guarda: cambia solo con las capturas.
+ * corazon (`sectorOwner`, queries.ts). Se calcula, no se guarda: cambia solo con las capturas.
  */
-import type { GameState, MapComplex, TeamId } from '../model';
+import type { GameState } from '../model';
 import type { Grid } from '../util/grid';
 import { nearestSources, terrainEnterCost } from './distance';
-import { buildingAt } from './queries';
 
 /**
  * El sector de cada casilla: el puesto de su complejo en `s.complexes`, el del corazon al que se llega
@@ -19,9 +18,4 @@ export function sectorGrid(s: GameState): Grid<number | null> | null {
   const hearts = s.complexes?.map((complex) => complex.heart);
   if (!hearts?.length) return null;
   return nearestSources(s, hearts, terrainEnterCost(s, s.content.mapgen.landMovement)).source;
-}
-
-/** De quien es el sector de un complejo: del dueño de su corazon (null, de nadie). */
-export function sectorOwner(s: GameState, complex: MapComplex): TeamId | null {
-  return buildingAt(s, complex.heart)?.owner ?? null;
 }

@@ -225,7 +225,7 @@ apunta los suyos (`GameState.complexes`: tipo y casilla del corazon).
 | `weight` | Cuanto sale respecto a los demas (si no esta, 1) |
 | `limit` | Veces que puede salir como mucho en un mapa (una tanda cuenta como una) |
 | `themes` | Los temas de mapa en los que sale; si no esta, en todos |
-| `gives` | Lo que da su sector: `{ "kind": "reserve", "amount": 500 }` (reserva al dia; las cantidades son provisionales hasta la fase 3 del plan) |
+| `gives` | Lo que da su sector: `{ "kind": "reserve", "amount": 500 }` (reserva al dia en la escaramuza de frente; las cantidades estan sin equilibrar) |
 
 **Complejo nuevo:** una entrada mas en `complexes.json`, sin tocar codigo. El editor la autocompleta
 con `complexes.schema.json`, `npm run check` dice lo que este mal y `tests/complexes.test.ts`
@@ -239,8 +239,8 @@ por lista; el compilador obliga a tenerlas todas:
   (`src/core/mapgen/complexes.ts`).
 - **Donde se pone:** su nombre en `ComplexPlacement` y su entrada en `COMPLEX_PLACEMENTS`
   (`src/core/mapgen/complexes.ts`).
-- **Efecto:** su tipo en `ComplexEffectDef` y su validacion en `COMPLEX_EFFECTS`; lo que hace en la
-  partida, con la reserva (fase 3 del plan).
+- **Efecto:** su tipo en `ComplexEffectDef`, su validacion en `COMPLEX_EFFECTS` y lo que da de
+  reserva al dia en `EFFECT_RESERVE` (`src/core/ruleModules/sectorReserve.ts`; 0 si no es reserva).
 
 ## Clima
 

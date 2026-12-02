@@ -95,7 +95,8 @@ describe('modulos de reglas (RULE_MODULES)', () => {
   it('resolveRuleset: solo los que se enchufan con esos ajustes, con sus listas juntas en orden', () => {
     const ruleset = resolveRuleset(RULE_MODULES, settingsWith(defaultContent(), { weather: false }), GAME_MODES.skirmish);
     expect(ruleset.modules.map((module) => module.id)).not.toContain('weather');
-    expect(ruleset.hooks.roundPhases.map((phase) => phase.id)).toEqual(['buildingIncome', 'upkeep']);
+    expect(ruleset.hooks.roundPhases.map((phase) => phase.id)).toEqual(['upkeep']);
+    expect(ruleset.hooks.incomes.map((income) => income.source)).toEqual(['buildings']);
   });
 
   it('mergeHooks: cada lista con las entradas de todas las piezas, una detras de otra y en su orden', () => {

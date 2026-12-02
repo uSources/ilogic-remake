@@ -2,9 +2,9 @@
 
 ## Estado (2-12-2026)
 
-Fases 1 y 2 hechas (la 2, menos el minimapa): los complejos en el generador, con la regla
-`buildingLayout` = `complexes`, y las fronteras de los sectores en el tablero (en el navegador,
-`/?seed=2013&layout=complexes`). Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
+Fases 1 a 3 hechas (la 2, menos el minimapa): el modo `front` («Frente» en Nueva partida; en el
+navegador, `/?seed=2013&mode=front`), con los complejos, las fronteras de los sectores y la reserva.
+Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
 dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
 un modo nuevo, «Frente»; si se juega bien y se equilibra, pasa a ser el modo principal. Cada fase es
 una PR (o dos), se mide con `npm run balance` antes y después y se puede parar en cualquiera.
@@ -69,8 +69,16 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    con lo que cuesta cada terreno y sin el tiempo; `nearestSources`, `rules/distance.ts`), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, dibujadas por
    `engine/fx/sectorLines.ts`): líneas del color de quien tiene el sector y grises las de nadie
    (`docs/ESTETICA.md`, «Fronteras de los sectores»). Falta pintarlas en el minimapa.
-3. **Reserva en vez de dinero:** la producción de reserva, lo que suma cada sector al día y el HUD
-   (la barra de arriba enseña la reserva en vez del dinero y el mando).
+3. **Reserva en vez de dinero** (hecho): el modo `front` (`GAME_MODES.front`, `core/modes.ts`) fija
+   los complejos, quita los ingresos de los edificios, el mantenimiento y el mando, y empieza con
+   15 000 de reserva; cada sector da lo de su complejo al acabar la ronda (módulo `sectorReserve`,
+   sobre la lista `incomes` de los módulos, la misma que usan ya los edificios). La reserva es el
+   dinero del equipo: se gasta igual al sacar unidades (`PURCHASE`), así que no hace falta otra
+   producción ni otra moneda. «Frente» se elige en Nueva partida (no por la red: el servidor aún no
+   sabe de otros modos) y `npm run balance -- run --mode front` lo mide. Primera medida (40 partidas
+   en 20×20, `balance/reports/frente-reserva.md`): acaban el 87 % antes del día 60, mediana 33 días;
+   la IA casi solo saca Soldados (la fase 5). Falta: que la barra de arriba la llame «Reserva» (hoy
+   enseña la moneda y «+N al día» como siempre) y un icono propio.
 4. **Suministro:** conectado o aislado; los aislados no curan ni producen. Se ve en el tablero (el
    sector aislado, apagado).
 5. **IA:** que valore los sectores por lo que dan (conectar los suyos, cortar los del rival) y que

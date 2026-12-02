@@ -1,7 +1,7 @@
 /** Desglose del dinero y la compra en una fabrica. */
 export const economy = {
   ecoIncome: 'Ingresos por día',
-  ecoNoBuildings: 'Sin edificios',
+  ecoNoBuildings: 'Sin ingresos',
   ecoScale: 'Regla de ingresos',
   ecoUpkeep: 'Mantenimiento',
   ecoUpkeepNote: 'del precio de tu ejército, redondeado a 100',

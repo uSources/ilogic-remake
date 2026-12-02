@@ -7,7 +7,7 @@
  * sala) y el guardado de esta pantalla, que es de otra partida, no se toca.
  */
 import { missionById, type Mission } from '../../../core/missions';
-import { rematchOf, type SkirmishConfig } from '../../../core/match';
+import { rematchOf, type RandomMapConfig } from '../../../core/match';
 import { decidingFall, isDefeatReason, outcomeFor } from '../../../core/rules';
 import type { EndReason, GameState, TeamId } from '../../../core/model';
 import { listStep, type MenuCommand, type MenuContext } from '../../../controls/menu';
@@ -16,6 +16,7 @@ import { bestDays, campaignMissions, markCompleted } from '../../../campaign';
 import { ui, type EndOutcome, type UIState } from '../../../hud/store';
 import { navGrid } from '../../../menu/nav';
 import { settings, t, type TextKey } from '../../../settings';
+import { modeName } from '../../../ui/models/mode';
 import { randomSeed, seedToCode } from '../../../setup';
 import { deleteSave } from '../../../storage';
 import { armyChartVM, buildingShare, endScoreVM, endStatsVM } from '../../../ui/hudModels';
@@ -190,7 +191,7 @@ function recordBest(s: GameState, mission: Mission | undefined, outcome: EndOutc
 
 /** Encima del titulo: que se ha jugado (la mision o una escaramuza) y en que mapa. */
 function endKicker(s: GameState, mission: Mission | undefined): string {
-  const played = mission ? `${t('campaign')} · ${mission.title[settings.lang]}` : t('skirmish');
+  const played = mission ? `${t('campaign')} · ${mission.title[settings.lang]}` : modeName(s);
   const map = s.setup && !mission ? `${t('mapCode')} ${seedToCode(s.setup.seed)}` : null;
   return [played, map].filter((part) => part !== null).join(' · ');
 }
@@ -237,7 +238,7 @@ const missionStart = (mission: Mission): GameStart => ({
 });
 
 /** «Otra escaramuza»: las mismas reglas, equipos y tamaño, en otro mapa. */
-const anotherMap = (rematch: SkirmishConfig): SkirmishConfig => ({ ...rematch, map: { ...rematch.map, seed: randomSeed() } });
+const anotherMap = (rematch: RandomMapConfig): RandomMapConfig => ({ ...rematch, map: { ...rematch.map, seed: randomSeed() } });
 
 /** La partida que empieza ese boton (null: ninguna, se vuelve al menu). */
 function startFor(s: GameState, mission: Mission | undefined, button: EndButton): GameStart | null {

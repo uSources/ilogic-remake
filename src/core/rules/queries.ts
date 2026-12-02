@@ -9,7 +9,7 @@ import type { Grid } from '../util/grid';
 import { isOnMap } from '../util/predicates';
 import { samePos } from '../geom';
 import { isHostileOwner } from '../teams';
-import type { Building, GameState, Pos, TeamId, Unit } from '../model';
+import type { Building, GameState, MapComplex, Pos, TeamId, Unit } from '../model';
 
 /** Tipo de movimiento de una unidad. */
 export function movementOf(s: GameState, unit: Pick<Unit, 'type'>): MoveType {
@@ -79,3 +79,11 @@ export const isEnemyHq = (s: GameState, building: Building, team: TeamId): boole
 
 /** Los edificios que son del equipo `team`. */
 export const buildingsOf = (s: GameState, team: TeamId): Building[] => s.buildings.filter((building) => building.owner === team);
+
+/**
+ * De quien es el sector de un complejo de la escaramuza de frente: del dueño de su corazon (null, de
+ * nadie). Aqui y no en sectors.ts para que lo pueda leer el modulo sectorReserve sin traerse la busqueda.
+ */
+export function sectorOwner(s: GameState, complex: MapComplex): TeamId | null {
+  return buildingAt(s, complex.heart)?.owner ?? null;
+}

@@ -289,7 +289,9 @@ Las piezas de abajo, que usa todo lo demas (los detalles, debajo de la tabla):
   (tests/modeHooks.test.ts lo hace asi). Un modo del juego nuevo es su nombre en `GameModeIds`, su
   entrada en `GAME_MODES` y, si se empieza desde una configuracion, esta en `MatchConfig` y su
   forma de prepararse en `MATCH_SETUPS` (el compilador pide las dos).
-- `match.ts`: `MatchConfig` son datos (`SkirmishConfig`, `MissionConfig`, `SandboxConfig`);
+- `match.ts`: `MatchConfig` son datos (`SkirmishConfig` y `FrontConfig`, los de mapa al azar,
+  `RandomMapConfig`, que se preparan igual con las reglas que fija su modo ya al generar el mapa;
+  `MissionConfig`, `SandboxConfig`);
   `MATCH_SETUPS`, como se prepara cada modo; `buildMatch(config, { content, mapRng? })`, con su
   clima y la muestra del ejercito del primer dia. Todo lo de la partida va en la configuracion, nada
   se cambia despues; empezar cada equipo en el sitio del que
@@ -608,7 +610,7 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 | `flank` | `flankBonus` > 0 | rematar a quien ya ha recibido un ataque hoy (`flankBonusFor`, `wasHitToday`) |
 | `critical` | `criticalBonus` > 0 | criticos por tactica: mas daño en pinza o desde dos niveles mas arriba; su modificador del acierto dice por que (`HitModifier.critical`, `criticalOf`), y el suceso del ataque lo lleva (`CombatInfo.critical`) para la prevision y el tablero |
 | `weather` | `weather` | acierto, lo que se puede gastar al moverse, el radio de vision, el cambio de clima con el dia y el clima del primer dia (`matchSetup`) |
-| `buildingIncome` | `incomeScale` > 0 | lo que pagan los edificios al acabar la ronda (la cura encima es de todas las partidas: `repair`, en `ROUND_PHASES`) |
+| `buildingIncome` | `incomeScale` > 0 | lo que pagan los edificios al acabar la ronda (`incomes`; la cura encima es de todas las partidas: `repair`, en `ROUND_PHASES`) |
 | `upkeep` | `upkeep` > 0 | pagar el mantenimiento al acabar la ronda |
 | `commandPoints` | `commandPoints` no null | el tope de puntos de mando del ejercito (`armyLimits`, detras del numero de unidades de `ARMY_LIMITS`; la cuenta, `commandUsed`): la base mas `commandPerBuilding` por edificio propio (`commandPointsCap(s, equipo)`), asi que baja al perder terreno y el ejercito que ya habia se queda |
 | `rout` | `routDefeat` (las misiones y el laboratorio, no) | caer sin ejercito: sin unidades y sin edificio libre donde sacar una con el dinero de ahora mas lo que cobra al acabar el dia (`defeatRules`, motivo `'routed'`) |
@@ -621,10 +623,14 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 | `counterattack` | `counterattack` | `MELEE_COUNTER`: quien contraataca |
 | `bounty` | `bounty` > 0 | el botin al destruir (`killRewards`: lo que se cobra, `killReward` de rules/economy.ts, que preguntan el panel de combate y la IA) |
 | `relief` | siempre | la altura de cada casilla al empezar (`matchSetup`, `elevationFor` de core/elevation.ts, en `GameState.elevation`): las montañas son lo alto y se ven como tal, con o sin la regla de elevacion |
+| `sectorReserve` | solo el modo `front` (`GameMode.ruleModules`) | la reserva de los sectores de la escaramuza de frente (`incomes`: cada sector, lo que da su complejo; `EFFECT_RESERVE`, una entrada por clase de efecto de complexes.json) |
 | `elevation` | `elevation` (apagado por defecto) | lo que hace la altura (la prepara `relief`): el acierto desde arriba o desde abajo (`elevationHit`), la vision desde lo alto (`elevationVision`) y lo que cuesta subir (`elevationClimb`: `enterCosts` recibe tambien la casilla de la que se viene); los aviones no lo notan |
 
 Las listas (`RuleHooks`, en `ruleModules/hooks.ts`, solo tipos): `hitModifiers`, `coverPiercing`,
-`counterRules`, `combatSteps` (con su `CombatStage`), `roundPhases` (con su `RoundStage`),
+`counterRules`, `combatSteps` (con su `CombatStage`), `incomes` (de donde cobra cada equipo al acabar
+la ronda, por partes: lo cobra el paso `income` de `ROUND_PHASES`, lo suman `incomeOf` y
+`projectedIncome`, lo desglosa la barra de arriba y lo anima el tablero sobre cada parte, `IncomePart.at`;
+su `source`, en `IncomeSources`), `roundPhases` (con su `RoundStage`),
 `matchSetup`, `healingBlocks`, `killRewards`, `armyLimits` (un tope del ejercito; su nombre en
 `ArmyLimits`), `defeatRules` (otra forma de caer, con su `DefeatReason`; la mira `currentDefeat`), `visionRadius`, `revealRules`, `concealment`, `coverSight`, `enterCosts`,
 `moveBudgets`, `passRules`, `stopRules`, `pathInterruptions`, `roundReportParts` y

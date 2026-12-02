@@ -1,14 +1,16 @@
-import { unitTypeOf, buildingTypeOf } from '../../core/gameContent';
+import { unitTypeOf } from '../../core/gameContent';
 import {
   allianceScore,
-  buildingIncome,
   commandUsed,
   commandPointsCap,
+  hooksOf,
+  incomeOf,
   isRuleOn,
   rivalScore,
   teamUnits,
   upkeepOf,
   type BuyOption,
+  type IncomePart,
   buildingsOf,
 } from '../../core/rules';
 import { teamState } from '../../core/teams';
@@ -38,34 +40,41 @@ export function buyBlockedText(s: GameState, team: TeamId, blocked: NonNullable<
 /** Un tipo del contenido (unidad o edificio): se cuenta por el y se enseña su nombre. */
 type Named = { readonly name: Texts };
 
-/** Cuenta por tipo y multiplica: filas "3 × Ciudad". Orden: de mas a menos cantidad. */
-function tally<T extends Named>(types: readonly T[], each: (type: T) => number): BreakdownLineVM[] {
-  const counts = new Map<T, number>();
-  for (const type of types) counts.set(type, (counts.get(type) ?? 0) + 1);
-  return [...counts]
-    .map(([type, count]) => ({ label: nameOf(type), count, amount: count * each(type) }))
+/** Junta lo que da cada cosa por lo que es: filas "3 × Ciudad" con lo que suman. Orden: de mas a menos cantidad. */
+function tallyLines(parts: readonly Pick<IncomePart, 'from' | 'amount'>[]): BreakdownLineVM[] {
+  const lines = new Map<Named, { count: number; amount: number }>();
+  for (const { from, amount } of parts) {
+    const line = lines.get(from) ?? { count: 0, amount: 0 };
+    lines.set(from, { count: line.count + 1, amount: line.amount + amount });
+  }
+  return [...lines]
+    .map(([from, line]) => ({ label: nameOf(from), ...line }))
     .sort((first, second) => second.amount - first.amount || first.label.localeCompare(second.label));
 }
 
+/** Cuenta por tipo y multiplica: filas "3 × Ciudad". */
+const tally = <T extends Named>(types: readonly T[], each: (type: T) => number): BreakdownLineVM[] =>
+  tallyLines(types.map((type) => ({ from: type, amount: each(type) })));
+
 /**
- * Desglose del dinero de un equipo: ingresos por tipo de edificio, mantenimiento por tipo de unidad,
+ * Desglose del dinero de un equipo: ingresos por lo que los da (tipo de edificio, complejo), mantenimiento por tipo de unidad,
  * lo que queda por dia, con cuanto se empieza el proximo turno y los puntos de mando por tipo. Mismas
  * cuentas que endRound (las cifras de cada fila de mantenimiento son su parte sin redondear; el total
  * es el que se cobra, redondeado a 100).
  */
 export function economyVM(s: GameState, team: TeamId): EconomyVM {
-  const owned = buildingsOf(s, team).map((building) => buildingTypeOf(s, building));
+  const parts = hooksOf(s, 'incomes').flatMap((rule) => rule.parts(s, team));
   const units = teamUnits(s, team).map((unit) => unitTypeOf(s, unit));
-  const income = owned.reduce((sum, buildingType) => sum + buildingIncome(s, buildingType), 0);
+  const income = incomeOf(s, team);
   const upkeep = upkeepOf(s, team);
   // endRound cobra primero y despues paga lo que pueda del mantenimiento.
   const afterIncome = teamState(s, team).funds + income;
   const paid = Math.min(upkeep, afterIncome);
   return {
     income: {
-      lines: tally(owned, (buildingType) => buildingIncome(s, buildingType)),
+      lines: tallyLines(parts),
       total: income,
-      scale: s.settings.incomeScale,
+      scale: isRuleOn(s, 'buildingIncome') ? s.settings.incomeScale : 1,
     },
     upkeep: isRuleOn(s, 'upkeep')
       ? {

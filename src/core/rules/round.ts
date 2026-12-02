@@ -3,11 +3,13 @@
  */
 import { buildingTypeOf } from '../gameContent';
 import { MAX_LIFE } from '../data';
-import type { Building, GameEvent, GameState, RoundReport, Unit } from '../model';
-import type { RoundPhase, RoundReportPart, RoundStage } from '../ruleModules/hooks';
+import type { Building, GameEvent, GameState, RoundReport, TeamId, Unit } from '../model';
+import type { IncomeRule, RoundPhase, RoundReportPart, RoundStage } from '../ruleModules/hooks';
 import { hooksOf } from '../ruleModules/ruleset';
 import { inStageOrder } from '../util/stages';
-import { addForTeam, perTeam } from '../teams';
+import { addForTeam, perTeam, teamIds } from '../teams';
+import { incomeFrom } from './economy';
+import { earn } from './funds';
 import { restoreInvariants } from './invariants';
 import { quietly } from '../util/quietly';
 import { unitAt } from './queries';
@@ -43,9 +45,21 @@ function healOnBuilding(s: GameState, building: Building): GameEvent[] {
   return amount > 0 ? [{ kind: 'heal', actor: null, uid: patient.uid, team: patient.team, amount }] : [];
 }
 
-/** Cada edificio con dueño cura a la unidad propia que tenga encima (lo que cobra es del modulo buildingIncome). */
+/** Cada edificio con dueño cura a la unidad propia que tenga encima (lo que cobra es de los `incomes` de los modulos). */
 function healOnBuildings(s: GameState): GameEvent[] {
   return s.buildings.filter((building) => building.owner !== null).flatMap((building) => healOnBuilding(s, building));
+}
+
+/** Cada equipo cobra de cada fuente de la partida (`incomes` de sus modulos): un suceso por fuente que le da algo. */
+function collectIncome(s: GameState): GameEvent[] {
+  return hooksOf(s, 'incomes').flatMap((rule) => teamIds(s).flatMap((team) => collectFrom(s, team, rule)));
+}
+
+function collectFrom(s: GameState, team: TeamId, rule: IncomeRule): GameEvent[] {
+  const amount = incomeFrom(s, team, rule);
+  if (!amount) return [];
+  earn(s, team, amount);
+  return [{ kind: 'income', actor: null, team, amount, source: rule.source }];
 }
 
 /** Empieza el dia siguiente (lo que pase del maximo de dinero se pierde despues: INVARIANTS). */
@@ -59,14 +73,16 @@ export const ROUND_STAGES: readonly RoundStage[] = ['start', 'income', 'repair',
 
 /**
  * Los pasos del fin de ronda de cualquier partida, cada uno en su momento. Lo que depende de la
- * partida (ingresos de los edificios, mantenimiento, clima) lo aportan sus modulos de reglas
+ * partida (de donde se cobra, mantenimiento, clima) lo aportan sus modulos de reglas
  * (`roundPhasesOf`). Un sistema nuevo que actua cada ronda (moral, suministro...) es un paso de su
  * modulo, en el momento que le toque.
  */
 export const ROUND_PHASES: readonly RoundPhase[] = [
   // Las unidades vuelven a poder actuar en la ronda nueva.
   { id: 'refresh', stage: 'start', run: refreshUnits },
-  // Ya cobrado todo (los edificios son un modulo): la cura sobre edificios propios.
+  // Lo que da cada fuente de los modulos (los edificios, los sectores).
+  { id: 'income', stage: 'income', run: collectIncome },
+  // Ya cobrado todo: la cura sobre edificios propios.
   { id: 'repair', stage: 'repair', run: healOnBuildings },
   { id: 'day', stage: 'newDay', run: nextDay },
   // Con el dia ya empezado: el valor del ejercito de cada equipo ese dia (la grafica del final).
