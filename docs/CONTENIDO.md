@@ -285,7 +285,10 @@ Para probar sin el: `--set SETTINGS.weather=false`.
   ordenes de la partida, `autopilotProfileOf(contenido)`), nunca de un sitio comun: otros perfiles juegan
   sin tocar el fichero. Ningun numero de la IA va suelto en el codigo: `hqCaptureHeadStart` (la
   Base enemiga, al elegir que capturar), `bigUnitCost` (desde que precio un edificio fabrica lo
-  grande) y `minEvictionWeight` (lo minimo que pesa echar a quien defiende o captura) tambien son pesos.
+  grande) y `minEvictionWeight` (lo minimo que pesa echar a quien defiende o captura) tambien son pesos,
+  como los de la escaramuza de frente al elegir que capturar (`src/core/ai/sectors.ts`):
+  `sectorHeartHeadStart` y `sectorLinkHeadStart` (el corazon de un sector, y mas si lo deja
+  conectado) y `foreignSectorPenalty` (un edificio de un sector ajeno o cortado, que no le serviria).
   `guardRadius` es de las ordenes con destino del jugador: a que distancia de su destino ataca una
   unidad con la orden defender (y cuando da por limpia la zona una con la orden atacar).
   `squadSpread` tambien: cuantas casillas puede adelantarse una unidad de una escuadra en formacion

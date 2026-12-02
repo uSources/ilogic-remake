@@ -22,7 +22,10 @@
     "squadSpread",
     "hqCaptureHeadStart",
     "bigUnitCost",
-    "minEvictionWeight"
+    "minEvictionWeight",
+    "sectorHeartHeadStart",
+    "sectorLinkHeadStart",
+    "foreignSectorPenalty"
   ],
   "properties": {
     "$schema": {
@@ -117,6 +120,21 @@
       "type": "number",
       "minimum": 0,
       "description": "Echar a quien defiende su Base o captura un edificio propio: lo minimo que pesa el ataque aunque el golpe sea flojo (por cada fullBonusDamage de dano, 1)."
+    },
+    "sectorHeartHeadStart": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Escaramuza de frente: el corazon de un sector (lo que da el sector) cuenta como si estuviera estas casillas mas cerca al buscar que capturar."
+    },
+    "sectorLinkHeadStart": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Escaramuza de frente: y estas mas si el sector toca con uno conectado propio (al capturarlo, queda conectado)."
+    },
+    "foreignSectorPenalty": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Escaramuza de frente: un edificio que no es corazon, en un sector que no es suyo o esta cortado (no le serviria: ni cura ni saca unidades), cuenta como si estuviera estas casillas mas lejos."
     }
   }
 }

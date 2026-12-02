@@ -2,7 +2,7 @@
 
 ## Estado (2-12-2026)
 
-Fases 1 a 4 hechas (la 2, menos el minimapa): el modo `front` («Frente» en Nueva partida; en el
+Fases 1 a 4 hechas (la 2, menos el minimapa) y la 5 empezada: el modo `front` («Frente» en Nueva partida; en el
 navegador, `/?seed=2013&mode=front`), con los complejos, las fronteras de los sectores, la reserva y el suministro.
 Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
 dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
@@ -88,14 +88,23 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    la IA aún no corta ni protege sectores (fase 5); simular las partidas cuesta un 20 % más.
    Los módulos del modo van en `MODE_RULE_MODULES` (`ruleModules/registry.ts`) y no en `GAME_MODES`:
    tiran de las reglas y las reglas leen el modo (sería un ciclo de imports).
-5. **IA:** que valore los sectores por lo que dan (conectar los suyos, cortar los del rival) y que
-   gaste una reserva que no se repone. Es lo más caro del plan: tenerlo presente desde la fase 1.
+5. **IA** (empezada): al elegir que capturar, valora los sectores en pasos de ventaja, como la Base
+   enemiga (`src/core/ai/sectors.ts`, pesos en ai.json): el corazon de un sector cuenta como mas
+   cerca, y mas si lo deja conectado; un edificio de un sector ajeno o cortado, como mas lejos. Sin
+   complejos todo es 0 (la huella no cambia). Medido cabeza a cabeza en 20×20 (80 partidas, la IA con
+   estos pesos contra la misma con ellos a 0, cambiando de bando): gana 39 y pierde 31 (10 sin
+   acabar); con pesos el doble de fuertes, igual. **Lo que se ha aprendido:** la eleccion de que
+   capturar no decide las partidas porque los sectores pesan poco: 500-1000 al dia frente a 15 000
+   al empezar. Antes de seguir con la IA (gastar bien la reserva, cortar al rival) hay que
+   equilibrar eso: menos reserva al empezar y mas por sector, para que el terreno importe.
 6. **¿Modo principal?** Con lo medido y jugado, decidir si «Frente» pasa a ser la escaramuza por
    defecto.
 
 ## Preguntas abiertas
 
-- ¿Cuánta reserva al empezar y cuánta da cada sector? (`npm run balance`, skill `equilibrar`.)
+- ¿Cuánta reserva al empezar y cuánta da cada sector? (`npm run balance`, skill `equilibrar`.) Lo
+  medido en la fase 5 dice que ahora los sectores pesan demasiado poco.
+- ¿Un sector cortado deja de dar reserva? (Ahora la sigue dando.)
 - ¿Hay mantenimiento (`upkeep`)? Con una reserva que no se repone quizá sobra.
 - ¿Los complejos neutrales traen alguna unidad de guarnición, para que no se capturen gratis?
 - ¿Cómo se ve un sector aislado sin tapar el terreno? (`docs/ESTETICA.md`)

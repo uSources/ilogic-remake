@@ -10,6 +10,9 @@ import { endRound } from '@core/rules/round';
 import { duel } from '@core/teams';
 import { sectorBorders } from '../src/view3d/systems/board/sectorBorders';
 import { BLANK_SEEDS } from './helpers';
+import { playCtx } from '@core/autopilot/context';
+import { autopilotProfileOf } from '@core/autopilot/defaultProfile';
+import { sectorHeadStart } from '@core/ai/sectors';
 
 /**
  * [CAMBIO] El suministro de la escaramuza de frente: tus edificios en un sector al que no llegas desde
@@ -104,5 +107,32 @@ describe('suministro de los sectores', () => {
       seeds: BLANK_SEEDS,
     });
     expect(isRuleOn(skirmish, 'sectorSupply')).toBe(false);
+  });
+});
+
+describe('la IA y los sectores', () => {
+  const weights = defaultContent().ai;
+  const headStartFor = (s: GameState, team: number) => sectorHeadStart(s, playCtx(team, autopilotProfileOf(s.content)));
+
+  it('el corazon de un sector cuenta como mas cerca, y mas si lo deja conectado', () => {
+    const s = cutFront();
+    const forZero = headStartFor(s, 0);
+    // El de en medio toca con el de salida (conectado): corazon y enlace.
+    expect(forZero(middleHeart(s))).toBe(weights.sectorHeartHeadStart + weights.sectorLinkHeadStart);
+    // Para el equipo 1 no hay nada suyo conectado (no tiene complejo de salida): solo corazon.
+    expect(headStartFor(s, 1)(s.buildings.find((building) => building.x === 1)!)).toBe(weights.sectorHeartHeadStart);
+  });
+
+  it('un edificio de un sector cortado o ajeno cuenta como mas lejos', () => {
+    const s = cutFront();
+    expect(headStartFor(s, 0)(factoryOf(s))).toBe(-weights.foreignSectorPenalty);
+    middleHeart(s).owner = 0;
+    expect(headStartFor(s, 0)(factoryOf(s))).toBe(0);
+  });
+
+  it('sin complejos no cambia nada', () => {
+    const s = cutFront();
+    delete s.complexes;
+    expect(headStartFor(s, 0)(factoryOf(s))).toBe(0);
   });
 });
