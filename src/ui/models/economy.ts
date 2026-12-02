@@ -33,6 +33,8 @@ export function buyBlockedText(s: GameState, team: TeamId, blocked: NonNullable<
       return t('unitLimit').replace('{n}', String(s.settings.maxUnits));
     case 'command':
       return t('commandLimit').replace('{n}', String(commandPointsCap(s, team) ?? 0));
+    case 'cutOff':
+      return t('cutOff');
     default:
       return t('armyFull');
   }

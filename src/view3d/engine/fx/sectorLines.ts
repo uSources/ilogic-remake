@@ -1,6 +1,7 @@
 /**
  * [CAMBIO] Las fronteras de los sectores (escaramuza de frente): una tira fina por dentro de cada lado
- * de casilla que da a otro sector, del color del lado que lo tiene y gris si es de nadie. Solo dibuja
+ * de casilla que da a otro sector, del color del lado que lo tiene (apagado si esta cortado) y gris
+ * si es de nadie. Solo dibuja
  * lo que le dice systems/board/sectorBorders.ts; sobre el relieve, en trozos (groundFit.ts).
  */
 import * as THREE from 'three';
@@ -35,32 +36,48 @@ function placementOf(border: SectorBorder) {
 }
 
 const LINE_COLORS: Readonly<Record<OwnerSide, string>> = { ...CAPTURE_COLOR, neutral: NEUTRAL_GREY };
+/** Lo que queda del color en un sector cortado (sin suministro): el mismo bando, apagado. */
+const CUT_OFF_SHADE = 0.45;
+
+/** Como se pinta una linea: de que lado y si su sector esta cortado. */
+interface LineLook {
+  readonly owner: OwnerSide;
+  readonly cutOff: boolean;
+}
+
+const LOOKS: readonly LineLook[] = (Object.keys(LINE_COLORS) as OwnerSide[]).flatMap((owner) => [
+  { owner, cutOff: false },
+  { owner, cutOff: true },
+]);
+
+function colorOf(look: LineLook): number {
+  const color = new THREE.Color(LINE_COLORS[look.owner]);
+  return (look.cutOff ? color.multiplyScalar(CUT_OFF_SHADE) : color).getHex();
+}
+
+const hasLook = (border: SectorBorder, look: LineLook) => border.owner === look.owner && border.cutOff === look.cutOff;
 
 export class SectorLines {
   readonly object = new THREE.Group();
-  private readonly meshes: Readonly<Record<OwnerSide, THREE.InstancedMesh>>;
+  /** Una malla por aspecto de linea, en el orden de LOOKS. */
+  private readonly meshes: readonly THREE.InstancedMesh[];
 
   constructor(private readonly ground: MarkGround) {
-    const meshOf = (color: string) => instanced(unitBox(), flatMaterial(new THREE.Color(color).getHex(), 1), START_PIECES);
-    this.meshes = {
-      own: meshOf(LINE_COLORS.own),
-      ally: meshOf(LINE_COLORS.ally),
-      enemy: meshOf(LINE_COLORS.enemy),
-      neutral: meshOf(LINE_COLORS.neutral),
-    };
-    this.object.add(...Object.values(this.meshes));
+    this.meshes = LOOKS.map((look) => instanced(unitBox(), flatMaterial(colorOf(look), 1), START_PIECES));
+    this.object.add(...this.meshes);
   }
 
   /** Dibuja estas fronteras (vacio: ninguna). */
   show(borders: readonly SectorBorder[]): void {
-    for (const [side, mesh] of Object.entries(this.meshes) as [OwnerSide, THREE.InstancedMesh][]) {
+    LOOKS.forEach((look, index) => {
+      const mesh = this.meshes[index]!;
       const matrices = borders
-        .filter((border) => border.owner === side)
+        .filter((border) => hasLook(border, look))
         .flatMap((border) => stripsOn(this.ground, border.pos, border.side, placementOf(border), LINE));
       makeRoomFor(mesh, matrices.length);
       matrices.forEach((matrix, index) => mesh.setMatrixAt(index, matrix));
       mesh.count = matrices.length;
       mesh.instanceMatrix.needsUpdate = true;
-    }
+    });
   }
 }

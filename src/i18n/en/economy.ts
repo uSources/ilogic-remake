@@ -21,5 +21,6 @@ export const economy: Translation<typeof es> = {
   buyEmpties: 'leaves you at 0',
   buyStrong: 'Strong against {list}',
   buyWeak: 'Weak against {list}',
+  cutOff: 'Sector cut off: not linked to your Base through sectors you hold',
   buyHint: '↑ ↓ to choose · Enter to buy · Esc to leave without buying',
 };

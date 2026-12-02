@@ -156,7 +156,7 @@ export { combatForecast, threatMap, unitThreat, attackZone, type CombatForecast 
 export { boundedDistribution, DAMAGE_MODELS, DAMAGE_MODEL_IDS, damageModelFor, SHOT_BY_SHOT, spreadAround } from './damage';
 export { mergeTargets, mergeProblem, loadTargets, loadProblem, unloadTiles, unloadProblem } from './rules/transport';
 export { canRepair, canSupply } from './rules/supply';
-export { sectorGrid } from './rules/sectors';
+export { isCutOff, sectorGrid, sectorMap, suppliedSectors, type SectorMap } from './rules/sectors';
 export { sectorOwner } from './rules/queries';
 export {
   commandUsed,
@@ -173,6 +173,7 @@ export {
   canBuyAt,
   buyProblem,
   killReward,
+  productionBlock,
   productionOf,
   ARMY_LIMITS,
   type BuyOption,

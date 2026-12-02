@@ -10,6 +10,7 @@ import type { MoveType, Texts, UnitType } from '../content';
 import type {
   ArmyLimit,
   AttackRecord,
+  Building,
   CriticalKind,
   DefeatReason,
   Dice,
@@ -20,6 +21,7 @@ import type {
   InterruptionKind,
   MatchSettings,
   Pos,
+  ProductionBlock,
   RoundReport,
   TeamId,
   TeamStats,
@@ -113,6 +115,12 @@ export interface MatchSetupStep {
 export interface ArmyLimitRule {
   readonly id: ArmyLimit;
   blocks(s: GameState, team: TeamId, unitType: UnitType): boolean;
+}
+
+/** Lo que impide a un edificio sacar unidades ahora (ver `productionBlock`, rules/economy.ts). */
+export interface ProductionBlockRule {
+  readonly id: ProductionBlock;
+  blocks(s: GameState, building: Building): boolean;
 }
 
 /** Otra forma de caer, ademas de perder la Base o quedarse sin nada (`currentDefeat`, rules/falls.ts). */
@@ -241,6 +249,8 @@ export interface RuleHooks {
   readonly statCounters?: readonly StatCounterRule[];
   /** Topes del ejercito, detras del de siempre (ARMY_LIMITS y `armyLimit`, rules/economy.ts). */
   readonly armyLimits?: readonly ArmyLimitRule[];
+  /** Lo que impide a un edificio sacar unidades (`productionBlock`, rules/economy.ts). */
+  readonly productionBlocks?: readonly ProductionBlockRule[];
   /** Otras formas de caer (`currentDefeat`, rules/falls.ts). */
   readonly defeatRules?: readonly DefeatRule[];
   /** Lo que se cobra por destruir una unidad (ver `killReward`, rules/economy.ts). */

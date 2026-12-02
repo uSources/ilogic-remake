@@ -6,7 +6,7 @@
 import { unitTypeOf, buildingTypeOf } from '../gameContent';
 import type { BuildingType, UnitType } from '../content';
 import { buildingsOf, isWalkable, teamUnits, unitAt } from './queries';
-import type { ActionRejection, ArmyLimit, Building, GameState, TeamId, Unit } from '../model';
+import type { ActionRejection, ArmyLimit, Building, GameState, ProductionBlock, TeamId, Unit } from '../model';
 import { newUnit } from './lifecycle';
 import { PURCHASE, type Production, type ProductionShortage } from './production';
 import { gameModeOf } from '../modes';
@@ -88,16 +88,21 @@ export interface BuyOption {
   unitType: UnitType;
   cost: number;
   affordable: boolean;
-  /** Por que no se puede sacar (si no se puede): sin sitio en el ejercito o por lo que cuesta (sin dinero). */
-  blocked?: ArmyLimit | ProductionShortage;
+  /** Por que no se puede sacar (si no se puede): el edificio no puede, sin sitio en el ejercito o por lo que cuesta (sin dinero). */
+  blocked?: ProductionBlock | ArmyLimit | ProductionShortage;
 }
 
 /** El edificio fabrica ese tipo de unidad (units.json, "builtAt"). */
 const builds = (s: GameState, building: Building, unitType: UnitType): boolean => unitType.builtAt.includes(buildingTypeOf(s, building).id);
 
-/** Por que el equipo no puede sacar ahora una unidad de ese tipo (undefined = puede): el ejercito, y luego la produccion. */
-function buyBlock(s: GameState, team: TeamId, unitType: UnitType): BuyOption['blocked'] {
-  return armyLimit(s, team, unitType) ?? productionOf(s).shortage(s, team, unitType);
+/** Por que el edificio no puede sacar unidades ahora (null = puede): lo primero que lo impide de los `productionBlocks` de los modulos. */
+export function productionBlock(s: GameState, building: Building): ProductionBlock | null {
+  return hooksOf(s, 'productionBlocks').find((rule) => rule.blocks(s, building))?.id ?? null;
+}
+
+/** Por que el equipo no puede sacar ahora una unidad de ese tipo en ese edificio (undefined = puede): el edificio, el ejercito y la produccion. */
+function buyBlock(s: GameState, team: TeamId, building: Building, unitType: UnitType): BuyOption['blocked'] {
+  return productionBlock(s, building) ?? armyLimit(s, team, unitType) ?? productionOf(s).shortage(s, team, unitType);
 }
 
 /** Tipos que fabrica un edificio, en el orden de units.json, lo que cuesta cada uno y si se puede sacar ahora. */
@@ -106,7 +111,7 @@ export function buyOptions(s: GameState, building: Building): BuyOption[] {
   const team = building.owner;
   const production = productionOf(s);
   const toOption = (unitType: UnitType): BuyOption => {
-    const blocked = buyBlock(s, team, unitType);
+    const blocked = buyBlock(s, team, building, unitType);
     const cost = production.price(s, team, unitType);
     return blocked ? { unitType, cost, affordable: false, blocked } : { unitType, cost, affordable: true };
   };
@@ -120,14 +125,15 @@ export function canBuyAt(s: GameState, building: Building): boolean {
 
 /**
  * Por que `team` no puede fabricar ahora una unidad de ese tipo en ese edificio (null = puede): tiene
- * que ser suyo, fabricarla, estar libre (y la casilla ser de su tipo de movimiento), que quepa en el
- * ejercito y que la produccion de la partida lo permita (comprando, que haya dinero).
+ * que ser suyo, fabricarla, estar libre (y la casilla ser de su tipo de movimiento), que ningun modulo
+ * lo impida (`productionBlock`), que quepa en el ejercito y que la produccion de la partida lo
+ * permita (comprando, que haya dinero).
  */
 export function buyProblem(s: GameState, team: TeamId, building: Building, unitType: UnitType): ActionRejection | null {
   if (building.owner !== team) return 'notYours';
   if (!builds(s, building, unitType)) return 'notBuiltHere';
   if (!isWalkable(s, building, unitType.movement)) return 'occupied';
-  return buyBlock(s, team, unitType) ?? null;
+  return buyBlock(s, team, building, unitType) ?? null;
 }
 
 /**

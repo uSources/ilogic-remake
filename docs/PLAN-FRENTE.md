@@ -2,8 +2,8 @@
 
 ## Estado (2-12-2026)
 
-Fases 1 a 3 hechas (la 2, menos el minimapa): el modo `front` («Frente» en Nueva partida; en el
-navegador, `/?seed=2013&mode=front`), con los complejos, las fronteras de los sectores y la reserva.
+Fases 1 a 4 hechas (la 2, menos el minimapa): el modo `front` («Frente» en Nueva partida; en el
+navegador, `/?seed=2013&mode=front`), con los complejos, las fronteras de los sectores, la reserva y el suministro.
 Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
 dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
 un modo nuevo, «Frente»; si se juega bien y se equilibra, pasa a ser el modo principal. Cada fase es
@@ -79,8 +79,15 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    en 20×20, `balance/reports/frente-reserva.md`): acaban el 87 % antes del día 60, mediana 33 días;
    la IA casi solo saca Soldados (la fase 5). Falta: que la barra de arriba la llame «Reserva» (hoy
    enseña la moneda y «+N al día» como siempre) y un icono propio.
-4. **Suministro:** conectado o aislado; los aislados no curan ni producen. Se ve en el tablero (el
-   sector aislado, apagado).
+4. **Suministro** (hecho): un sector tuyo está conectado si llega a tu complejo de salida por
+   sectores tuyos (`suppliedSectors`, `isCutOff`: `rules/sectors.ts`, con los vecinos de cada sector
+   calculados una vez por partida); en uno cortado, o en uno que no es tuyo, tus edificios no curan
+   ni sacan unidades (módulo `sectorSupply`, con dos listas genéricas: `healingBlocks` y la nueva
+   `productionBlocks`). La reserva sí la sigue dando. En el tablero, sus fronteras van apagadas
+   (`docs/ESTETICA.md`). Medido (`balance/reports/frente-suministro.md`): casi no cambia nada, porque
+   la IA aún no corta ni protege sectores (fase 5); simular las partidas cuesta un 20 % más.
+   Los módulos del modo van en `MODE_RULE_MODULES` (`ruleModules/registry.ts`) y no en `GAME_MODES`:
+   tiran de las reglas y las reglas leen el modo (sería un ciclo de imports).
 5. **IA:** que valore los sectores por lo que dan (conectar los suyos, cortar los del rival) y que
    gaste una reserva que no se repone. Es lo más caro del plan: tenerlo presente desde la fase 1.
 6. **¿Modo principal?** Con lo medido y jugado, decidir si «Frente» pasa a ser la escaramuza por

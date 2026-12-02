@@ -10,7 +10,6 @@
  */
 import { deepFreeze } from './util/freeze';
 import type { RuleModule } from './ruleModules/hooks';
-import { SECTOR_RESERVE } from './ruleModules/sectorReserve';
 import type { Production } from './rules/production';
 import type { ActionDispatcher, GameEvent, GameModeId, GameState, MatchSettings, TeamId, VictoryRuleId } from './model';
 
@@ -36,7 +35,12 @@ export interface GameMode {
   turnOrder(teams: readonly TeamId[], first: TeamId | null): TeamId[];
   /** Ajustes que el modo impone, por encima de los que se elijan (buildMatch). */
   readonly fixedSettings?: Partial<MatchSettings>;
-  /** Modulos de reglas propios del modo, ademas de los del juego (RULE_MODULES); se enchufan igual, con su `isOn`. */
+  /**
+   * Modulos de reglas propios del modo, ademas de los del juego (RULE_MODULES); se enchufan igual, con
+   * su `isOn`. Es para los modos de fuera (de prueba, de un servidor): los del juego dicen los suyos en
+   * MODE_RULE_MODULES (ruleModules/registry.ts), porque los modulos tiran de las reglas, las reglas
+   * leen el modo y GAME_MODES no puede importarlos sin un ciclo.
+   */
   readonly ruleModules?: readonly RuleModule[];
   /**
    * Como sacan unidades los edificios (rules/production.ts): sin ninguna, se compran con dinero
@@ -70,7 +74,8 @@ export type GameModeRegistry = { readonly [M in GameModeId]?: GameMode & { reado
 /**
  * [CAMBIO] Lo que fija la escaramuza de frente: los edificios en complejos (cada uno un sector), sin
  * cobrar por edificios ni mantenimiento ni tope de mando; se empieza con una reserva y lo que entra
- * despues lo dan los sectores (modulo sectorReserve). La reserva es el dinero del equipo con otro
+ * despues lo dan los sectores (modulo sectorReserve); en los cortados, los edificios no curan ni
+ * sacan unidades (modulo sectorSupply). Sus modulos van en MODE_RULE_MODULES (ruleModules/registry.ts). La reserva es el dinero del equipo con otro
  * nombre: se gasta igual al sacar unidades. Las cifras son de partida: se equilibran midiendo.
  */
 const FRONT_SETTINGS: Partial<MatchSettings> = {
@@ -99,7 +104,6 @@ export const GAME_MODES = {
     victory: ['lastAllianceStanding', 'dayLimit'],
     turnOrder: startingWith,
     fixedSettings: FRONT_SETTINGS,
-    ruleModules: [SECTOR_RESERVE],
     saves: true,
   },
 } as const satisfies GameModeRegistry;

@@ -20,5 +20,6 @@ export const economy = {
   buyEmpties: 'te quedarías a 0',
   buyStrong: 'Fuerte contra {list}',
   buyWeak: 'Débil contra {list}',
+  cutOff: 'Sector sin suministro: no llega desde tu Base por sectores tuyos',
   buyHint: '↑ ↓ para elegir · Enter para comprar · Esc para salir sin comprar',
 };

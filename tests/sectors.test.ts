@@ -105,10 +105,10 @@ describe('sectores', () => {
     const borders = sectorBorders(s, (heart) => (heart.x === 1 ? 'own' : 'neutral'));
     expect(borders).toHaveLength(SIZE * 2);
     expect(bordersAt(borders, { x: 2, y: 3 })).toEqual([
-      { pos: { x: 2, y: 3 }, side: 'east', owner: 'own', ends: ['straight', 'straight'] },
+      { pos: { x: 2, y: 3 }, side: 'east', owner: 'own', cutOff: true, ends: ['straight', 'straight'] },
     ]);
     expect(bordersAt(borders, { x: 3, y: 3 })).toEqual([
-      { pos: { x: 3, y: 3 }, side: 'west', owner: 'neutral', ends: ['straight', 'straight'] },
+      { pos: { x: 3, y: 3 }, side: 'west', owner: 'neutral', cutOff: false, ends: ['straight', 'straight'] },
     ]);
   });
 

@@ -1,12 +1,12 @@
 /**
  * [CAMBIO] Las fronteras de los sectores (escaramuza de frente, docs/PLAN-FRENTE.md) tal como las ve
  * quien mira: una linea por dentro de cada lado de casilla que da a otro sector, del lado de quien
- * tiene el suyo (gris si es de nadie). De quien es un sector se ve como su corazon: con niebla, un
+ * tiene el suyo (gris si es de nadie), apagada si el sector esta cortado (sin suministro). De quien es un sector se ve como su corazon: con niebla, un
  * corazon enemigo se ve de nadie, como su edificio. Lo dibuja engine/fx/sectorLines.ts.
  */
 import { posKey, samePos } from '../../../core/geom';
 import type { GameState, Pos } from '../../../core/model';
-import { sectorGrid } from '../../../core/rules';
+import { sectorGrid, sectorOwner, suppliedSectors } from '../../../core/rules';
 import type { OwnerSide } from '../../../ui/sides';
 import { alongSide, SIDE_STEPS, SIDES, type TileSide } from './tileOutline';
 
@@ -23,6 +23,8 @@ export interface SectorBorder {
   readonly pos: Pos;
   readonly side: TileSide;
   readonly owner: OwnerSide;
+  /** El sector esta cortado para quien lo tiene (sin suministro: `isCutOff`); se dibuja apagado. */
+  readonly cutOff: boolean;
   /** Como acaba hacia atras y hacia delante a lo largo del lado (`alongSide`). */
   readonly ends: readonly [BorderEnd, BorderEnd];
 }
@@ -51,6 +53,20 @@ function endOf(sectorAt: SectorAt, pos: Pos, side: TileSide, toward: number): Bo
 }
 
 /**
+ * Los sectores cortados para quien los tiene, de los que se ve el dueño (`owners`, como se ve su
+ * corazon: con niebla, uno enemigo se ve de nadie y no se dice si esta cortado).
+ */
+function cutOffSectors(s: GameState, owners: readonly OwnerSide[]): Set<number> {
+  const complexes = s.complexes ?? [];
+  const cut = new Set<number>();
+  complexes.forEach((complex, sector) => {
+    const team = sectorOwner(s, complex);
+    if (team !== null && owners[sector] !== 'neutral' && !suppliedSectors(s, team).has(sector)) cut.add(sector);
+  });
+  return cut;
+}
+
+/**
  * Las fronteras de la partida; `heartSide` dice de que lado se ve el edificio de una casilla (el de
  * boardScene). Sin complejos, ninguna. Entre dos sectores van dos lineas, una de cada uno.
  */
@@ -58,6 +74,7 @@ export function sectorBorders(s: GameState, heartSide: (heart: Pos) => OwnerSide
   const sectors = sectorGrid(s);
   if (!sectors) return [];
   const owners = (s.complexes ?? []).map(({ heart }) => heartSide(heart));
+  const cut = cutOffSectors(s, owners);
   const sectorAt: SectorAt = (pos) => (sectors.contains(pos) ? sectors.at(pos) : null);
   const borders: SectorBorder[] = [];
   for (const { pos, value: sector } of sectors.cells())
@@ -67,6 +84,7 @@ export function sectorBorders(s: GameState, heartSide: (heart: Pos) => OwnerSide
           pos,
           side,
           owner: owners[sector] ?? 'neutral',
+          cutOff: cut.has(sector),
           ends: [endOf(sectorAt, pos, side, -1), endOf(sectorAt, pos, side, 1)],
         });
   return borders;
@@ -74,4 +92,6 @@ export function sectorBorders(s: GameState, heartSide: (heart: Pos) => OwnerSide
 
 /** Una clave que cambia si cambia alguna frontera (para no volver a dibujarlas si no). */
 export const bordersKey = (borders: readonly SectorBorder[]): string =>
-  borders.map(({ pos, side, owner, ends }) => `${posKey(pos)}${side[0]}${owner[0]}${ends[0][0]}${ends[1][0]}`).join(';');
+  borders
+    .map(({ pos, side, owner, cutOff, ends }) => `${posKey(pos)}${side[0]}${owner[0]}${cutOff ? 'c' : ''}${ends[0][0]}${ends[1][0]}`)
+    .join(';');

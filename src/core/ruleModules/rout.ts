@@ -4,7 +4,7 @@
  * vencido aguantaba dias sin ejercito, con la Base rodeada, hasta que llegaba alguien que capturase.
  */
 import type { Building, GameState, TeamId } from '../model';
-import { buyOptions, canBuyAt, projectedIncome } from '../rules/economy';
+import { buyOptions, canBuyAt, productionBlock, projectedIncome } from '../rules/economy';
 import { buildingsOf, teamUnits } from '../rules/queries';
 import { teamState } from '../teams';
 import type { RuleModule } from './hooks';
@@ -16,9 +16,9 @@ import type { RuleModule } from './hooks';
  */
 const fundsForNextTurn = (s: GameState, team: TeamId): number => teamState(s, team).funds + Math.max(0, projectedIncome(s, team));
 
-/** En ese edificio podra sacar alguna unidad: esta libre y hay alguna que le llega con `funds`. */
+/** En ese edificio podra sacar alguna unidad: esta libre, nada se lo impide (`productionBlock`) y hay alguna que le llega con `funds`. */
 const canRebuildAt = (s: GameState, building: Building, funds: number): boolean =>
-  canBuyAt(s, building) && buyOptions(s, building).some((option) => option.cost <= funds);
+  canBuyAt(s, building) && productionBlock(s, building) === null && buyOptions(s, building).some((option) => option.cost <= funds);
 
 /** Sin unidades y sin edificio donde sacar alguna con lo que tendra. */
 function isRouted(s: GameState, team: TeamId): boolean {

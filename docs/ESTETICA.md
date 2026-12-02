@@ -497,6 +497,8 @@ Decidido con el usuario el 2-12-2026 (escaramuza de frente, `docs/PLAN-FRENTE.md
 - **Esquinas limpias**: en la escalera de la frontera las líneas se juntan sin cruzarse (se paran o
   se alargan hasta la otra).
 - Van por debajo de las demás marcas (alcance, amenaza), que mandan sobre ellas.
+- **Sector cortado** (sin suministro): sus líneas, del mismo color pero apagadas (al 45 %). Provisional,
+  sin hablar aún con el usuario: se distingue, pero poco; si no basta, probar líneas discontinuas.
 
 ## Montañas
 

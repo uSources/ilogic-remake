@@ -623,7 +623,8 @@ modulo (`isRuleOn`) o a las reglas (`seesEverything`, `letsAlliesThrough`).
 | `counterattack` | `counterattack` | `MELEE_COUNTER`: quien contraataca |
 | `bounty` | `bounty` > 0 | el botin al destruir (`killRewards`: lo que se cobra, `killReward` de rules/economy.ts, que preguntan el panel de combate y la IA) |
 | `relief` | siempre | la altura de cada casilla al empezar (`matchSetup`, `elevationFor` de core/elevation.ts, en `GameState.elevation`): las montañas son lo alto y se ven como tal, con o sin la regla de elevacion |
-| `sectorReserve` | solo el modo `front` (`GameMode.ruleModules`) | la reserva de los sectores de la escaramuza de frente (`incomes`: cada sector, lo que da su complejo; `EFFECT_RESERVE`, una entrada por clase de efecto de complexes.json) |
+| `sectorReserve` | solo el modo `front` (`MODE_RULE_MODULES`) | la reserva de los sectores de la escaramuza de frente (`incomes`: cada sector, lo que da su complejo; `EFFECT_RESERVE`, una entrada por clase de efecto de complexes.json) |
+| `sectorSupply` | solo el modo `front` (`MODE_RULE_MODULES`) | el suministro: en un sector cortado (`isCutOff`, rules/sectors.ts: no es tuyo o no llega a tu complejo de salida por sectores tuyos) tus edificios no curan (`healingBlocks`) ni sacan unidades (`productionBlocks`, motivo `'cutOff'`) |
 | `elevation` | `elevation` (apagado por defecto) | lo que hace la altura (la prepara `relief`): el acierto desde arriba o desde abajo (`elevationHit`), la vision desde lo alto (`elevationVision`) y lo que cuesta subir (`elevationClimb`: `enterCosts` recibe tambien la casilla de la que se viene); los aviones no lo notan |
 
 Las listas (`RuleHooks`, en `ruleModules/hooks.ts`, solo tipos): `hitModifiers`, `coverPiercing`,
@@ -632,7 +633,8 @@ la ronda, por partes: lo cobra el paso `income` de `ROUND_PHASES`, lo suman `inc
 `projectedIncome`, lo desglosa la barra de arriba y lo anima el tablero sobre cada parte, `IncomePart.at`;
 su `source`, en `IncomeSources`), `roundPhases` (con su `RoundStage`),
 `matchSetup`, `healingBlocks`, `killRewards`, `armyLimits` (un tope del ejercito; su nombre en
-`ArmyLimits`), `defeatRules` (otra forma de caer, con su `DefeatReason`; la mira `currentDefeat`), `visionRadius`, `revealRules`, `concealment`, `coverSight`, `enterCosts`,
+`ArmyLimits`), `productionBlocks` (lo que impide a un edificio sacar unidades; su nombre en
+`ProductionBlocks`; lo mira `productionBlock`, rules/economy.ts), `defeatRules` (otra forma de caer, con su `DefeatReason`; la mira `currentDefeat`), `visionRadius`, `revealRules`, `concealment`, `coverSight`, `enterCosts`,
 `moveBudgets`, `passRules`, `stopRules`, `pathInterruptions`, `roundReportParts` y
 `captureFactors`. Las que van por momentos
 (el fin de ronda, el ataque) se ordenan por momento y, en cada uno, primero las de siempre y luego
