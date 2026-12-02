@@ -3,7 +3,7 @@
  * reglas validas. La usan el contenido (settings.json, al cargarlo) y las partidas guardadas (al
  * leerlas), y settings.schema.json la copia para los editores (lo comprueba un test).
  */
-import type { MatchSettings } from './model';
+import type { BuildingLayoutId, MatchSettings } from './model';
 import { isObject } from './util/validation';
 import { DAMAGE_MODEL_IDS } from './damage';
 
@@ -24,6 +24,9 @@ const FRACTION = amount(0, 1);
 const oneOf = (options: readonly string[]): SettingSpec => ({ kind: 'choice', options });
 /** La misma regla, o null ("sin": sin limite, sin tirada propia...). */
 const orNull = (spec: SettingSpec): SettingSpec => (spec.kind === 'number' ? { ...spec, nullable: true } : spec);
+
+/** Los repartos de edificios que hay (los del ajuste `buildingLayout`): uno por nombre, sin que falte ninguno. */
+const BUILDING_LAYOUTS = { scattered: true, complexes: true } as const satisfies Record<BuildingLayoutId, true>;
 
 /**
  * Cada regla con sus valores validos. Los topes son de cordura (mas alla, el fichero esta roto o la
@@ -61,6 +64,7 @@ export const SETTINGS_SCHEMA: { readonly [Rule in keyof MatchSettings]: SettingS
   elevationHit: FRACTION,
   elevationVision: count(0, 5),
   elevationClimb: count(0, 5),
+  buildingLayout: oneOf(Object.keys(BUILDING_LAYOUTS)),
 };
 
 /** Los nombres de todas las reglas. */

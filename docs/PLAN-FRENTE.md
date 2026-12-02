@@ -2,7 +2,8 @@
 
 ## Estado (2-12-2026)
 
-Sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
+Fase 1 hecha: los complejos en el generador, con la regla `buildingLayout` = `complexes` (en el
+navegador, `/?seed=2013&layout=complexes`). Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
 dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
 un modo nuevo, «Frente»; si se juega bien y se equilibra, pasa a ser el modo principal. Cada fase es
 una PR (o dos), se mide con `npm run balance` antes y después y se puede parar en cualquiera.
@@ -32,7 +33,8 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
   guardar estado y la IA lo tiene difícil.
 - **Un edificio corazón por complejo** (la Fortaleza; en el tuyo de salida, la Base): quien lo tiene
   se queda el sector. Si contaran todos, un sector a medias no sería de nadie.
-- **Pocos sectores:** 8-12 en 32×32 y 5-7 en 20×20, para que cada uno sea una decisión.
+- **Pocos sectores:** 8-12 complejos neutrales en 32×32 y 3-5 en 20×20 (mas el de salida de cada
+  bando), para que cada uno sea una decisión.
 - **Victoria por control, de momento no:** primero ver si la reserva y el suministro acaban las
   partidas solos.
 - **Primero un modo aparte** («Frente»); Normal y Rápida no cambian hasta medirlo.
@@ -51,9 +53,13 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
 
 ## Fases
 
-1. **Complejos en el generador** (`src/core/mapgen/buildings.ts`), detrás de un ajuste: las
-   plantillas en `mapgen.json`, separadas entre sí y repartidas entre los dos bandos de forma justa.
-   Se puede jugar ya con las reglas de siempre. Medir: partidas sin ganador y equilibrio entre bandos.
+1. **Complejos en el generador** (hecho): `src/core/mapgen/complexes.ts`, con las plantillas en
+   `mapgen.json` («complexes»). Se ponen por tandas, una copia de la misma plantilla por equipo a los
+   mismos pasos de su Base y con la misma ventaja sobre la otra (2 pasos de tolerancia); lo que no
+   llega a una tanda va al medio. Con las reglas de siempre (dinero) y 60 partidas IA contra IA,
+   sin ganador el día 60 sube del 47 % al 60 % (`balance/reports/comparar-frente-sueltos-vs-frente-complejos.md`):
+   probablemente porque hay menos edificios sueltos que capturar de camino (sin comprobar). No preocupa todavía: la fase 3 cambia la
+   economía entera, y ahí es donde hay que medir.
 2. **Sectores:** de quién es cada casilla (calculado desde los corazones) y su vista, las fronteras
    del color del equipo en el tablero y en el minimapa (sistema en `src/view3d/systems`, dibujo en el
    motor).

@@ -201,6 +201,13 @@ que estan dos, `minSpawnDistance`) y un mapa (`minLandTiles`, medido con el movi
 `landMovement`), el movimiento que tiene que poder cruzar entre sierras (`passMovement`: donde una cordillera corta su camino se abre un paso por lo mas bajo de la cresta). Reglas en `src/core/mapgen/` (un modulo por paso: terreno, montañas, salidas, edificios; los pasos en orden, `steps.ts`); un mapa sale siempre igual con la misma semilla (el
 codigo de mapa) y el mismo contenido.
 
+Con la regla `buildingLayout` = `complexes` (la escaramuza de frente, `docs/PLAN-FRENTE.md`) los
+edificios neutrales no salen sueltos sino en complejos (`complexes`): `templates` (sus edificios, el
+primero es el corazon, y `weight`, cuanto sale), cuantos (`count`, en un mapa de 32x32), `radius`
+(lo lejos del corazon que van los demas), `spacing` (entre corazones y de una Base) y `fairness`
+(los pasos de diferencia que se admiten entre las copias de una tanda: se ponen de una en una por
+equipo, a lo mismo de cada Base; `src/core/mapgen/complexes.ts`).
+
 ## Clima
 
 `weather.json` tiene los climas de la regla `weather` (la clase `Climate` de 2013, que no se usaba).

@@ -31,7 +31,8 @@
     "elevation": false,
     "elevationHit": 0.1,
     "elevationVision": 1,
-    "elevationClimb": 1
+    "elevationClimb": 1,
+    "buildingLayout": "scattered"
   },
   "maxFunds": 999999
 }

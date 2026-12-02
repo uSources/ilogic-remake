@@ -41,7 +41,7 @@ export type {
   InterruptionKinds,
 } from './events';
 export type { ActionPlan, ActionRejection, ArmyLimit, ArmyLimits, ActionResult, GameAction, GameActionKind, GameActionOf } from './actions';
-export type { DamageModelId, MatchSettings } from './settings';
+export type { BuildingLayoutId, DamageModelId, MatchSettings } from './settings';
 export type { TeamStats } from './stats';
 export type { GameSetup, GameState, MatchContent, MatchRuleset, SavedGameState } from './state';
 export type { Dice, Rng } from './random';

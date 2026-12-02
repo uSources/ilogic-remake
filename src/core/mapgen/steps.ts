@@ -14,13 +14,14 @@ import { newGameState } from '../gameState';
 import type { TeamSetup } from '../teams';
 import { blankMap, mapGrid } from '../mapGrid';
 import { pick, seedFromDraw, shuffleInPlace, type MatchSeeds } from '../util/random';
-import type { GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
+import type { BuildingLayoutId, GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
 import type { GameModeRegistry } from '../modes';
 import { areaScale, MAX_ATTEMPTS_FOR_LAND, ORIGINAL_MAP_SIDE, settingsOf } from './common';
 import { raiseMountains } from './mountains';
 import { growTerrain, shapeWater } from './terrain';
 import { findMoreSpawns, findSpawn } from './spawns';
 import { placeNeutralBuildings, placeStartingBuildings, placeStartingUnits } from './buildings';
+import { placeComplexes } from './complexes';
 
 function emptyState(size: number, options: NewMapOptions, seeds: MatchSeeds): GameState {
   // El terreno de partida no importa: el generador pone todas las casillas.
@@ -94,6 +95,15 @@ function findStartZones(draft: MapDraft): boolean {
   return true;
 }
 
+/** Como se ponen los edificios neutrales segun el ajuste `buildingLayout`. */
+const NEUTRAL_LAYOUTS: Record<BuildingLayoutId, MapStep['run']> = {
+  scattered: (draft) => {
+    placeNeutralBuildings(draft.s, draft.rng);
+    return true;
+  },
+  complexes: (draft) => placeComplexes(draft.s, draft.rng),
+};
+
 const MAP_STEPS: readonly MapStep[] = [
   { name: 'tema', run: chooseTheme },
   {
@@ -129,13 +139,7 @@ const MAP_STEPS: readonly MapStep[] = [
       return true;
     },
   },
-  {
-    name: 'edificios neutrales',
-    run: (draft) => {
-      placeNeutralBuildings(draft.s, draft.rng);
-      return true;
-    },
-  },
+  { name: 'edificios neutrales', run: (draft) => NEUTRAL_LAYOUTS[draft.s.settings.buildingLayout](draft) },
 ];
 
 /** Como se quiere el mapa al azar: lado, tema (null = al azar) y reglas de la partida. */
