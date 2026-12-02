@@ -14,6 +14,8 @@ import type { PuffSource } from '../fx/particles';
 import { tileToWorld } from '../core/space';
 import type { TerrainView } from '../terrain/terrain';
 import { boardScene, woundedUnits, type BuildingLook, type HitLook, type UnitLook } from '../../systems/board/boardScene';
+import { bordersKey, type SectorBorder } from '../../systems/board/sectorBorders';
+import { SectorLines } from '../fx/sectorLines';
 import { chimneyOf, makeRoom, newBuildingPiece, type BuildingPiece } from './buildingPiece';
 import { growIn, startPopping } from './growIn';
 import { CAPTURE_COLOR } from './sidePaint';
@@ -40,13 +42,18 @@ export class BoardView {
   private hit: HitLook | null = null;
   /** La chapa de vida de cada unidad (la del ultimo `sync`), para volver a ella al dejar de apuntar. */
   private readonly unitLooks = new Map<number, UnitLook>();
+  /** Las fronteras de los sectores y la clave de las ultimas que se dibujaron (para no repetirlas). */
+  private readonly sectorLines = new SectorLines(this);
+  private sectorKey = '';
 
   constructor(
     private readonly s: GameState,
     private viewer: TeamId,
     private readonly terrain: TerrainView,
     private readonly glbModels: GlbLibrary,
-  ) {}
+  ) {
+    this.object.add(this.sectorLines.object);
+  }
 
   /**
    * Quien mira pasa a ser `team` (varias personas en la misma pantalla): todo cambia de lado, asi que
@@ -144,6 +151,15 @@ export class BoardView {
     this.terrain.showSeen(scene.seen);
     this.syncBuildings(scene.buildings);
     this.syncUnits(scene.units);
+    this.syncSectors(scene.sectorBorders);
+  }
+
+  /** Las fronteras, solo si han cambiado (una captura, otro que mira, la niebla). */
+  private syncSectors(borders: readonly SectorBorder[]): void {
+    const key = bordersKey(borders);
+    if (key === this.sectorKey) return;
+    this.sectorKey = key;
+    this.sectorLines.show(borders);
   }
 
   /** La barra del enemigo al que se apunta enseña lo que perderia; con null, todas vuelven a la suya. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outlineSides } from '../src/view3d/engine/fx/tileOutline';
+import { outlineSides } from '../src/view3d/systems/board/tileOutline';
 
 /** El borde claro del alcance azul va solo por fuera del area, no en cada casilla. */
 

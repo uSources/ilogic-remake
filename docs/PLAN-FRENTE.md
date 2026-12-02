@@ -2,8 +2,9 @@
 
 ## Estado (2-12-2026)
 
-Fase 1 hecha: los complejos en el generador, con la regla `buildingLayout` = `complexes` (en el
-navegador, `/?seed=2013&layout=complexes`). Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
+Fases 1 y 2 hechas (la 2, menos el minimapa): los complejos en el generador, con la regla
+`buildingLayout` = `complexes`, y las fronteras de los sectores en el tablero (en el navegador,
+`/?seed=2013&layout=complexes`). Lo demas, sin empezar. Idea del usuario, hablada el 2-12-2026: una escaramuza con presupuesto en vez de
 dinero y con terreno que se conquista, como la Conquista (`docs/IDEAS.md`, 35) en pequeño. Va como
 un modo nuevo, «Frente»; si se juega bien y se equilibra, pasa a ser el modo principal. Cada fase es
 una PR (o dos), se mide con `npm run balance` antes y después y se puede parar en cualquiera.
@@ -62,9 +63,11 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    sin ganador el día 60 sube del 47 % al 60 % (`balance/reports/comparar-frente-sueltos-vs-frente-complejos.md`):
    probablemente porque hay menos edificios sueltos que capturar de camino (sin comprobar). No preocupa todavía: la fase 3 cambia la
    economía entera, y ahí es donde hay que medir.
-2. **Sectores:** de quién es cada casilla (calculado desde `GameState.complexes`) y su vista, las fronteras
-   del color del equipo en el tablero y en el minimapa (sistema en `src/view3d/systems`, dibujo en el
-   motor).
+2. **Sectores** (hecho, menos el minimapa): de quién es cada casilla, `sectorGrid`
+   (`src/core/rules/sectors.ts`: cada casilla de tierra, del corazón más cercano en casillas, sin
+   contar el agua), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, dibujadas por
+   `engine/fx/sectorLines.ts`): líneas del color de quien tiene el sector y grises las de nadie
+   (`docs/ESTETICA.md`, «Fronteras de los sectores»). Falta pintarlas en el minimapa.
 3. **Reserva en vez de dinero:** la producción de reserva, lo que suma cada sector al día y el HUD
    (la barra de arriba enseña la reserva en vez del dinero y el mando).
 4. **Suministro:** conectado o aislado; los aislados no curan ni producen. Se ve en el tablero (el
