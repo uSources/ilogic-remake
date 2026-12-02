@@ -19,6 +19,10 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 - **Cada arma, su disparo**: en las escenas de combate cada unidad dispara a su manera y se ve volar lo que dispara, en 3D. Los fusiles y los cañones disparan recto y las ametralladoras, ráfagas de trazadoras; el mortero y la artillería, en arco, y lo suyo cae desde arriba silbando; los misiles suben empinados y caen en picado, los cohetes del bazuca dejan estela, el bombardero suelta sus bombas y el antiaéreo revienta en nubes negras junto a los aviones. Los cañones echan humo y los obuses, cohetes y bombas explotan al llegar.
 - **Los aviones, en el cielo**: en las escenas de combate, los que vuelan salen altos y vistos desde abajo, con el cielo y las nubes detrás. Las bombas caen por debajo y lo que les disparan desde tierra sube hacia ellos.
 
+### Arreglos
+- La moto deja una sola rodada en el suelo al moverse, no las dos de los tanques.
+- El tanque anfibio, que va sobre su colchón de aire, ya no deja rodadas: solo levanta polvo.
+
 <!-- en -->
 
 ### Gameplay
@@ -30,6 +34,10 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 - **The camera no longer zooms in on small squads**: it always frames a full squad, so you can see when only a few figures are left.
 - **Every weapon, its own shot**: in battle scenes every unit fires its own way and you see what it fires fly, in 3D. Rifles and cannons shoot straight and machine guns fire bursts of tracers; mortars and artillery fire in an arc and their shells whistle down from above; missiles climb steeply and dive, bazooka rockets leave a trail, bombers drop their bombs and anti-air bursts in black clouds next to the planes. Cannons puff smoke, and shells, rockets and bombs explode on arrival.
 - **Planes, up in the sky**: in battle scenes, flying units appear high up and seen from below, with the sky and clouds behind them. Bombs fall out of the bottom and ground fire climbs up towards them.
+
+### Fixes
+- The motorbike leaves a single tyre track on the ground as it moves, not the two of the tanks.
+- The amphibious tank, riding on its air cushion, no longer leaves tracks: it only kicks up dust.
 
 ## [0.20.0] - 2026-11-30 — Escenas de combate y el daño firme
 
