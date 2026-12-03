@@ -7,7 +7,9 @@ import type { TeamId } from './team';
  * partida (`GameState.mode`), como sus reglas.
  * - skirmish: mapa al azar (o con codigo), gana la ultima alianza en pie o la de mas puntos al limite de dias;
  * - mission: una mision de la campaña, con su objetivo;
- * - sandbox: una partida preparada a mano (el laboratorio de animaciones): no se acaba sola.
+ * - sandbox: una partida preparada a mano (el laboratorio de animaciones): no se acaba sola;
+ * - front: la escaramuza de frente (docs/PLAN-FRENTE.md): mapa al azar de complejos, sin dinero, con la
+ *   reserva que dan los sectores.
  * Un modo nuevo (o uno de prueba) añade su nombre ampliando esta interfaz (`declare module`, como
  * ModuleEvents) y da su definicion en un `GameModeRegistry` (core/modes.ts) a quien crea o lee la
  * partida.
@@ -16,6 +18,7 @@ export interface GameModeIds {
   skirmish: true;
   mission: true;
   sandbox: true;
+  front: true;
 }
 /** El nombre de un modo de juego (ver GameModeIds). */
 export type GameModeId = keyof GameModeIds;

@@ -8,6 +8,7 @@
  *   npm run balance -- compare actual prueba
  *   npm run balance -- tune --iterations 3 --games 150
  *   npm run balance -- run --teams 3                 tres equipos de la IA (todos contra todos)
+ *   npm run balance -- run --mode front              la escaramuza de frente (docs/PLAN-FRENTE.md)
  *
  * Informes en balance/reports/<nombre>.md y .json. Todas las variantes usan las mismas semillas
  * por defecto, asi que las diferencias entre informes se deben a los cambios y no a la suerte.
@@ -36,6 +37,7 @@ const BALANCE_OPTIONS = {
   days: 'number',
   threads: 'number',
   size: 'number',
+  mode: 'text',
   vs: 'text',
   first: 'number',
   teams: 'number',
@@ -119,6 +121,7 @@ function gamesRunFrom(parsed: BalanceArgs): GamesRun {
     firstTeam: parsed.number('first', FIRST_TEAM),
     rotateStarts: parsed.flag('swap') === true ? 1 : 0,
     size: parsed.number('size', DEFAULT_MAP_SIZE),
+    mode: parsed.text('mode', 'skirmish') === 'front' ? 'front' : 'skirmish',
   };
 }
 

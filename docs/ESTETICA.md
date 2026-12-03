@@ -485,6 +485,21 @@ cuidada:
   «¡Crítico!» en oro y **por qué** («En pinza», «Desde lo alto»); abajo, cómo saltarla (clic, Enter o
   Esc; con el dedo, tocar). La interfaz de la partida se esconde mientras tanto.
 
+## Fronteras de los sectores
+
+Decidido con el usuario el 2-12-2026 (escaramuza de frente, `docs/PLAN-FRENTE.md`):
+
+- **Líneas, no suelo teñido**: una tira fina (0,06 de casilla) por dentro de cada lado que da a otro
+  sector, sin tapar el terreno. Entre dos sectores van dos líneas juntas, una de cada uno.
+- **Del color de quien tiene el sector** (azul el propio y los aliados, rojo el enemigo) y **gris**
+  (`#9ea4ad`) los de nadie, que también se pintan. Con niebla, un sector enemigo se ve gris, como su
+  edificio.
+- **Esquinas limpias**: en la escalera de la frontera las líneas se juntan sin cruzarse (se paran o
+  se alargan hasta la otra).
+- Van por debajo de las demás marcas (alcance, amenaza), que mandan sobre ellas.
+- **Sector cortado** (sin suministro): sus líneas, del mismo color pero apagadas (al 45 %). Provisional,
+  sin hablar aún con el usuario: se distingue, pero poco; si no basta, probar líneas discontinuas.
+
 ## Montañas
 
 Decidido con el usuario (16-11-2026): ya no hay acantilados sueltos, casilla a casilla. Las montañas

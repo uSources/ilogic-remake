@@ -1,4 +1,5 @@
 import type { Building } from './building';
+import type { MapComplex } from './complex';
 import type { GameModeId } from './match';
 import type { Objective } from './objective';
 import type { TeamId, TeamState } from './team';
@@ -19,7 +20,7 @@ export interface MatchContent {}
 /** Una partida: lo guardado (serializable a JSON) y su contenido, que no se guarda. */
 export interface GameState {
   /** Version del formato guardado: la de ahora (SAVE_VERSION, saveVersion.ts, tiene que ser esta). */
-  version: 16;
+  version: 17;
   /** Terreno: map[x][y] = id del terreno (terrain.json, ver terrainAt). El tamaño del mapa sale de aqui. */
   map: string[][];
   /** Tema del mapa (id de themes.json, ver themeOf): elige las imagenes de orilla y el clima. */
@@ -28,6 +29,8 @@ export interface GameState {
   teams: TeamState[];
   units: Unit[];
   buildings: Building[];
+  /** [CAMBIO] Los complejos de edificios del mapa (regla `buildingLayout` = 'complexes'); sin poner, no hay. */
+  complexes?: MapComplex[];
   nextUid: number;
   /** El numero de la siguiente escuadra: como `nextUid`, solo sube (un numero nombra siempre a la misma). */
   nextSquadId: number;

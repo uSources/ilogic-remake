@@ -17,7 +17,7 @@ import {
   CHOICES,
   choiceLabel,
   loadOptions,
-  PRESET_IDS,
+  ONLINE_PRESET_IDS,
   randomSeed,
   settingChangesFor,
   type ChoiceKey,
@@ -69,6 +69,10 @@ const presetVM = (id: PresetId): PresetVM => ({
   note: t(`preset${capitalized(id)}Note` as TextKey),
 });
 
+/** Las opciones recordadas, con un ajuste que se juegue por la red (si era otro, el normal). */
+const onlineOptions = (options: NewGameOptions): NewGameOptions =>
+  ONLINE_PRESET_IDS.includes(options.preset) ? options : applyPreset(options, 'normal');
+
 export class CreateScreen {
   private options!: NewGameOptions;
   private teams: number = 2;
@@ -87,7 +91,7 @@ export class CreateScreen {
 
   /** Al abrir «Jugar en línea»: las opciones guardadas y dos asientos. */
   reset(): void {
-    this.options = loadOptions();
+    this.options = onlineOptions(loadOptions());
     this.seats = [];
     this.setTeams(2);
   }
@@ -155,7 +159,7 @@ export class CreateScreen {
     else if (id === 'turn') this.turnSeconds = TURN_SECONDS[wrap(TURN_SECONDS.length)]!;
     else if (id === 'wait') this.waitingSeconds = WAITING_SECONDS[wrap(WAITING_SECONDS.length)]!;
     else if (id.startsWith(SEAT_PREFIX)) this.setSeatChoice(id, wrap);
-    else if (id === RULES_ID) this.applyRules(PRESET_IDS[wrap(PRESET_IDS.length)]!);
+    else if (id === RULES_ID) this.applyRules(ONLINE_PRESET_IDS[wrap(ONLINE_PRESET_IDS.length)]!);
     this.screens.publish();
   }
 
@@ -201,8 +205,8 @@ export class CreateScreen {
       id: RULES_ID,
       group: '',
       label: t('onlineRules'),
-      choices: PRESET_IDS.map((id) => presetVM(id).label),
-      index: PRESET_IDS.indexOf(this.options.preset),
+      choices: ONLINE_PRESET_IDS.map((id) => presetVM(id).label),
+      index: ONLINE_PRESET_IDS.indexOf(this.options.preset),
     };
   }
 

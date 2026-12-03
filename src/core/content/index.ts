@@ -12,6 +12,7 @@
 import { deepFreeze, mutableCopy, type DeepReadonly } from '../util/freeze';
 import aiFile from './ai.json';
 import buildingsFile from './buildings.json';
+import complexesFile from './complexes.json';
 import mapgenFile from './mapgen.json';
 import missionsFile from './missions.json';
 import movementsFile from './movements.json';
@@ -23,6 +24,7 @@ import weatherFile from './weather.json';
 import { validateAi } from './ai';
 import { validateBuildings } from './buildings';
 import { Checker, uniqueIds } from './check';
+import { validateComplexes, type ComplexDef } from './complexes';
 import { validateMapgen, type MapgenDef } from './mapgen';
 import { validateMissions, type MissionDef } from './missions';
 import { validateMovements, type MovementDef } from './movements';
@@ -40,6 +42,8 @@ export { catalogOf, entryOf, findEntry, isEntryId, type Catalog, type Identified
 export type { Content } from './resolve';
 export type { AiWeights } from './ai';
 export type { BuildingType } from './buildings';
+export type { ComplexDef, ComplexEffectDef, ComplexPlacement, ComplexShapeDef, ComplexType } from './complexes';
+export { COMPLEX_EFFECTS, COMPLEX_SHAPES } from './complexes';
 export type { MapgenDef, MapgenSettings } from './mapgen';
 export type { MissionBuilding, MissionDef, MissionObjective, MissionTeam, MissionUnit } from './missions';
 export type { MovementDef, MovementMotion, MovementType } from './movements';
@@ -54,6 +58,7 @@ export function readContentFiles(): Content {
   return {
     units: (unitsFile as unknown as { units: UnitDef[] }).units,
     buildings: (buildingsFile as unknown as { buildings: BuildingDef[] }).buildings,
+    complexes: (complexesFile as unknown as { complexes: ComplexDef[] }).complexes,
     terrain: (terrainFile as unknown as { terrain: TerrainDef[] }).terrain,
     themes: (themesFile as unknown as { themes: ThemeDef[] }).themes,
     mapgen: mapgenFile as unknown as MapgenDef,
@@ -90,6 +95,7 @@ export function validateContent(files: Content): string[] {
   validateTextLetters(files.terrain, files.buildings, check);
   validateThemes(files.themes, context.terrainIds, check);
   validateMapgen(files.mapgen, context, check);
+  validateComplexes(files.complexes, files.buildings, context, check);
   validateSettings(files.settings, check);
   validateAi(files.ai, check);
   validateWeather(files.weather, context, check);

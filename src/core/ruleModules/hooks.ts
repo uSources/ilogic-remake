@@ -6,19 +6,22 @@
  *
  * Una lista nueva que se pueda ampliar es un campo mas de `RuleHooks`, con el tipo de sus entradas.
  */
-import type { MoveType, UnitType } from '../content';
+import type { MoveType, Texts, UnitType } from '../content';
 import type {
   ArmyLimit,
   AttackRecord,
+  Building,
   CriticalKind,
   DefeatReason,
   Dice,
   Engagement,
   GameEvent,
   GameState,
+  IncomeSource,
   InterruptionKind,
   MatchSettings,
   Pos,
+  ProductionBlock,
   RoundReport,
   TeamId,
   TeamStats,
@@ -77,6 +80,25 @@ export interface RoundPhase {
   run(s: GameState): GameEvent[];
 }
 
+/**
+ * Una parte de lo que cobra un equipo al acabar la ronda: de que sale (un tipo de edificio, un
+ * complejo), cuanto y donde (el edificio, el corazon del sector: ahi se ve cobrar).
+ */
+export interface IncomePart {
+  readonly from: { readonly name: Texts };
+  readonly amount: number;
+  readonly at: Pos;
+}
+
+/**
+ * Una fuente de lo que cobra cada equipo al acabar la ronda (los edificios, los sectores): lo que le
+ * da ahora, por partes. Lo cobra la partida (rules/round.ts) y lo enseña el desglose del dinero.
+ */
+export interface IncomeRule {
+  readonly source: IncomeSource;
+  parts(s: GameState, team: TeamId): IncomePart[];
+}
+
 /** Una parte del resumen de la ronda: apunta en el resumen los sucesos que son suyos (y no hace nada con los demas). */
 export interface RoundReportPart {
   readonly id: string;
@@ -93,6 +115,12 @@ export interface MatchSetupStep {
 export interface ArmyLimitRule {
   readonly id: ArmyLimit;
   blocks(s: GameState, team: TeamId, unitType: UnitType): boolean;
+}
+
+/** Lo que impide a un edificio sacar unidades ahora (ver `productionBlock`, rules/economy.ts). */
+export interface ProductionBlockRule {
+  readonly id: ProductionBlock;
+  blocks(s: GameState, building: Building): boolean;
 }
 
 /** Otra forma de caer, ademas de perder la Base o quedarse sin nada (`currentDefeat`, rules/falls.ts). */
@@ -221,10 +249,14 @@ export interface RuleHooks {
   readonly statCounters?: readonly StatCounterRule[];
   /** Topes del ejercito, detras del de siempre (ARMY_LIMITS y `armyLimit`, rules/economy.ts). */
   readonly armyLimits?: readonly ArmyLimitRule[];
+  /** Lo que impide a un edificio sacar unidades (`productionBlock`, rules/economy.ts). */
+  readonly productionBlocks?: readonly ProductionBlockRule[];
   /** Otras formas de caer (`currentDefeat`, rules/falls.ts). */
   readonly defeatRules?: readonly DefeatRule[];
   /** Lo que se cobra por destruir una unidad (ver `killReward`, rules/economy.ts). */
   readonly killRewards?: readonly KillReward[];
+  /** De donde cobra cada equipo al acabar la ronda (rules/economy.ts, `incomeOf`). */
+  readonly incomes?: readonly IncomeRule[];
   /** Pasos del fin de ronda (ver ROUND_PHASES, rules/round.ts). */
   readonly roundPhases?: readonly RoundPhase[];
   /** Partes del resumen de la ronda (ver ROUND_REPORT_PARTS, rules/round.ts). */

@@ -17,6 +17,7 @@ import { minBy } from '../util/pick';
 import { pick } from '../util/random';
 import { bestMoveToward, doMove, finish, stepsMap, type PlayCtx } from '../autopilot/context';
 import { captureHere } from '../autopilot/tactics';
+import { sectorHeadStart, type SectorHeadStart } from './sectors';
 import { isCapturer } from '../util/predicates';
 
 // ---------------------------------------------------------------------------------------------
@@ -39,7 +40,8 @@ function captureGoal(s: GameState, play: PlayCtx, unit: Unit): Pos | null {
     const building = capturableAt(tile);
     return building ? [{ tile, building }] : [];
   });
-  const headStart = (building: Building): number => (isHq(s, building) ? play.profile.weights.hqCaptureHeadStart : 0);
+  const bySector = sectorHeadStart(s, play);
+  const headStart = (building: Building): number => (isHq(s, building) ? play.profile.weights.hqCaptureHeadStart : 0) + bySector(building);
   return minBy(candidates, (candidate) => steps.at(candidate.tile) - headStart(candidate.building))?.tile ?? null;
 }
 
@@ -62,10 +64,13 @@ export function* tryCapture(s: GameState, play: PlayCtx, unit: Unit, range: Move
  * Cuantos pasos "de ventaja" tiene un objetivo de avance: los que interesan mas cuentan como si
  * estuvieran mas cerca.
  */
-function advanceHeadStart(s: GameState, play: PlayCtx, unit: Unit, goal: Pos): number {
+function advanceHeadStart(s: GameState, play: PlayCtx, unit: Unit, goal: Pos, bySector: SectorHeadStart): number {
   const building = buildingAt(s, goal);
-  if (!building || !isCapturer(s, unit) || building.owner === null) return 0;
-  return isHq(s, building) ? play.profile.weights.enemyHqPreference : play.profile.weights.ownedBuildingPreference;
+  if (!building || !isCapturer(s, unit)) return 0;
+  // Por su sector (escaramuza de frente), tambien los de nadie.
+  const sector = bySector(building);
+  if (building.owner === null) return sector;
+  return (isHq(s, building) ? play.profile.weights.enemyHqPreference : play.profile.weights.ownedBuildingPreference) + sector;
 }
 
 /**
@@ -97,7 +102,8 @@ export function* advance(s: GameState, play: PlayCtx, unit: Unit, range: MoveRan
   const reachableGoals = advanceGoals(s, play, unit)
     .map((goal) => ({ goal, steps: stepsToGoalOrNextToIt(s, steps, goal) }))
     .filter((option) => option.steps < Infinity);
-  const nearest = minBy(reachableGoals, (option) => option.steps - advanceHeadStart(s, play, unit, option.goal));
+  const bySector = sectorHeadStart(s, play);
+  const nearest = minBy(reachableGoals, (option) => option.steps - advanceHeadStart(s, play, unit, option.goal, bySector));
   if (!nearest) return false;
   const goal = nearest.goal;
   // [CAMBIO] Una unidad que no captura no se queda encima de la Base enemiga (taparia a los que si).

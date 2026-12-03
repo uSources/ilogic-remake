@@ -17,6 +17,7 @@ import { keyLabelOf } from '../../../hud/keyLabels';
 import { showToast, ui, type MenuItemVM } from '../../../hud/store';
 import { navGrid } from '../../../menu/nav';
 import { settings, t, type TextKey } from '../../../settings';
+import { modeName } from '../../../ui/models/mode';
 import { seedToCode } from '../../../setup';
 import { standingVM } from '../../../ui/hudModels';
 import { backToMenu } from '../../app/gameStart';
@@ -235,7 +236,7 @@ function isShortcutFor(choice: PauseChoice, command: InputCommand): boolean {
 /** Encima del titulo: que se juega (la mision o una escaramuza), el dia y el mapa (para volver a jugarlo). */
 function pauseKicker(s: GameState): string {
   const mission = s.mission ? missionById(s.content, s.mission.id) : undefined;
-  const played = mission ? mission.title[settings.lang] : gameModeOf(s).id === 'skirmish' ? t('skirmish') : null;
+  const played = mission ? mission.title[settings.lang] : modeName(s);
   const day = `${t('day')} ${s.day}${s.settings.dayLimit ? ` / ${s.settings.dayLimit}` : ''}`;
   const map = s.setup ? `${t('mapCode')} ${seedToCode(s.setup.seed)} · ${s.setup.size}×${s.setup.size}` : null;
   return [played, day, map].filter((part) => part !== null).join(' · ');

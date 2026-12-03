@@ -7,7 +7,7 @@ import { Worker } from 'node:worker_threads';
 import type { Content } from '@core/content';
 import type { DeepReadonly } from '@core/util/freeze';
 import type { DuelCell, DuelOptions } from './duel';
-import { DEFAULT_MAP_SIZE } from '@core/match';
+import { DEFAULT_MAP_SIZE, type RandomMapMode } from '@core/match';
 import type { TeamId } from '@core/model';
 import { FIRST_TEAM, type GameRecord, type PlayOptions, type Policy } from './play';
 import type { VariantSetup } from './variant';
@@ -41,15 +41,17 @@ export interface GamesRun {
   rotateStarts?: number;
   /** Lado del mapa (si no, DEFAULT_MAP_SIZE). */
   size?: number;
+  /** El modo (si no, la escaramuza de siempre): `front`, la escaramuza de frente. */
+  mode?: RandomMapMode;
 }
 
 export async function runGames(setup: VariantSetup, run: GamesRun): Promise<GameRecord[]> {
-  const { seeds, maxDays, policies, threads, firstTeam = FIRST_TEAM, rotateStarts = 0, size = DEFAULT_MAP_SIZE } = run;
+  const { seeds, maxDays, policies, threads, firstTeam = FIRST_TEAM, rotateStarts = 0, size = DEFAULT_MAP_SIZE, mode = 'skirmish' } = run;
   const chunks: number[][] = Array.from({ length: threads }, () => []);
   seeds.forEach((seed, index) => chunks[index % threads]!.push(seed));
   const records: GameRecord[] = [];
   const started = Date.now();
-  const game = { maxDays, policies, firstTeam, rotateStarts, size };
+  const game = { maxDays, policies, firstTeam, rotateStarts, size, mode };
   const progress = () => {
     if (process.stderr.isTTY || records.length % 25 === 0 || records.length === seeds.length)
       process.stderr.write(`\r  ${records.length}/${seeds.length} partidas (${((Date.now() - started) / 1000).toFixed(0)} s)   `);

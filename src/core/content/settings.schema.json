@@ -43,7 +43,8 @@
         "elevation",
         "elevationHit",
         "elevationVision",
-        "elevationClimb"
+        "elevationClimb",
+        "buildingLayout"
       ],
       "properties": {
         "initialFunds": {
@@ -206,6 +207,11 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 5
+        },
+        "buildingLayout": {
+          "description": "Como salen los edificios neutrales del mapa al azar: scattered = sueltos, como siempre; complexes = en complejos (mapgen.json, complexes), cada uno un sector.",
+          "type": "string",
+          "enum": ["scattered", "complexes"]
         }
       }
     },

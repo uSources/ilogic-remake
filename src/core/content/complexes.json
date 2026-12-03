@@ -1,0 +1,87 @@
+{
+  "$schema": "./complexes.schema.json",
+  "complexes": [
+    {
+      "id": "Home",
+      "name": {
+        "es": "Cuartel",
+        "en": "Headquarters"
+      },
+      "home": true,
+      "heart": "Base",
+      "buildings": ["City", "Factory", "Oil", "Airport"],
+      "gives": [
+        {
+          "kind": "reserve",
+          "amount": 2000
+        }
+      ],
+      "comment": "El de salida de cada equipo. Las cantidades de reserva son provisionales hasta la fase 3 (docs/PLAN-FRENTE.md)."
+    },
+    {
+      "id": "Outpost",
+      "name": {
+        "es": "Puesto",
+        "en": "Outpost"
+      },
+      "heart": "Stronghold",
+      "buildings": ["Factory"],
+      "weight": 3,
+      "gives": [
+        {
+          "kind": "reserve",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "Airbase",
+      "name": {
+        "es": "Base aérea",
+        "en": "Airbase"
+      },
+      "heart": "Stronghold",
+      "buildings": ["Airport"],
+      "weight": 1,
+      "limit": 2,
+      "gives": [
+        {
+          "kind": "reserve",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "Town",
+      "name": {
+        "es": "Pueblo",
+        "en": "Town"
+      },
+      "heart": "Stronghold",
+      "buildings": ["City", "City"],
+      "weight": 3,
+      "gives": [
+        {
+          "kind": "reserve",
+          "amount": 1000
+        }
+      ]
+    },
+    {
+      "id": "Refinery",
+      "name": {
+        "es": "Refinería",
+        "en": "Refinery"
+      },
+      "heart": "Stronghold",
+      "buildings": ["Oil", "Oil"],
+      "weight": 2,
+      "gives": [
+        {
+          "kind": "reserve",
+          "amount": 2000
+        }
+      ]
+    }
+  ]
+}

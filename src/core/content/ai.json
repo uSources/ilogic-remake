@@ -17,5 +17,8 @@
   "squadSpread": 2,
   "hqCaptureHeadStart": 4,
   "bigUnitCost": 10000,
-  "minEvictionWeight": 0.5
+  "minEvictionWeight": 0.5,
+  "sectorHeartHeadStart": 6,
+  "sectorLinkHeadStart": 4,
+  "foreignSectorPenalty": 6
 }

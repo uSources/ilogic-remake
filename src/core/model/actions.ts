@@ -68,6 +68,16 @@ export interface ArmyLimits {
 }
 export type ArmyLimit = keyof ArmyLimits;
 
+/**
+ * Por que un edificio no puede sacar unidades ahora, aunque sea suyo y este libre (los
+ * `productionBlocks` de los modulos; ver `productionBlock`, rules/economy.ts). Sin modulos no hay
+ * ninguno: el modulo que trae uno añade su nombre ampliando esta interfaz (`declare module`), como
+ * `ArmyLimits`; sale tambien como rechazo de comprar.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type -- se amplia desde los modulos
+export interface ProductionBlocks {}
+export type ProductionBlock = keyof ProductionBlocks;
+
 /** Por que no vale una accion (lo dice `validate`; la partida no cambia). */
 export type ActionRejection =
   /** No tiene la forma de una accion: un `kind` que no existe o un campo que no es lo que dice GameAction. */
@@ -118,6 +128,7 @@ export type ActionRejection =
   | 'occupied'
   | 'funds'
   | ArmyLimit
+  | ProductionBlock
   /** Ordenes permanentes (ver standingOrderBlock): capturar donde no hay nada, o sin nadie que capture. */
   | 'noBuilding'
   | 'noCapturer'

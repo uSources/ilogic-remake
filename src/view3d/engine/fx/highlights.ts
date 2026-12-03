@@ -12,7 +12,7 @@ import type { Pos } from '../../../core/model';
 import type { TileMarks } from '../../ports/turn';
 import { slabsOn, stripsOn, tileTop, type MarkGround } from './groundFit';
 import { bullseyeMesh, cornerCursor, flatMaterial, frameSides, instanced, makeRoomFor, unitBox } from './markParts';
-import { outlineSides } from './tileOutline';
+import { outlineSides } from '../../systems/board/tileOutline';
 
 /** Lo justo por encima del suelo para no parpadear con el (z-fighting). */
 const LIFT = 0.012;

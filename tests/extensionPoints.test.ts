@@ -75,13 +75,14 @@ describe('pasos del fin de ronda (ROUND_PHASES y los de los modulos)', () => {
   it('tienen nombres distintos y van por momentos: se cobra todo antes de curar, y el dia cambia antes que el clima', () => {
     const ids = roundPhasesOf(blankState(TEST_SETTINGS)).map((roundPhase) => roundPhase.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toEqual(['refresh', 'buildingIncome', 'repair', 'upkeep', 'day', 'weather', 'army']);
+    expect(ids).toEqual(['refresh', 'income', 'repair', 'upkeep', 'day', 'weather', 'army']);
   });
 
-  it('sin los modulos solo quedan los de siempre', () => {
+  it('sin los modulos solo quedan los de siempre (el cobro, sin fuentes, no cobra nada)', () => {
     const s = blankState(settingsWith(defaultContent(), { weather: false, upkeep: 0, incomeScale: 0 }));
-    expect(roundPhasesOf(s).map((roundPhase) => roundPhase.id)).toEqual(['refresh', 'repair', 'day', 'army']);
-    expect(ROUND_PHASES.map((roundPhase) => roundPhase.stage)).toEqual(['start', 'repair', 'newDay', 'record']);
+    expect(roundPhasesOf(s).map((roundPhase) => roundPhase.id)).toEqual(['refresh', 'income', 'repair', 'day', 'army']);
+    expect(ROUND_PHASES.map((roundPhase) => roundPhase.stage)).toEqual(['start', 'income', 'repair', 'newDay', 'record']);
+    expect(s.ruleset.hooks.incomes).toEqual([]);
   });
 
   it('endRound los recorre todos: reactiva unidades y pasa el dia', () => {

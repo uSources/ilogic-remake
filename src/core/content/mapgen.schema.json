@@ -15,7 +15,8 @@
     "minLandTiles",
     "minSpawnDistance",
     "landMovement",
-    "passMovement"
+    "passMovement",
+    "complexes"
   ],
   "definitions": {
     "range": {
@@ -91,6 +92,28 @@
       "type": "integer",
       "minimum": 1,
       "description": "Distancia minima entre dos salidas en un mapa de 32 (se escala con el lado)."
+    },
+    "complexes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "spacing", "fairness"],
+      "description": "Cuantos complejos neutrales y como se reparten con la regla buildingLayout = complexes (los complejos, en complexes.json). Cada complejo es un sector (docs/PLAN-FRENTE.md).",
+      "properties": {
+        "count": {
+          "$ref": "#/definitions/range",
+          "description": "Cuantos complejos neutrales en un mapa de 32x32, sin contar los de salida (se escala con la superficie)."
+        },
+        "spacing": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Distancia minima entre dos corazones, y de un corazon a una salida, en un mapa de 32 (se escala con el lado)."
+        },
+        "fairness": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Pasos de diferencia que se admiten entre las copias de una tanda (lo cerca que quedan de cada casa y la ventaja sobre las demas)."
+        }
+      }
     }
   }
 }

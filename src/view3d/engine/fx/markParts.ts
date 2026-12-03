@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Pos } from '../../../core/model';
-import { SIDE_STEPS, type TileSide } from './tileOutline';
+import { SIDE_STEPS, type TileSide } from '../../systems/board/tileOutline';
 
 /** La tinta de las fichas de la interfaz (`--ink`): contorno que se lee sobre nieve, arena o hierba. */
 export const INK_COLOR = 0x2b2240;

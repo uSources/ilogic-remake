@@ -37,6 +37,18 @@ export interface MapgenDef {
   passMovement: string;
   /** Distancia minima entre dos salidas en un mapa de 32 (se escala con el lado). */
   minSpawnDistance: number;
+  /** Cuantos complejos con la regla `buildingLayout` = 'complexes' (en vez de edificios neutrales sueltos). */
+  complexes: ComplexesDef;
+}
+
+/** Cuantos complejos neutrales y como se reparten (los complejos, en complexes.json; docs/PLAN-FRENTE.md). */
+export interface ComplexesDef {
+  /** Cuantos en un mapa de 32x32, sin contar los de salida (se escala con la superficie). */
+  count: Range;
+  /** Distancia minima entre dos corazones, y de un corazon a una Base, en un mapa de 32 (se escala con el lado). */
+  spacing: number;
+  /** Pasos de diferencia que se admiten entre las copias de una tanda (lo cerca que quedan de cada casa y la ventaja sobre las demas). */
+  fairness: number;
 }
 
 const isRange = (value: unknown): value is Range =>
@@ -60,4 +72,12 @@ export function validateMapgen(settings: MapgenDef, context: ContentContext, che
   scope.known('landMovement', settings?.landMovement, context.movementIds, 'el movimiento ');
   scope.known('passMovement', settings?.passMovement, context.movementIds, 'el movimiento ');
   scope.num('minSpawnDistance', settings?.minSpawnDistance, { min: 1, int: true });
+  validateComplexes(settings?.complexes, check);
+}
+
+function validateComplexes(complexes: ComplexesDef | undefined, check: Checker): void {
+  const scope = check.scope('mapgen.json, complexes');
+  scope.expect(isRange(complexes?.count), 'count tiene que ser [minimo, maximo]');
+  scope.num('spacing', complexes?.spacing, { min: 1, int: true });
+  scope.num('fairness', complexes?.fairness, { min: 0, int: true });
 }

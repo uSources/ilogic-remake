@@ -16,5 +16,10 @@
   "minLandTiles": 200,
   "landMovement": "foot",
   "passMovement": "vehicle",
-  "minSpawnDistance": 14
+  "minSpawnDistance": 14,
+  "complexes": {
+    "count": [8, 12],
+    "spacing": 6,
+    "fairness": 2
+  }
 }
