@@ -5,7 +5,7 @@
  * corazon enemigo se ve de nadie, como su edificio. Lo dibuja engine/fx/sectorLines.ts.
  */
 import { posKey, samePos } from '../../../core/geom';
-import type { GameState, Pos } from '../../../core/model';
+import type { GameState, Pos, TeamId } from '../../../core/model';
 import { sectorGrid, sectorOwner, suppliedSectors } from '../../../core/rules';
 import type { OwnerSide } from '../../../ui/sides';
 import { alongSide, SIDE_STEPS, SIDES, type TileSide } from './tileOutline';
@@ -57,11 +57,12 @@ function endOf(sectorAt: SectorAt, pos: Pos, side: TileSide, toward: number): Bo
  * corazon: con niebla, uno enemigo se ve de nadie y no se dice si esta cortado).
  */
 function cutOffSectors(s: GameState, owners: readonly OwnerSide[]): Set<number> {
-  const complexes = s.complexes ?? [];
+  const supplied = new Map<TeamId, Set<number>>();
+  const suppliedOf = (team: TeamId) => supplied.get(team) ?? supplied.set(team, suppliedSectors(s, team)).get(team)!;
   const cut = new Set<number>();
-  complexes.forEach((complex, sector) => {
+  (s.complexes ?? []).forEach((complex, sector) => {
     const team = sectorOwner(s, complex);
-    if (team !== null && owners[sector] !== 'neutral' && !suppliedSectors(s, team).has(sector)) cut.add(sector);
+    if (team !== null && owners[sector] !== 'neutral' && !suppliedOf(team).has(sector)) cut.add(sector);
   });
   return cut;
 }
