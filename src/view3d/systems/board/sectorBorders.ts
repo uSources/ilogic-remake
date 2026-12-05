@@ -1,55 +1,26 @@
 /**
  * [CAMBIO] Las fronteras de los sectores (escaramuza de frente, docs/PLAN-FRENTE.md) tal como las ve
- * quien mira: una linea por dentro de cada lado de casilla que da a otro sector, del lado de quien
- * tiene el suyo (gris si es de nadie), apagada si el sector esta cortado (sin suministro). De quien es un sector se ve como su corazon: con niebla, un
- * corazon enemigo se ve de nadie, como su edificio. Lo dibuja engine/fx/sectorLines.ts.
+ * quien mira: de que sector es cada casilla y como se ve cada sector, del lado de quien lo tiene (gris
+ * si es de nadie) y apagado si esta cortado (sin suministro). De quien es un sector se ve como su
+ * corazon: con niebla, un corazon enemigo se ve de nadie, como su edificio. Lo pinta el suelo
+ * (engine/terrain/sectorPaint.ts): una banda por dentro de cada lado que da a otro sector.
  */
-import { posKey, samePos } from '../../../core/geom';
 import type { GameState, Pos, TeamId } from '../../../core/model';
 import { sectorGrid, sectorOwner, suppliedSectors } from '../../../core/rules';
+import type { Grid } from '../../../core/util/grid';
 import type { OwnerSide } from '../../../ui/sides';
-import { alongSide, SIDE_STEPS, SIDES, type TileSide } from './tileOutline';
 
-/**
- * Como acaba un trozo de frontera por cada punta, para que las lineas se junten sin cruzarse:
- * - straight: sigue recta en la casilla de al lado (llega al borde de la casilla).
- * - outer: dobla dentro de su casilla (una esquina hacia fuera: se para en la otra linea).
- * - inner: dobla en la casilla de en diagonal (una esquina hacia dentro: se alarga hasta la otra linea).
- */
-export type BorderEnd = 'straight' | 'outer' | 'inner';
-
-/** Un trozo de frontera: el lado `side` de la casilla `pos`, del color del sector de esa casilla. */
-export interface SectorBorder {
-  readonly pos: Pos;
-  readonly side: TileSide;
+/** Como se ve un sector. */
+export interface SectorLook {
   readonly owner: OwnerSide;
-  /** El sector esta cortado para quien lo tiene (sin suministro: `isCutOff`); se dibuja apagado. */
+  /** El sector esta cortado para quien lo tiene (sin suministro: `isCutOff`); se pinta apagado. */
   readonly cutOff: boolean;
-  /** Como acaba hacia atras y hacia delante a lo largo del lado (`alongSide`). */
-  readonly ends: readonly [BorderEnd, BorderEnd];
 }
 
-const step = (pos: Pos, by: Pos, times = 1): Pos => ({ x: pos.x + by.x * times, y: pos.y + by.y * times });
-
-/** El lado de una casilla que mira hacia `direction` (un paso de SIDE_STEPS). */
-const sideToward = (direction: Pos): TileSide => SIDES.find((side) => samePos(SIDE_STEPS[side], direction))!;
-
-/** Que sector hay en cada casilla (null: ninguno, o fuera del mapa). */
-type SectorAt = (pos: Pos) => number | null;
-
-/** La casilla `pos` tiene frontera por su lado `side`: al otro lado hay otro sector. */
-function hasBorder(sectorAt: SectorAt, pos: Pos, side: TileSide): boolean {
-  const here = sectorAt(pos);
-  const there = sectorAt(step(pos, SIDE_STEPS[side]));
-  return here !== null && there !== null && here !== there;
-}
-
-/** Como acaba la frontera del lado `side` de `pos` por la punta que va hacia `toward` (+1 o -1 a lo largo). */
-function endOf(sectorAt: SectorAt, pos: Pos, side: TileSide, toward: number): BorderEnd {
-  const direction = step({ x: 0, y: 0 }, alongSide(side), toward);
-  if (hasBorder(sectorAt, pos, sideToward(direction))) return 'outer';
-  const diagonal = step(step(pos, direction), SIDE_STEPS[side]);
-  return sectorAt(diagonal) === sectorAt(pos) ? 'inner' : 'straight';
+/** Los sectores de la partida: el de cada casilla (null: ninguno, como el agua) y como se ve cada uno. */
+export interface SectorView {
+  readonly tiles: Grid<number | null>;
+  readonly looks: readonly SectorLook[];
 }
 
 /**
@@ -68,31 +39,20 @@ function cutOffSectors(s: GameState, owners: readonly OwnerSide[]): Set<number> 
 }
 
 /**
- * Las fronteras de la partida; `heartSide` dice de que lado se ve el edificio de una casilla (el de
- * boardScene). Sin complejos, ninguna. Entre dos sectores van dos lineas, una de cada uno.
+ * Los sectores de la partida; `heartSide` dice de que lado se ve el edificio de una casilla (el de
+ * boardScene). Sin complejos, null.
  */
-export function sectorBorders(s: GameState, heartSide: (heart: Pos) => OwnerSide): SectorBorder[] {
-  const sectors = sectorGrid(s);
-  if (!sectors) return [];
+export function sectorView(s: GameState, heartSide: (heart: Pos) => OwnerSide): SectorView | null {
+  const tiles = sectorGrid(s);
+  if (!tiles) return null;
   const owners = (s.complexes ?? []).map(({ heart }) => heartSide(heart));
   const cut = cutOffSectors(s, owners);
-  const sectorAt: SectorAt = (pos) => (sectors.contains(pos) ? sectors.at(pos) : null);
-  const borders: SectorBorder[] = [];
-  for (const { pos, value: sector } of sectors.cells())
-    for (const side of SIDES)
-      if (sector !== null && hasBorder(sectorAt, pos, side))
-        borders.push({
-          pos,
-          side,
-          owner: owners[sector] ?? 'neutral',
-          cutOff: cut.has(sector),
-          ends: [endOf(sectorAt, pos, side, -1), endOf(sectorAt, pos, side, 1)],
-        });
-  return borders;
+  return { tiles, looks: owners.map((owner, sector) => ({ owner, cutOff: cut.has(sector) })) };
 }
 
-/** Una clave que cambia si cambia alguna frontera (para no volver a dibujarlas si no). */
-export const bordersKey = (borders: readonly SectorBorder[]): string =>
-  borders
-    .map(({ pos, side, owner, cutOff, ends }) => `${posKey(pos)}${side[0]}${owner[0]}${cutOff ? 'c' : ''}${ends[0][0]}${ends[1][0]}`)
-    .join(';');
+/**
+ * Una clave que cambia si cambia como se ve algun sector (para no volver a pintarlos si no). De que
+ * sector es cada casilla no cambia en la partida.
+ */
+export const sectorsKey = (view: SectorView | null): string =>
+  view ? view.looks.map(({ owner, cutOff }) => `${owner[0]}${cutOff ? 'c' : ''}`).join(';') : '';

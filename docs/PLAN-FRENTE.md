@@ -66,8 +66,8 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
    economía entera, y ahí es donde hay que medir.
 2. **Sectores** (hecho, menos el minimapa): de quién es cada casilla, `sectorGrid`
    (`src/core/rules/sectors.ts`: cada casilla de tierra, del corazón al que se llega antes a pie,
-   con lo que cuesta cada terreno y sin el tiempo; `nearestSources`, `rules/distance.ts`), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, dibujadas por
-   `engine/fx/sectorLines.ts`): líneas del color de quien tiene el sector y grises las de nadie
+   con lo que cuesta cada terreno y sin el tiempo; `nearestSources`, `rules/distance.ts`), y sus fronteras en el tablero (`systems/board/sectorBorders.ts`, pintadas en el
+   suelo por un shader, `engine/terrain/sectorPaint.ts`): líneas del color de quien tiene el sector y grises las de nadie
    (`docs/ESTETICA.md`, «Fronteras de los sectores»). Falta pintarlas en el minimapa.
 3. **Reserva en vez de dinero** (hecho): el modo `front` (`GAME_MODES.front`, `core/modes.ts`) fija
    los complejos, quita los ingresos de los edificios, el mantenimiento y el mando, y empieza con

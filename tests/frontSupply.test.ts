@@ -9,7 +9,7 @@ import { buyProblem, incomeOf, isCutOff, isRuleOn, productionBlock, suppliedSect
 import { newUnit } from '@core/rules/lifecycle';
 import { endRound } from '@core/rules/round';
 import { duel } from '@core/teams';
-import { sectorBorders } from '../src/view3d/systems/board/sectorBorders';
+import { sectorView } from '../src/view3d/systems/board/sectorBorders';
 import { BLANK_SEEDS } from './helpers';
 import { playCtx } from '@core/autopilot/context';
 import { autopilotProfileOf } from '@core/autopilot/defaultProfile';
@@ -100,10 +100,10 @@ describe('suministro de los sectores', () => {
 
   it('en el tablero, las fronteras del sector cortado van apagadas', () => {
     const s = cutFront();
-    const borders = sectorBorders(s, (heart) => (heart.x === 4 ? 'enemy' : 'own'));
-    const cutOf = (x: number) => new Set(borders.filter((border) => border.pos.x === x).map((border) => border.cutOff));
-    expect(cutOf(6)).toEqual(new Set([true]));
-    expect(cutOf(2)).toEqual(new Set([false]));
+    const view = sectorView(s, (heart) => (heart.x === 4 ? 'enemy' : 'own'))!;
+    const cutOf = (x: number) => view.looks[view.tiles.at({ x, y: 0 })!]!.cutOff;
+    expect(cutOf(6)).toBe(true);
+    expect(cutOf(2)).toBe(false);
   });
 
   it('la escaramuza de siempre no lo lleva', () => {

@@ -23,7 +23,7 @@ import {
 } from '../../../core/rules';
 import type { Grid } from '../../../core/util/grid';
 import { isFriendly, ownerSideOf, sideOf, type OwnerSide } from '../../../ui/sides';
-import { sectorBorders, type SectorBorder } from './sectorBorders';
+import { sectorView, type SectorView } from './sectorBorders';
 import type { PuffKind } from '../../ports/stage';
 import { groundTrailOf, type GroundTrail } from './groundTrails';
 
@@ -87,8 +87,8 @@ export interface BoardScene {
   readonly seen: Grid<boolean>;
   readonly units: readonly UnitLook[];
   readonly buildings: readonly BuildingLook[];
-  /** Las fronteras de los sectores (con complejos en el mapa; si no, ninguna). */
-  readonly sectorBorders: readonly SectorBorder[];
+  /** Los sectores y como se ve cada uno, para pintar sus fronteras (con complejos en el mapa; si no, null). */
+  readonly sectors: SectorView | null;
 }
 
 export const buildingKey = (building: Pos): string => posKey(building);
@@ -100,7 +100,7 @@ export function boardScene(s: GameState, viewer: TeamId): BoardScene {
   const buildings = s.buildings.map((building) => buildingLook(s, viewer, seen, building, shownUnitTiles));
   const sideByTile = new Map(buildings.map((look) => [look.key, look.side]));
   const heartSide = (heart: Pos): OwnerSide => sideByTile.get(buildingKey(heart)) ?? 'neutral';
-  return { seen, units, buildings, sectorBorders: sectorBorders(s, heartSide) };
+  return { seen, units, buildings, sectors: sectorView(s, heartSide) };
 }
 
 function unitLook(s: GameState, viewer: TeamId, seen: Grid<boolean>, unit: Unit): UnitLook {

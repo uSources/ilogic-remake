@@ -489,13 +489,17 @@ cuidada:
 
 Decidido con el usuario el 2-12-2026 (escaramuza de frente, `docs/PLAN-FRENTE.md`):
 
-- **Líneas, no suelo teñido**: una tira fina (0,06 de casilla) por dentro de cada lado que da a otro
-  sector, sin tapar el terreno. Entre dos sectores van dos líneas juntas, una de cada uno.
+- **Líneas, no suelo teñido**: una banda fina (0,07 de casilla) por dentro de cada lado que da a otro
+  sector, sin tapar el terreno. Entre dos sectores van dos bandas que se tocan en el lado, una de cada
+  uno (5-12-2026: antes iban separadas y el usuario las quiso juntas).
+- **Pintadas en el suelo** (un shader en las casillas y el relieve, 5-12-2026), no tiras encima: siguen
+  el relieve sin cortes, también por las laderas, como proyectadas desde arriba (la pared de un
+  escalón justo en el lado no se pinta). Brillan un poco por sí solas para leerse en la cara en sombra.
+  Los árboles y el decorado las tapan, como al resto del suelo.
 - **Del color de quien tiene el sector** (azul el propio y los aliados, rojo el enemigo) y **gris**
   (`#9ea4ad`) los de nadie, que también se pintan. Con niebla, un sector enemigo se ve gris, como su
   edificio.
-- **Esquinas limpias**: en la escalera de la frontera las líneas se juntan sin cruzarse (se paran o
-  se alargan hasta la otra).
+- **Esquinas limpias**: en la escalera de la frontera las bandas doblan sin huecos ni cruces.
 - Van por debajo de las demás marcas (alcance, amenaza), que mandan sobre ellas.
 - **Sector cortado** (sin suministro): sus líneas, del mismo color pero apagadas (al 45 %). Provisional,
   sin hablar aún con el usuario: se distingue, pero poco; si no basta, probar líneas discontinuas.

@@ -6,7 +6,7 @@ import { settingsWith } from '@core/matchSettings';
 import type { GameState, Pos } from '@core/model';
 import { canMoveOn, sectorGrid, sectorOwner, terrainMoveCost } from '@core/rules';
 import { duel } from '@core/teams';
-import { sectorBorders, type SectorBorder } from '../src/view3d/systems/board/sectorBorders';
+import { sectorsKey, sectorView } from '../src/view3d/systems/board/sectorBorders';
 import { BLANK_SEEDS } from './helpers';
 
 /** [CAMBIO] Los sectores de la escaramuza de frente: cada casilla de tierra es del corazon mas cercano a pie. */
@@ -49,15 +49,12 @@ function moveHeart(s: GameState, index: number, pos: Pos): void {
   s.complexes![index]!.heart = pos;
 }
 
-const bordersAt = (borders: readonly SectorBorder[], pos: Pos) =>
-  borders.filter((border) => border.pos.x === pos.x && border.pos.y === pos.y);
-
 describe('sectores', () => {
   it('sin complejos no hay sectores ni fronteras', () => {
     const s = twoSectors();
     delete s.complexes;
     expect(sectorGrid(s)).toBeNull();
-    expect(sectorBorders(s, () => 'neutral')).toEqual([]);
+    expect(sectorView(s, () => 'neutral')).toBeNull();
   });
 
   it('cada casilla es del corazon mas cercano: la mitad izquierda del primero, la derecha del segundo', () => {
@@ -100,35 +97,22 @@ describe('sectores', () => {
     expect(sectors.at({ x: 3, y: 2 })).toBeNull();
   });
 
-  it('una linea a cada lado de la frontera, del color de su sector, que sigue recta', () => {
+  it('en el tablero, cada sector se ve del lado de su corazon, y el de cada casilla es el suyo', () => {
     const s = twoSectors();
-    const borders = sectorBorders(s, (heart) => (heart.x === 1 ? 'own' : 'neutral'));
-    expect(borders).toHaveLength(SIZE * 2);
-    expect(bordersAt(borders, { x: 2, y: 3 })).toEqual([
-      { pos: { x: 2, y: 3 }, side: 'east', owner: 'own', cutOff: true, ends: ['straight', 'straight'] },
-    ]);
-    expect(bordersAt(borders, { x: 3, y: 3 })).toEqual([
-      { pos: { x: 3, y: 3 }, side: 'west', owner: 'neutral', cutOff: false, ends: ['straight', 'straight'] },
+    const view = sectorView(s, (heart) => (heart.x === 1 ? 'own' : 'neutral'))!;
+    expect(view.tiles).toBe(sectorGrid(s));
+    // El del equipo 0 no es su complejo de salida: esta cortado.
+    expect(view.looks).toEqual([
+      { owner: 'own', cutOff: true },
+      { owner: 'neutral', cutOff: false },
     ]);
   });
 
-  it('en una esquina las lineas se paran (hacia fuera) o se alargan (hacia dentro) para juntarse', () => {
+  it('la clave de los sectores cambia si cambia como se ve alguno', () => {
     const s = twoSectors();
-    // Un tercer sector en la esquina de arriba a la izquierda: la frontera dobla.
-    s.buildings.push({ type: 'Stronghold', owner: null, x: 0, y: 0 });
-    s.complexes!.push({ type: 'Outpost', heart: { x: 0, y: 0 } });
-    const borders = sectorBorders(s, () => 'neutral');
-    const sectors = sectorGrid(s)!;
-    expect(sectors.at({ x: 0, y: 0 })).toBe(2);
-    expect(sectors.at({ x: 1, y: 1 })).not.toBe(2);
-    // Una casilla con frontera al sur y al este: las dos lineas se paran en la esquina que comparten.
-    const tiles = borders.filter((border) => border.side === 'south').map((border) => border.pos);
-    const corner = tiles.find((pos) => bordersAt(borders, pos).some((border) => border.side === 'east'))!;
-    expect(corner).toBeDefined();
-    const sideOf = (side: string) => bordersAt(borders, corner).find((border) => border.side === side)!;
-    expect(sideOf('south').ends[1]).toBe('outer');
-    expect(sideOf('east').ends[1]).toBe('outer');
-    // Y alguna se alarga en una esquina hacia dentro.
-    expect(borders.some((border) => border.ends.includes('inner'))).toBe(true);
+    const key = (side: 'own' | 'enemy') => sectorsKey(sectorView(s, () => side));
+    expect(key('own')).toBe(key('own'));
+    expect(key('own')).not.toBe(key('enemy'));
+    expect(sectorsKey(null)).toBe('');
   });
 });
