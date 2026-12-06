@@ -95,6 +95,15 @@ describe('la escena de combate: sus pasos', () => {
     expect([answer!.rise, answer!.missesInAir]).toEqual([HALF_VIEWS.sky.altitude, true]);
   });
 
+  it('el golpe suena con los disparos, al llegar cada bala que se oye, y no despues de toda la andanada', () => {
+    expect(volleys.map((volley) => volley.landingSound)).toEqual(SCRIPT.blows.map((blow) => blow.hitSound));
+    const missed = battleSteps(
+      { ...SCRIPT, blows: [{ ...blowOf('left', 100, 100), hitSound: 'shot_miss' }] },
+      { left: TANK, right: SOLDIER },
+    );
+    expect(missed.find((step): step is BattleStepOf<'volley'> => step.kind === 'volley')!.landingSound).toBe('shot_miss');
+  });
+
   it('con ametralladora, rafagas: tres balas por boca', () => {
     const strafing = battleSteps({ ...SCRIPT, left: fighterOf('Car', 100) }, { left: SOLDIER, right: SOLDIER });
     const volley = strafing.find((step): step is BattleStepOf<'volley'> => step.kind === 'volley');
