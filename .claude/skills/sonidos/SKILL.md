@@ -77,6 +77,8 @@ npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano
   pico), tonal donde debe (bocinas, voces, llamadas: autocorrelacion alta y tono estable), las rafagas
   que pide el texto (la rana croa dos veces) y el tono de cada uno frente a los suyos (el camion mas
   grave que el jeep).
+- Las caidas: el soldado de juguete que se vuelca ("plastic toy soldier knocked over") no gusto; si "a short
+  pained cry, then a heavy thud", aunque el estilo de efectos diga "no voices" (el quejido sale igual).
 - Voces: "squeaky high-pitched" salia de pito y no gusto; un balbuceo "warm mid-pitched" sale mas tonal
   (unos 350 Hz). Por walkie-talkie sale apagado y con el tono inestable: solo para el piloto. Lo que
   dura mas de lo pedido se corta con el fundido: pedir la duracion que de verdad tiene la frase.
