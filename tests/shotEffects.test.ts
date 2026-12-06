@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Impact } from '../src/view3d/systems/battle/battleFire';
-import { landingEffects, muzzleEffects, volleyEffects, type ShotEffect } from '../src/view3d/systems/battle/shotEffects';
+import { landingEffects, muzzleEffects, type ShotEffect } from '../src/view3d/systems/battle/shotEffects';
+import { volleyMoments } from '../src/view3d/systems/battle/shotMoments';
 import { WEAPONS } from '../src/view3d/systems/battle/weapons';
 
 const kindsOf = (effects: readonly ShotEffect[]): string[] =>
@@ -38,9 +39,10 @@ describe('lo que se ve de cada disparo', () => {
     }
   });
 
-  it('una andanada trae lo de la boca y lo de cada forma de acabar', () => {
-    const effects = volleyEffects(WEAPONS.mortar, false);
-    expect(effects.muzzle).toEqual(muzzleEffects(WEAPONS.mortar.look));
-    expect(effects.landing.critical).toEqual(landingEffects(WEAPONS.mortar.arrival, 'critical', false));
+  it('una andanada trae lo de la boca y lo de cada forma de acabar; al cruzar, nada', () => {
+    const moments = volleyMoments(WEAPONS.mortar, false, { shot: 'shot_mortar', landing: 'hit_armor' });
+    expect(moments.muzzle.effects).toEqual(muzzleEffects(WEAPONS.mortar.look));
+    expect(moments.crossing.effects).toEqual([]);
+    expect(moments.landing.critical.effects).toEqual(landingEffects(WEAPONS.mortar.arrival, 'critical', false));
   });
 });
