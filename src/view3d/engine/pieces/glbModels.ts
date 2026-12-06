@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { asset } from '../../../assets';
 import { isFriendly, type OwnerSide } from '../../../ui/sides';
 import { toonTextured } from '../core/toon';
+import { crossedCues, cuesOf, type ClipCues } from './animationCues';
 
 /** Las animaciones que sabe pedir el juego; un modelo puede no tener alguna. */
 export type UnitClip = 'idle' | 'drive' | 'fire';
@@ -50,8 +51,17 @@ export interface GlbUnit {
   /** Las animaciones que trae el modelo (sus nombres, con lo que duran en segundos). */
   clips: readonly { name: string; seconds: number }[];
   play(clip: UnitClip): void;
-  update(seconds: number): void;
+  /** Avanza la animacion y da las señales por las que ha pasado al hacerlo (animationCues.ts; casi siempre ninguna). */
+  update(seconds: number): readonly PassedCue[];
 }
+
+/** Una señal por la que ha pasado una copia animada, con el clip en el que esta. */
+export interface PassedCue {
+  readonly clip: string;
+  readonly cue: string;
+}
+
+const NONE_PASSED: readonly PassedCue[] = [];
 
 const modelUrl = (file: string): string => asset(`assets/models/${file}.glb`);
 
@@ -165,7 +175,7 @@ export class GlbLibrary {
   /** Una copia del edificio de ese tipo para ese lado, con su animacion de reposo si la tiene (null si el tipo no tiene GLB). */
   building(buildingType: string, side: OwnerSide): GlbUnit | null {
     const model = this.models.get(buildingFile(buildingType, buildingSideOf(side)));
-    return model ? animatedCopy(model) : null;
+    return model ? animatedCopy(model, cuesOf(buildingType)) : null;
   }
 
   /** Las mallas de un modelo fijo (vacio si no esta cargado). */
@@ -185,7 +195,7 @@ export class GlbLibrary {
   /** Una copia animada del modelo de ese tipo para ese lado (null si el tipo no tiene GLB). */
   unit(unitType: string, side: OwnerSide): GlbUnit | null {
     const model = this.models.get(unitFile(unitType, isFriendly(side) ? 'friendly' : 'enemy'));
-    return model ? animatedCopy(model) : null;
+    return model ? animatedCopy(model, cuesOf(unitType)) : null;
   }
 
   /** Una copia de un modelo fijo (rutas dentro de assets/models), sin animar y con sus materiales (null si no esta cargado). */
@@ -203,7 +213,7 @@ function facingFront(copy: THREE.Object3D): THREE.Group {
   return object;
 }
 
-function animatedCopy(model: LoadedModel): GlbUnit {
+function animatedCopy(model: LoadedModel, cues: ClipCues): GlbUnit {
   const copy = model.scene.clone();
   ownMaterials(copy);
   const object = facingFront(copy);
@@ -222,7 +232,27 @@ function animatedCopy(model: LoadedModel): GlbUnit {
   play('idle');
   startOutOfStep(actions.get('idle'));
   const clips = model.clips.map((clip) => ({ name: clip.name, seconds: clip.duration }));
-  return { object, clips, play, update: (seconds) => mixer.update(seconds) };
+  const update = (seconds: number): readonly PassedCue[] => {
+    const before = current;
+    const from = before ? phaseOf(before) : 0;
+    mixer.update(seconds);
+    // Si al avanzar ha cambiado de clip (el disparo acaba y vuelve al reposo), no ha pasado por nada.
+    if (!before || current !== before) return NONE_PASSED;
+    return passedCues(before, from, cues);
+  };
+  return { object, clips, play, update };
+}
+
+/** Por donde va una animacion, de 0 a 1 de su vuelta. */
+const phaseOf = (action: THREE.AnimationAction): number => action.time / action.getClip().duration;
+
+/** Las señales de `cues` por las que ha pasado `action` desde la fase `from`. */
+function passedCues(action: THREE.AnimationAction, from: number, cues: ClipCues): readonly PassedCue[] {
+  const clip = action.getClip().name;
+  const marks = cues[clip];
+  if (!marks) return NONE_PASSED;
+  const passed = crossedCues(from, phaseOf(action), marks);
+  return passed.length === 0 ? NONE_PASSED : passed.map((cue) => ({ clip, cue }));
 }
 
 /** Cada copia empieza su reposo en otro momento y lo lleva a su ritmo: que no se mezan todas a la vez. */

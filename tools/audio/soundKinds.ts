@@ -129,5 +129,15 @@ export function promptFor(spec: SoundSpec): string {
   return `${spec.prompt}. ${KINDS[spec.kind].style}. Length: ${lengthSeconds} seconds`;
 }
 
+/** Lo que se puede rehacer con ACE-Step (`rehacer`): la musica, que es lo que deja oir el ruido de Stable Audio. */
+export const isRemakeable = (spec: SoundSpec): boolean => KINDS[spec.kind].folder === 'music';
+
+const LENGTH_SUFFIX = /\.?\s*Length: \d+ seconds$/;
+/**
+ * Las etiquetas para ACE-Step al rehacer una pista: el mismo texto con el que se genero (sin la duracion,
+ * que ACE-Step recibe aparte), que es instrumental y que suene limpio.
+ */
+export const remakeTagsFor = (prompt: string): string => `instrumental, ${prompt.replace(LENGTH_SUFFIX, '')}, clean studio mix`;
+
 /** Lo que se genera (ComfyUI no baja de un segundo). */
 export const generatedSecondsFor = (spec: SoundSpec): number => Math.max(1, spec.seconds + KINDS[spec.kind].extraSeconds);

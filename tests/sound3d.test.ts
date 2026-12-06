@@ -10,6 +10,8 @@ import {
 } from '../src/audio/ambientNames';
 import { SOUND_FALLBACKS, hasSound, resolveSound } from '../src/audio/soundNames';
 import type { Point3 } from '../src/view3d/ports/camera';
+import { crossedCues, cuesOf } from '../src/view3d/engine/pieces/animationCues';
+import type { AnimationCue } from '../src/view3d/ports/animationCues';
 import type { AnimalMoment } from '../src/view3d/ports/life';
 import type { EffectStage, PieceStage, Spot } from '../src/view3d/ports/stage';
 import { feet, sound } from '../src/view3d/systems/events/steps';
@@ -25,6 +27,8 @@ import {
 import { AmbiencePlayer } from '../src/view3d/systems/sound/ambiencePlayer';
 import { AnimalCalls, callVolumeOf, type Hearing } from '../src/view3d/systems/sound/animalCalls';
 import { ambienceZoomLevel, animalZoomLevel, CameraListener, zoomLevel } from '../src/view3d/systems/sound/listener';
+import { cueSoundOf } from '../src/view3d/systems/sound/animationCueSounds';
+import { closenessOf, groundDistance } from '../src/view3d/systems/sound/hearing';
 import { CATALOG } from '../tools/audio/catalog';
 import { blankState } from './helpers';
 
@@ -151,6 +155,59 @@ describe('ambiente por zonas', () => {
     s.buildings.push({ type: 'Factory', x: 20, y: 9, owner: null } as (typeof s.buildings)[number]);
     const factory = ambientEmitters(s).find((emitter) => emitter.sound === 'amb_factory');
     expect(factory?.at).toEqual({ x: 20, y: 9 });
+  });
+
+  it('el pozo de petroleo no es un bucle: su golpe va con su animacion', () => {
+    const s = blankState();
+    s.buildings.push({ type: 'Oil', x: 20, y: 9, owner: null } as (typeof s.buildings)[number]);
+    expect(ambientEmitters(s)).toEqual(ambientEmitters(blankState()));
+  });
+});
+
+describe('las señales de las animaciones', () => {
+  const pump: AnimationCue = { model: 'Oil', clip: 'idle', cue: 'stroke_top', at: { x: 10, y: 0, z: 10 } };
+
+  it('el balancin del pozo golpea arriba y abajo: cada señal, al pasar su reposo por ella', () => {
+    const marks = cuesOf('Oil').idle!;
+    expect(marks.map((mark) => mark.cue)).toEqual(['stroke_top', 'stroke_bottom']);
+    expect(crossedCues(0.2, 0.26, marks)).toEqual(['stroke_top']);
+    expect(crossedCues(0.26, 0.3, marks)).toEqual([]);
+    expect(crossedCues(0.2, 0.2, marks)).toEqual([]);
+    expect(crossedCues(0.7, 0.8, marks)).toEqual(['stroke_bottom']);
+    expect(crossedCues(0.2, 0.8, marks)).toEqual(['stroke_top', 'stroke_bottom']);
+    expect(cuesOf('City')).toEqual({});
+  });
+
+  it('al dar la vuelta (de 0,98 a 0,02) cuenta lo que hay al final y al principio', () => {
+    const marks = [
+      { cue: 'end', at: 0.99 },
+      { cue: 'start', at: 0.01 },
+      { cue: 'middle', at: 0.5 },
+    ];
+    expect(crossedCues(0.98, 0.02, marks)).toEqual(['end', 'start']);
+  });
+
+  it('suenan los golpes del pozo, mas flojos cuanto mas lejos y al alejar la camara; lejos, nada', () => {
+    const near = cueSoundOf(pump, point(10, 11), 1);
+    const far = cueSoundOf(pump, point(10, 16), 1);
+    expect(near?.sound).toBe('machine_oil_pump');
+    expect(cueSoundOf({ ...pump, cue: 'stroke_bottom' }, point(10, 11), 1)?.sound).toBe('machine_oil_pump');
+    expect(far!.tone.volume).toBeLessThan(near!.tone.volume);
+    expect(cueSoundOf(pump, point(10, 11), 0.5)!.tone.volume).toBeCloseTo(near!.tone.volume / 2);
+    expect(cueSoundOf(pump, point(10, 40), 1)).toBeNull();
+    expect(cueSoundOf(pump, point(10, 11), 0)).toBeNull();
+    expect(cueSoundOf({ ...pump, model: 'City' }, point(10, 11), 1)).toBeNull();
+    expect(cueSoundOf({ ...pump, cue: 'other' }, point(10, 11), 1)).toBeNull();
+  });
+});
+
+describe('lo que se oye cerca', () => {
+  it('se mide por el suelo, y la cercania va de 1 pegado a 0 en el borde y fuera', () => {
+    expect(groundDistance({ x: 0, y: 5, z: 0 }, { x: 3, y: 0, z: 4 })).toBe(5);
+    expect(closenessOf(0, 10)).toBe(1);
+    expect(closenessOf(5, 10)).toBe(0.5);
+    expect(closenessOf(10, 10)).toBe(0);
+    expect(closenessOf(20, 10)).toBe(0);
   });
 });
 
@@ -328,6 +385,16 @@ describe('el ambiente de la partida', () => {
     player.setCameraDistance(6);
     player.animal(frog);
     expect(heard).toEqual(['animal_frog']);
+  });
+
+  it('cada golpe del pozo suena desde el pozo, en ese momento', () => {
+    const { player, heard, thunders } = playerWith(new FakeLoops());
+    player.load(blankState());
+    player.update(1, point(10, 10));
+    const pump: AnimationCue = { model: 'Oil', clip: 'idle', cue: 'stroke_bottom', at: { x: 11, y: 0, z: 10 } };
+    player.animationCue(pump);
+    expect(heard).toEqual(['machine_oil_pump']);
+    expect(thunders).toEqual([pump.at]);
   });
 
   it('cada relampago trae su trueno, despues', () => {

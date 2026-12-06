@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BattleBlow, BattleFighter, BattleScript, FighterSounds } from '../src/view3d/ports/battle';
-import type { FigureShape } from '../src/view3d/systems/battle/battleFire';
+import type { SoundName } from '../src/audio/sounds';
+import type { FigureShape, Shot } from '../src/view3d/systems/battle/battleFire';
 import { figuresOf } from '../src/view3d/systems/battle/battleScript';
 import { HALF_VIEWS } from '../src/view3d/systems/battle/battleShots';
 import { battleSteps, type BattleStepOf } from '../src/view3d/systems/battle/battleTimeline';
 import { HalfCamera } from '../src/view3d/systems/battle/halfCamera';
+import { soundOf, type BulletMoment, type ShotMoment, type VolleyMoments } from '../src/view3d/systems/battle/shotMoments';
 import { WEAPONS } from '../src/view3d/systems/battle/weapons';
 
 const TANK: FigureShape = {
@@ -53,6 +55,20 @@ const STEPS = battleSteps(SCRIPT, { left: TANK, right: SOLDIER });
 const volleys = STEPS.filter((step): step is BattleStepOf<'volley'> => step.kind === 'volley');
 const reactions = STEPS.filter((step): step is BattleStepOf<'react'> => step.kind === 'react');
 
+const volleysOf = (script: BattleScript, shapes = { left: TANK, right: SOLDIER }): BattleStepOf<'volley'>[] =>
+  battleSteps(script, shapes).filter((step): step is BattleStepOf<'volley'> => step.kind === 'volley');
+
+/** Cada momento de una bala de ese disparo, como lo busca el motor (al llegar, segun como acaba). */
+const MOMENT_OF: Readonly<Record<BulletMoment, (moments: VolleyMoments, shot: Shot) => ShotMoment>> = {
+  muzzle: (moments) => moments.muzzle,
+  crossing: (moments) => moments.crossing,
+  landing: (moments, shot) => moments.landing[shot.impact],
+};
+
+/** Lo que suena en ese momento a lo largo de toda la andanada, una vez por cada bala que se oye. */
+const heardAt = (volley: BattleStepOf<'volley'>, moment: BulletMoment): SoundName[] =>
+  volley.shots.flatMap((shot) => shot.bullets.flatMap((_, bullet) => soundOf(MOMENT_OF[moment](volley.moments, shot), shot, bullet) ?? []));
+
 describe('la escena de combate: sus pasos', () => {
   it('se abre, cada golpe (se adelanta la camara de quien dispara, disparos, vuelve, llega, reaccionan), y se cierra', () => {
     expect(STEPS.map((step) => step.kind)).toEqual([
@@ -95,13 +111,42 @@ describe('la escena de combate: sus pasos', () => {
     expect([answer!.rise, answer!.missesInAir]).toEqual([HALF_VIEWS.sky.altitude, true]);
   });
 
-  it('el golpe suena con los disparos, al llegar cada bala que se oye, y no despues de toda la andanada', () => {
-    expect(volleys.map((volley) => volley.landingSound)).toEqual(SCRIPT.blows.map((blow) => blow.hitSound));
-    const missed = battleSteps(
-      { ...SCRIPT, blows: [{ ...blowOf('left', 100, 100), hitSound: 'shot_miss' }] },
-      { left: TANK, right: SOLDIER },
+  it('en cada momento de la bala suena lo suyo: el disparo al salir y el golpe al llegar (un cañon no silba al cruzar)', () => {
+    const [cannon, rifle] = volleys;
+    expect(heardAt(cannon!, 'muzzle')).toEqual(['shot_rifle', 'shot_rifle']);
+    expect(heardAt(cannon!, 'crossing')).toEqual([]);
+    expect(heardAt(cannon!, 'landing')).toEqual(['hit_infantry']);
+    expect(heardAt(rifle!, 'landing')).toEqual(['hit_infantry']);
+  });
+
+  it('lo que cae desde arriba silba al cruzar, una vez por disparo que se oye (aunque suelte dos)', () => {
+    const [drop] = volleysOf({ ...SCRIPT, left: fighterOf('Bomber', 100) });
+    expect(heardAt(drop!, 'muzzle')).toHaveLength(TANK.muzzles.length);
+    expect(heardAt(drop!, 'crossing')).toEqual([WEAPONS.bomb.incoming]);
+  });
+
+  it('si falla, al llegar suena el fallo (lo que diga el guion), tambien una sola vez', () => {
+    const [missed] = volleysOf({ ...SCRIPT, blows: [{ ...blowOf('left', 100, 100), hitSound: 'shot_miss' }] });
+    expect(missed!.shots.every((shot) => shot.impact === 'miss')).toBe(true);
+    expect(heardAt(missed!, 'landing')).toEqual(['shot_miss']);
+  });
+
+  it('con rafagas, al salir suena cada bala (ra-ta-ta por boca), pero el golpe, una vez por disparo que se oye', () => {
+    const [strafing] = volleysOf({ ...SCRIPT, left: fighterOf('Car', 100) }, { left: TANK, right: SOLDIER });
+    const bullets = TANK.muzzles.length * WEAPONS.machineGun.burst;
+    expect(strafing!.shots[0]!.bullets).toHaveLength(bullets);
+    expect(heardAt(strafing!, 'muzzle')).toHaveLength(bullets);
+    expect(heardAt(strafing!, 'landing')).toEqual(['hit_infantry']);
+  });
+
+  it('con varias rondas, el golpe suena una vez por ronda, como el disparo de su primera figura', () => {
+    const [rounds] = volleysOf(
+      { ...SCRIPT, left: fighterOf('Soldier', 20), blows: [blowOf('left', 100, 40)] },
+      { left: SOLDIER, right: SOLDIER },
     );
-    expect(missed.find((step): step is BattleStepOf<'volley'> => step.kind === 'volley')!.landingSound).toBe('shot_miss');
+    expect(new Set(rounds!.shots.map((shot) => shot.round)).size).toBe(3);
+    expect(heardAt(rounds!, 'muzzle')).toHaveLength(3);
+    expect(heardAt(rounds!, 'landing')).toEqual(['hit_infantry', 'hit_infantry', 'hit_infantry']);
   });
 
   it('con ametralladora, rafagas: tres balas por boca', () => {

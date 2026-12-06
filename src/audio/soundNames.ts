@@ -71,6 +71,7 @@ export const SOUND_FALLBACKS = {
   bounty: 'income',
   heal: null,
   supply: null,
+  machine_oil_pump: null,
   // Sucesos de la partida
   load: null,
   unload: 'load',

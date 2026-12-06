@@ -13,7 +13,10 @@ Pasos: 1) qué sonidos hacen falta (este documento), 2) qué modelo local, 3) el
   la herramienta de IA). Suenan con Web Audio (`sfx.ts`);
   quién decide qué suena está en `src/view3d/systems/sound/soundCues.ts`.
 - **Música**: dos pistas originales de 2013, `menu` y `game` (`public/assets/music/*.ogg|mp3`), con
-  `<audio>` (`music.ts`). Solo admite esas dos (`MusicTrack`).
+  `<audio>` (`music.ts`). El menú y la partida tienen cada uno una lista que rota (`musicPlaylists.ts`):
+  al acabar una pista va la siguiente, y solo entran las que hay (`musicList.ts`, lo escribe `elegir`).
+  Qué lista es la de cada una lo dice su nombre: `menu*` al menú, `game*` a la partida, y `game_<tema>`
+  (id de themes.json en minúsculas) suena primero en las partidas de su tema.
 - **Ambientes**: ninguno.
 
 ## 1. Lo que hace falta
@@ -93,12 +96,14 @@ Necesitan un canal nuevo (como la música: un bucle a la vez por capa, con fundi
 
 ### Música
 
-Las dos pistas de 2013 se quedan. Lo nuevo amplía `MusicTrack`.
+Las dos pistas de 2013 se quedan. Una pista nueva es solo catálogo + `npm run sonidos -- elegir`: entra en
+su lista por el prefijo del nombre, sin tocar código (`MusicTrack` es la lista que genera `elegir`).
 
 | id | Qué | Prioridad |
 | --- | --- | --- |
 | `victory` / `defeat` (jingles) | 5–10 s, más musicales que los efectos de hoy | B |
 | `game_<tema>` | Una pista de batalla por tema (5), para no oír siempre la misma | B |
+| `menu_camp`, `menu_parade` | Más pistas de menú, que rotan con la de 2013 | B |
 | `briefing` | Pantalla de misión de la campaña | C |
 | `enemy_turn` | Variación más tensa mientras juega el rival | C |
 
@@ -129,8 +134,9 @@ Descargados (21-11-2026) en `~/ComfyUI-Shared/models`:
 - **Stable Audio 3 Small SFX** (2,3 GB) tambien se bajo, pero **no vale**: con esta version de ComfyUI
   en Mac solo da ruido, con cualquier muestreador. Se puede borrar
   (`~/ComfyUI-Shared/models/checkpoints/stable_audio_3_small_sfx.safetensors`).
-- Si la musica de Stable Audio no convence: **ACE-Step 1.5** (licencia MIT; la XL turbo, unos 19 GB
-  con sus codificadores), tambien con nodos de serie en ComfyUI.
+- La musica de Stable Audio lleva un fondo de ruido que suena a agua: se genera con el y se rehace
+  con **ACE-Step 1.5** (licencia MIT; la turbo con sus codificadores, unos 9,3 GB; nodos de serie en
+  ComfyUI): `npm run sonidos -- rehacer <id> <n>` (skill `sonidos`, "Lo aprendido del modelo").
 - El codificador Qwen 3.5 2B (4,2 GB) que usa la plantilla de ComfyUI para "mejorar" el texto no hace
   falta: los textos van escritos en el catalogo.
 
