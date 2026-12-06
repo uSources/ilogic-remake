@@ -4,14 +4,17 @@
  * oye sigue a lo lejos que este la camara (`setCameraDistance`): el fondo y los emisores, con la camara
  * baja; lo de animales (sus ambientes y lo que dicen al moverse, `animal` y animalCalls.ts), solo al
  * acercarla; el clima, siempre. Con mal tiempo los animales se callan: bajan sus ambientes (pajaros,
- * grillos, ranas) y no dicen nada al moverse. Los truenos suenan con cada relampago, lejos y algo despues. No
- * sabe de Web Audio: pide los bucles a un `LoopPort`.
+ * grillos, ranas) y no dicen nada al moverse. Lo que suena con una animacion (el golpe del pozo de
+ * petroleo: `animationCue`, animationCueSounds.ts) va con cada señal por la que se la ve pasar. Los
+ * truenos suenan con cada relampago, lejos y algo despues. No sabe de Web Audio: pide los bucles a un
+ * `LoopPort`.
  */
 import type { AmbientName, LoopHandle, LoopPort } from '../../../audio/ambientNames';
 import type { SoundName, SoundTone } from '../../../audio/sounds';
 import type { GameState } from '../../../core/model';
 import type { Point3 } from '../../ports/camera';
 import type { AnimalMoment } from '../../ports/life';
+import type { AnimationCue } from '../../ports/animationCues';
 import {
   ambientEmitters,
   ambientVolumeOf,
@@ -24,6 +27,7 @@ import {
   type AmbientEmitter,
 } from './ambience';
 import { AnimalCalls } from './animalCalls';
+import { cueSoundOf } from './animationCueSounds';
 import { ambienceZoomLevel, animalZoomLevel } from './listener';
 
 /** Lo que el reproductor pide fuera: bucles, un efecto con sitio, esperar y el azar. */
@@ -134,6 +138,12 @@ export class AmbiencePlayer {
     const hearing = { listener: this.listener, zoomLevel: this.zoom.animals, weather: this.weatherKind };
     const call = this.calls.callOf(moment, hearing, this.clock);
     if (call) this.host.playAt(call.sound, moment.at, call.tone);
+  }
+
+  /** Una animacion ha pasado por una de sus señales (el pozo de petroleo, arriba): lo que suene, desde donde esta (si se oye). */
+  animationCue(cue: AnimationCue): void {
+    const heard = cueSoundOf(cue, this.listener, this.zoom.ambience);
+    if (heard) this.host.playAt(heard.sound, cue.at, heard.tone);
   }
 
   /** El fondo y los emisores que suenan, al volumen de ahora (con el zoom y el clima de ahora). */

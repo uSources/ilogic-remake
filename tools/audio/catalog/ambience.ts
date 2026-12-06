@@ -14,7 +14,6 @@ const ZONES: SoundSpec[] = [
   zone('amb_snowfield', 'A soft cold breeze blowing over an open plain: smooth airy wind, steady and gentle'),
   zone('amb_marsh', 'A marsh nearby: frogs croaking, insects buzzing and mud bubbling in still water'),
   zone('amb_factory', 'A small factory working: steady machinery hum, rhythmic metal stamping and hissing steam'),
-  zone('amb_oil_pump', 'An oil pumpjack working: the slow rhythmic creak and clank of the pump over a low motor hum'),
 ];
 
 const THEME_BEDS: SoundSpec[] = [
