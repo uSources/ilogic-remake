@@ -132,8 +132,9 @@ Descargados (21-11-2026) en `~/ComfyUI-Shared/models`:
 - **Stable Audio 3 Small SFX** (2,3 GB) tambien se bajo, pero **no vale**: con esta version de ComfyUI
   en Mac solo da ruido, con cualquier muestreador. Se puede borrar
   (`~/ComfyUI-Shared/models/checkpoints/stable_audio_3_small_sfx.safetensors`).
-- Si la musica de Stable Audio no convence: **ACE-Step 1.5** (licencia MIT; la XL turbo, unos 19 GB
-  con sus codificadores), tambien con nodos de serie en ComfyUI.
+- La musica de Stable Audio lleva un fondo de ruido que suena a agua: se genera con el y se rehace
+  con **ACE-Step 1.5** (licencia MIT; la turbo con sus codificadores, unos 9,3 GB; nodos de serie en
+  ComfyUI): `npm run sonidos -- rehacer <id> <n>` (skill `sonidos`, "Lo aprendido del modelo").
 - El codificador Qwen 3.5 2B (4,2 GB) que usa la plantilla de ComfyUI para "mejorar" el texto no hace
   falta: los textos van escritos en el catalogo.
 

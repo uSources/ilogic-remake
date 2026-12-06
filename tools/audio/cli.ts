@@ -1,12 +1,14 @@
 /**
- * Sonidos con IA local: Stable Audio 3 Medium en ComfyUI (docs/PLAN-SONIDO.md). ComfyUI tiene que estar
- * abierto y con el modelo en su carpeta models/.
+ * Sonidos con IA local: Stable Audio 3 Medium en ComfyUI (docs/PLAN-SONIDO.md), y ACE-Step 1.5 para
+ * rehacer la musica limpia. ComfyUI tiene que estar abierto y con los modelos en su carpeta models/.
  *
  *   npm run sonidos -- lista                          el catalogo (tools/audio/catalog/) y sus candidatos
  *   npm run sonidos -- generar shot_flak,amb_sea      4 candidatos de cada uno en tools/audio/out/
  *   npm run sonidos -- generar shot_flak --tandas 3   12 candidatos (4 por tanda)
  *   npm run sonidos -- escuchar                       abre en el navegador la pagina para oirlos y compararlos
  *   npm run sonidos -- oir shot_flak 2,5              los suena aqui mismo, uno detras de otro (sin numeros, todos)
+ *   npm run sonidos -- rehacer game_plains 2,4        la musica: esos candidatos, vueltos a tocar con ACE-Step
+ *                                                     (sin el ruido de fondo), como candidatos nuevos
  *   npm run sonidos -- elegir shot_flak 2,5,7         esos candidatos pasan al juego (public/assets/...)
  *   npm run sonidos -- grafo shot_flak                el grafo para abrirlo a mano en ComfyUI
  *
@@ -33,10 +35,10 @@ import {
 } from './candidates';
 import { CATALOG, soundSpec, type SoundSpec } from './catalog';
 import { download, runGraph, upload, type ComfyFile } from './comfyClient';
-import { encodingGraph, generationGraph, withNumberedNodes } from './comfyGraphs';
+import { encodingGraph, generationGraph, remakeGraph, withNumberedNodes } from './comfyGraphs';
 import { serveFolder } from './listeningServer';
 import { writeMusicList } from './musicList.mjs';
-import { generatedSecondsFor, isEffect, KINDS, promptFor } from './soundKinds';
+import { generatedSecondsFor, isEffect, isRemakeable, KINDS, promptFor, remakeTagsFor } from './soundKinds';
 import { secondsOf } from './shaping';
 import { SFX_FOLDER, writeSoundList } from './soundList.mjs';
 import { decodeToWav, readWav, writeWav } from './wavFile';
@@ -114,6 +116,43 @@ async function generate(idsText: string | undefined): Promise<void> {
   }
   writeAuditionPage();
   console.log('Para oirlos: npm run sonidos -- escuchar (o, aqui mismo, npm run sonidos -- oir <sonido>)');
+}
+
+// --- rehacer -------------------------------------------------------------------------------------------
+
+/** Vuelve a tocar el candidato `number` con ACE-Step, desde lo que dio el modelo tal cual, y lo guarda como candidato nuevo. */
+async function remakeCandidate(spec: SoundSpec, number: number, workFolder: string): Promise<number> {
+  const source = candidate(spec.id, number);
+  const input = await upload(candidateRaw(spec.id, number), `ilogic_rehacer_${spec.id}.flac`);
+  const tags = remakeTagsFor(source.prompt);
+  const rawSeconds = secondsOf(readWav(decodedRaw(spec, number, workFolder)));
+  const graph = remakeGraph({ input, tags, seconds: rawSeconds, seed: source.seed, filenamePrefix: comfyPrefix(spec, `rehecho${number}`) });
+  const [file] = await runGraph(graph);
+  if (!file) throw new Error(`ComfyUI no ha devuelto audio al rehacer ${spec.id} ${number}`);
+  const remade = nextCandidateNumber(spec.id);
+  await keepCandidate(spec, file, { seed: source.seed, batchIndex: 0, prompt: tags, remadeFrom: number }, workFolder);
+  return remade;
+}
+
+/** Lo que dio el modelo para el candidato `number`, en WAV (para saber cuanto dura). */
+function decodedRaw(spec: SoundSpec, number: number, workFolder: string): string {
+  const decoded = join(workFolder, `${spec.id}-${number}-raw.wav`);
+  decodeToWav(candidateRaw(spec.id, number), decoded, KINDS[spec.kind].decode);
+  return decoded;
+}
+
+async function remake(id: string | undefined, numbersText: string | undefined): Promise<void> {
+  const spec = soundSpec(id ?? '');
+  if (!isRemakeable(spec)) throw new Error(`${spec.id} es ${spec.kind}: solo se rehace la musica`);
+  const numbers = (numbersText ?? '').split(',').filter(Boolean).map(Number);
+  if (!numbers.length) throw new Error(`Falta que candidatos (rehacer ${spec.id} 2)`);
+  const workFolder = mkdtempSync(join(tmpdir(), 'ilogic-sonidos-'));
+  try {
+    for (const number of numbers) console.log(`${spec.id} ${number}: rehecho como ${await remakeCandidate(spec, number, workFolder)}`);
+  } finally {
+    rmSync(workFolder, { recursive: true, force: true });
+  }
+  writeAuditionPage();
 }
 
 // --- elegir --------------------------------------------------------------------------------------------
@@ -211,6 +250,7 @@ function writeGraph(id: string | undefined): void {
 const COMMANDS: Readonly<Record<string, (first?: string, second?: string) => Promise<void> | void>> = {
   lista: list,
   generar: generate,
+  rehacer: remake,
   escuchar: listen,
   oir: play,
   elegir: pick,

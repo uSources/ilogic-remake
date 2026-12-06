@@ -16,6 +16,8 @@ export interface Candidate {
   readonly batchIndex: number;
   readonly prompt: string;
   readonly seconds: number;
+  /** Si es otro candidato vuelto a tocar con ACE-Step (`rehacer`): su numero. */
+  readonly remadeFrom?: number;
 }
 
 export const candidateFolder = (id: string): string => join(OUT_FOLDER, id);

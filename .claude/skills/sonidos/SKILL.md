@@ -13,6 +13,9 @@ Plan y lista de lo que falta: `docs/PLAN-SONIDO.md`. Herramienta: `tools/audio/`
 - En su carpeta de modelos (`~/ComfyUI-Shared/models` en el equipo del usuario):
   `checkpoints/stable_audio_3_medium.safetensors` y `text_encoders/t5gemma_b_b_ul2.safetensors`
   (repo `Comfy-Org/stable-audio-3` de Hugging Face, sin registro). Es gratis y local.
+- Para la musica, ademas, **ACE-Step 1.5** (repo `Comfy-Org/ace_step_1.5_ComfyUI_files`, unos 9,3 GB):
+  `diffusion_models/acestep_v1.5_turbo.safetensors`, `text_encoders/qwen_0.6b_ace15.safetensors` y
+  `qwen_1.7b_ace15.safetensors`, y `vae/ace_1.5_vae.safetensors`.
 - macOS: el FLAC de ComfyUI se pasa a WAV con `afconvert` (no hay ffmpeg); el MP3 y el Opus los
   codifica el propio ComfyUI.
 
@@ -24,6 +27,7 @@ npm run sonidos -- generar shot_flak,amb_sea      # 4 candidatos de cada uno (--
 npm run sonidos -- escuchar                       # abre la pagina para oirlos (http://localhost:5180)
 npm run sonidos -- oir shot_flak 2,5              # o los suena en la terminal (afplay), sin navegador
 npm run sonidos -- elegir shot_flak 2,5,7         # efectos: tantos como variantes
+npm run sonidos -- rehacer game_plains 2          # musica: el 2, vuelto a tocar limpio con ACE-Step (candidato nuevo)
 npm run sonidos -- elegir amb_sea 3               # ambientes y musica: uno
 npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano en ComfyUI
 ```
@@ -60,6 +64,15 @@ npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano
   comprobarlo sin oir, `window.ilogic3d.recentSounds()` en la partida.
 
 ## Lo aprendido del modelo
+
+- **La musica de Stable Audio lleva un fondo de ruido** (un siseo que al usuario le suena a agua) que no
+  se va con mas pasos, ni con `cfg` y texto negativo, ni cambiando instrumentos, ni con limpiadores
+  (filtros, resta espectral: suena a lata; los Mel-Roformer y UVR "denoise" apenas lo tocan). Lo que
+  funciona: generar con Stable Audio, elegir la que guste y **rehacerla con ACE-Step 1.5** (`rehacer`):
+  parte de la pista (como img2img) con `denoise` 0,5, sin letra y sin sus codigos de audio. Se
+  reconoce la cancion (de un 35 a un 80 % de las notas, segun la pista) y queda limpia. Con 0,3 arrastra
+  el ruido; con 0,7, o con los codigos de audio, sale otra cancion (`comfyGraphs.ts`, `remakeGraph`).
+  ACE-Step desde cero tambien suena limpio, pero hace canciones con intro y final, no un bucle.
 
 - **Stable Audio 3 Medium** (9,2 GB): efectos, ambientes y musica instrumental. 8 pasos, `cfg` 1,
   `lcm`/`simple` (lo de la plantilla de ComfyUI). En el M4 Max, 4 candidatos de 1-2 s en unos 5 s y
