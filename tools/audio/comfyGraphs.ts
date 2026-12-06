@@ -71,11 +71,11 @@ export const ACE_STEP_15 = {
 } as const;
 
 /**
- * Cuanto se aparta ACE-Step de la pista que rehace (0: igual; 1: otra). Con 0,5 se reconoce la melodia
- * (unas tres cuartas partes de las notas coinciden) y ya no queda el ruido de Stable Audio; con 0,3 lo
- * arrastra y con 0,7 sale otra cancion (probado con game_plains).
+ * Cuanto se aparta ACE-Step de la pista que rehace (0: igual; 1: otra). Con 0,4 se parece mas a la
+ * original (de un 70 a un 90 % de las notas, segun la pista) y limpia el ruido de Stable Audio igual que
+ * 0,5 (que se queda en un 35-80 %); con 0,3 lo arrastra y con 0,7 sale otra cancion (probado con las 7).
  */
-const REMAKE_DENOISE = 0.5;
+export const REMAKE_DENOISE = 0.4;
 /**
  * Lo que la plantilla pide para el texto. Sin letra; sin los codigos de audio del modelo de lenguaje
  * (`generate_audio_codes`), que reinventan la forma de la cancion y se pierde la original. El tempo y la
@@ -104,6 +104,8 @@ export interface RemakeRequest {
   readonly tags: string;
   readonly seconds: number;
   readonly seed: number;
+  /** Cuanto se aparta de la pista (`REMAKE_DENOISE` si no se dice). */
+  readonly denoise?: number;
   readonly filenamePrefix: string;
 }
 
@@ -132,7 +134,7 @@ export function remakeGraph(request: RemakeRequest): ComfyGraph {
         negative: ['noPrompt', 0],
         latent_image: ['encoded', 0],
         seed: request.seed,
-        denoise: REMAKE_DENOISE,
+        denoise: request.denoise ?? REMAKE_DENOISE,
         ...ACE_SAMPLER,
       },
     },

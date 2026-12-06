@@ -27,7 +27,7 @@ npm run sonidos -- generar shot_flak,amb_sea      # 4 candidatos de cada uno (--
 npm run sonidos -- escuchar                       # abre la pagina para oirlos (http://localhost:5180)
 npm run sonidos -- oir shot_flak 2,5              # o los suena en la terminal (afplay), sin navegador
 npm run sonidos -- elegir shot_flak 2,5,7         # efectos: tantos como variantes
-npm run sonidos -- rehacer game_plains 2          # musica: el 2, vuelto a tocar limpio con ACE-Step (candidato nuevo)
+npm run sonidos -- rehacer game_plains 2          # musica: el 2, vuelto a tocar limpio con ACE-Step (o el boton de la pagina)
 npm run sonidos -- elegir amb_sea 3               # ambientes y musica: uno
 npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano en ComfyUI
 ```
@@ -69,9 +69,11 @@ npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano
   se va con mas pasos, ni con `cfg` y texto negativo, ni cambiando instrumentos, ni con limpiadores
   (filtros, resta espectral: suena a lata; los Mel-Roformer y UVR "denoise" apenas lo tocan). Lo que
   funciona: generar con Stable Audio, elegir la que guste y **rehacerla con ACE-Step 1.5** (`rehacer`):
-  parte de la pista (como img2img) con `denoise` 0,5, sin letra y sin sus codigos de audio. Se
-  reconoce la cancion (de un 35 a un 80 % de las notas, segun la pista) y queda limpia. Con 0,3 arrastra
-  el ruido; con 0,7, o con los codigos de audio, sale otra cancion (`comfyGraphs.ts`, `remakeGraph`).
+  parte de la pista (como img2img) con `denoise` 0,4, sin letra y sin sus codigos de audio. Suena a la
+  misma cancion (de un 70 a un 90 % de las notas, segun la pista; con 0,5, un 35-80 %) y queda igual de
+  limpia. Con 0,3 arrastra el ruido; con 0,7, o con los codigos de audio, sale otra cancion
+  (`comfyGraphs.ts`, `remakeGraph`). `--denoise` y `--tandas` (otras semillas) para probar; en la pagina,
+  el boton "Rehacer" usa 0,4.
   ACE-Step desde cero tambien suena limpio, pero hace canciones con intro y final, no un bucle.
 
 - **Stable Audio 3 Medium** (9,2 GB): efectos, ambientes y musica instrumental. 8 pasos, `cfg` 1,

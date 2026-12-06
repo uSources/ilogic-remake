@@ -32,7 +32,8 @@ function pickControlHtml(spec: SoundSpec, number: number): string {
 const canRemake = (spec: SoundSpec, candidate: Candidate): boolean => isRemakeable(spec) && candidate.remadeFrom === undefined;
 
 function captionHtml(candidate: Candidate, isPicked: boolean): string {
-  const origin = candidate.remadeFrom === undefined ? '' : ` · ACE-Step, del ${candidate.remadeFrom}`;
+  const denoise = candidate.remakeDenoise === undefined ? '' : ` (${candidate.remakeDenoise})`;
+  const origin = candidate.remadeFrom === undefined ? '' : ` · ACE-Step, del ${candidate.remadeFrom}${denoise}`;
   const badge = isPicked ? ' <span class="picked">en el juego</span>' : '';
   return `<b>${candidate.number}</b> · ${candidate.seconds.toFixed(2)} s${origin}${badge}`;
 }

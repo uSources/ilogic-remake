@@ -37,7 +37,7 @@ import {
 } from './candidates';
 import { CATALOG, soundSpec, type SoundSpec } from './catalog';
 import { download, runGraph, upload, type ComfyFile } from './comfyClient';
-import { encodingGraph, generationGraph, remakeGraph, withNumberedNodes } from './comfyGraphs';
+import { encodingGraph, generationGraph, REMAKE_DENOISE, remakeGraph, withNumberedNodes } from './comfyGraphs';
 import { serveFolder, type ServerAction } from './listeningServer';
 import { writeMusicList } from './musicList.mjs';
 import { generatedSecondsFor, isEffect, isRemakeable, KINDS, promptFor, remakeTagsFor } from './soundKinds';
@@ -55,7 +55,7 @@ const GAME_EXTENSION: Readonly<Record<string, string>> = { '.mp3': 'mp3', '.opus
 
 const LISTENING_PORT = 5180;
 
-const args = commandLine(import.meta.url, { tandas: 'number', puerto: 'number', abrir: 'flag' });
+const args = commandLine(import.meta.url, { tandas: 'number', puerto: 'number', abrir: 'flag', denoise: 'number' });
 
 /** Lo de delante en `ilogic/<id>/...` de la carpeta output/ de ComfyUI, para encontrarlo a mano. */
 const comfyPrefix = (spec: SoundSpec, name: string): string => `ilogic/${spec.id}/${name}`;
@@ -128,16 +128,24 @@ async function generate(idsText: string | undefined): Promise<void> {
 // --- rehacer -------------------------------------------------------------------------------------------
 
 /** Vuelve a tocar el candidato `number` con ACE-Step, desde lo que dio el modelo tal cual, y lo guarda como candidato nuevo. */
-async function remakeCandidate(spec: SoundSpec, number: number, workFolder: string): Promise<number> {
+/** Como se rehace: cuanto se aparta de la pista y con que semilla (otra semilla, otra version). */
+interface RemakeSettings {
+  readonly denoise: number;
+  readonly round: number;
+}
+
+async function remakeCandidate(spec: SoundSpec, number: number, settings: RemakeSettings, workFolder: string): Promise<number> {
   const source = candidate(spec.id, number);
   const input = await upload(candidateRaw(spec.id, number), `ilogic_rehacer_${spec.id}.flac`);
   const tags = remakeTagsFor(source.prompt);
   const rawSeconds = secondsOf(readWav(decodedRaw(spec, number, workFolder)));
-  const graph = remakeGraph({ input, tags, seconds: rawSeconds, seed: source.seed, filenamePrefix: comfyPrefix(spec, `rehecho${number}`) });
-  const [file] = await runGraph(graph);
+  const seed = (source.seed + settings.round) % MAX_SEED;
+  const filenamePrefix = comfyPrefix(spec, `rehecho${number}`);
+  const [file] = await runGraph(remakeGraph({ input, tags, seconds: rawSeconds, seed, denoise: settings.denoise, filenamePrefix }));
   if (!file) throw new Error(`ComfyUI no ha devuelto audio al rehacer ${spec.id} ${number}`);
   const remade = nextCandidateNumber(spec.id);
-  await keepCandidate(spec, file, { seed: source.seed, batchIndex: 0, prompt: tags, remadeFrom: number }, workFolder);
+  const origin = { remadeFrom: number, remakeDenoise: settings.denoise };
+  await keepCandidate(spec, file, { seed, batchIndex: 0, prompt: tags, ...origin }, workFolder);
   return remade;
 }
 
@@ -149,13 +157,18 @@ function decodedRaw(spec: SoundSpec, number: number, workFolder: string): string
 }
 
 /** Rehace esos candidatos de `spec` y dice como quedan numerados. */
-async function remakeNumbers(spec: SoundSpec, numbers: readonly number[]): Promise<string> {
+async function remakeNumbers(spec: SoundSpec, numbers: readonly number[], denoise = REMAKE_DENOISE, rounds = 1): Promise<string> {
   if (!isRemakeable(spec)) throw new Error(`${spec.id} es ${spec.kind}: solo se rehace la musica`);
   if (!numbers.length) throw new Error(`Falta que candidatos (rehacer ${spec.id} 2)`);
   const workFolder = mkdtempSync(join(tmpdir(), 'ilogic-sonidos-'));
   const done: string[] = [];
   try {
-    for (const number of numbers) done.push(`${spec.id} ${number}: rehecho como ${await remakeCandidate(spec, number, workFolder)}`);
+    for (const number of numbers) {
+      for (let round = 0; round < rounds; round++) {
+        const remade = await remakeCandidate(spec, number, { denoise, round }, workFolder);
+        done.push(`${spec.id} ${number}: rehecho como ${remade} (denoise ${denoise})`);
+      }
+    }
   } finally {
     rmSync(workFolder, { recursive: true, force: true });
   }
@@ -164,7 +177,8 @@ async function remakeNumbers(spec: SoundSpec, numbers: readonly number[]): Promi
 }
 
 async function remake(id: string | undefined, numbersText: string | undefined): Promise<void> {
-  console.log(await remakeNumbers(soundSpec(id ?? ''), numbersFrom(numbersText)));
+  const denoise = args.number('denoise', REMAKE_DENOISE);
+  console.log(await remakeNumbers(soundSpec(id ?? ''), numbersFrom(numbersText), denoise, args.number('tandas', 1)));
 }
 
 // --- elegir --------------------------------------------------------------------------------------------

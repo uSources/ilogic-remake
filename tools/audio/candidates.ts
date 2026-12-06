@@ -18,6 +18,8 @@ export interface Candidate {
   readonly seconds: number;
   /** Si es otro candidato vuelto a tocar con ACE-Step (`rehacer`): su numero. */
   readonly remadeFrom?: number;
+  /** Y cuanto se aparto de el (el `denoise` de ACE-Step: menos, mas parecido). */
+  readonly remakeDenoise?: number;
 }
 
 export const candidateFolder = (id: string): string => join(OUT_FOLDER, id);
