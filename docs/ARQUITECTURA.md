@@ -1175,6 +1175,7 @@ src/view3d/
 | `ports/orders.ts`, `ports/pointer.ts` | `IntentMarks` (lo que haran las ordenes); `SelectionBoxView` (el recuadro de seleccion) |
 | `ports/stage.ts` | `PieceStage`, `EffectStage`, `PieceLookup` y los sitios (`Spot`), para los sucesos animados |
 | `ports/battle.ts` | La escena de combate: su guion (`BattleScript`: las dos unidades y los golpes), `BattleStage` (la pone el motor) y lo que el motor le pide a la interfaz y al sonido (`BattleHud`, y `BattleSounds`, que solo toca por su nombre lo que suena: lo trae el guion) |
+| `ports/life.ts`, `ports/animationCues.ts` | lo que cuenta el motor para quien quiera oirlo: lo que hacen los animalitos (`AnimalMoment`) y las señales por las que pasan las animaciones de los modelos (`AnimationCue`) |
 | `ports/camera.ts`, `ports/frame.ts` | `CameraView` (situar la camara), `CameraPose`, `Point3`; el reloj (`FrameListener`) |
 | `systems/turn/` | el turno de la persona y los de los demas paso a paso (`turnControls.ts`), con quien lleva la partida por `MatchRunner` (`matchRunner.ts`: `localRunner` en una partida de esta pantalla); quien mira y el cambio de jugador con varias personas en la misma pantalla (`hotSeat.ts`, que tapa la partida hasta que la siguiente esta lista); guardarla a mano y sola, al salir de la pagina y con el autoguardado al empezar cada turno de una persona (`saving.ts`: `saveGame`, `keepSaved`); «Acabar turno» con unidades sin mover, que las hace saltar y pide otra pulsacion (`endTurnGuard.ts`); que hace un clic con una unidad elegida (`clickIntent.ts`: ir, atacar, capturar al llegar, subir, unirse); que sale junto a lo elegido (`unitOptions.ts`: las fichas, solo lo que no es tocar el tablero, con «Atacar» y cuantos hay a tiro y «Capturar» apagado con el porque, `chipChoices`; la rueda del clic derecho, lo poco frecuente; la orden que tiene sentido en una casilla, `orderForTile`); el camino trazado, el fantasma y si el disparo va en arco (`movePreview.ts`: `arcShotOf`); hasta donde ataca, el borde rojo (`attackReach.ts`, con `attackZone` del nucleo); que se puede elegir (`selection.ts`); desde donde atacaria y a quien llega (`attackPlan.ts`: `targetsInReach`); a quien atacar tras «Atacar», con ← → y la prevision del señalado (`targetPick.ts`; el modo `target` del turno, que recibe las teclas como un `KeyPanel` con su `MenuContext`); textos e iconos de las fichas y la rueda (`menuItems.ts`; los pinta el HUD: `TileMenu.tsx`, en el bocadillo con tallo); lo que dice la lista de la compra de cada unidad: precio, si te llega, lo que falta, de que va y con cuanto te quedas (`buyItems.ts`; la pinta `BuyList.tsx`, a la derecha), y su teclado, flechas, Enter y Esc como la pausa (`buyKeys.ts`, un `KeyPanel`). Esperar es implicito: la que se mueve y ya no puede hacer nada espera sola, y dejar una que se movio tambien (`leavingMovedUnit`). `MenuView.kind`: `chips`, `radial`, `prompt` (elegir casilla o a quien atacar), `buy` o `game` (pausa); `MenuView.avoid`, lo que el bocadillo no debe tapar (los enemigos a tiro) |
 | `systems/orders/` | lo que haran las ordenes al terminar el turno: cuales enseñar (`orderIntents.ts`, con `previewStandingOrders` del nucleo) |
@@ -1267,11 +1268,16 @@ ninguno, `animalZoomLevel`, `listener.ts`) y como: flojos, y mas cuanto mas cerc
 (`callVolumeOf`: casi nada en el borde de lo que se oye), y cada vez con un tono algo distinto (un
 `SoundTone`, `src/audio/sounds.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
 con un panner que solo los pone a su lado (`PAN_ONLY`, `spatial.ts`): lo flojo por la distancia ya viene
-en su tono. Las maquinas de los edificios igual: el motor cuenta el fotograma en que
-dan su golpe (`BoardView.onMachineBeat`, un `MachineBeat` de `ports/machines.ts`; cuando, en la vuelta de
-su animacion, `engine/pieces/machineBeats.ts`: el balancin del pozo de petroleo arriba y abajo) y
-`systems/sound/machineSounds.ts` decide que suena (`machine_*`, por el canal del ambiente). Lo que va con
-una animacion se cuenta desde ella, no con un bucle ni un reloj aparte: cada copia lleva su ritmo. Ningun efecto repite la variante de la vez anterior (`variants.ts`).
+en su tono. Lo que va con una animacion se cuenta desde ella, no con un bucle ni un reloj aparte (cada
+copia lleva su ritmo): un modelo GLB animado puede tener, en cada clip, **señales** con nombre en un punto
+de su vuelta (`engine/pieces/animationCues.ts`, datos: el balancin del pozo de petroleo, `stroke_top` y
+`stroke_bottom`), la copia animada da las que cruza al avanzar (`GlbUnit.update`; al cambiar de clip,
+ninguna) y el tablero las cuenta por su puerto (`BoardView.onAnimationCue`, un `AnimationCue` de
+`ports/animationCues.ts`: modelo, clip, señal y donde). Que suena con cada una lo decide
+`systems/sound/animationCueSounds.ts` (`CUE_SOUNDS`: el pozo, `machine_oil_pump`, por el canal del
+ambiente). Un sonido nuevo con una animacion son dos entradas: la señal en el motor y su sonido en el
+sistema. Lo que se oye solo cerca del oyente (los animales, las señales) mide con `systems/sound/hearing.ts`
+(`groundDistance`, `closenessOf`). Ningun efecto repite la variante de la vez anterior (`variants.ts`).
 Los efectos se piden por nombre aunque aun no haya WAV (`src/audio/soundNames.ts`): mientras, suena
 su sustituto.
 

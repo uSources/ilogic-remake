@@ -9,15 +9,14 @@ import { MAX_LIFE } from '../../../core/data';
 import { samePos } from '../../../core/geom';
 import type { GameState, Pos, TeamId } from '../../../core/model';
 import { showLetter, showLife, showLifeDrop, showLoss, showNumber } from './badges';
-import type { GlbLibrary } from './glbModels';
+import type { GlbLibrary, GlbUnit } from './glbModels';
 import type { PuffSource } from '../fx/particles';
-import type { MachineListener } from '../../ports/machines';
+import type { CueListener } from '../../ports/animationCues';
 import { tileToWorld } from '../core/space';
 import type { TerrainView } from '../terrain/terrain';
 import { boardScene, woundedUnits, type BuildingLook, type HitLook, type UnitLook } from '../../systems/board/boardScene';
 import { chimneyOf, makeRoom, newBuildingPiece, type BuildingPiece } from './buildingPiece';
 import { growIn, startPopping } from './growIn';
-import { beatsOf, passesBeat } from './machineBeats';
 import { CAPTURE_COLOR } from './sidePaint';
 import { tint } from './tint';
 import { newUnitPiece, ROTOR_SPEED, stepAside, type UnitPiece } from './unitPiece';
@@ -42,7 +41,7 @@ export class BoardView {
   private hit: HitLook | null = null;
   /** La chapa de vida de cada unidad (la del ultimo `sync`), para volver a ella al dejar de apuntar. */
   private readonly unitLooks = new Map<number, UnitLook>();
-  private readonly machineListeners: MachineListener[] = [];
+  private readonly cueListeners: CueListener[] = [];
 
   constructor(
     private readonly s: GameState,
@@ -78,9 +77,9 @@ export class BoardView {
     return this.terrain.surfaceAt(x, z);
   }
 
-  /** Quien oye los golpes de las maquinas de los edificios (que suena: systems/sound/machineSounds.ts). */
-  onMachineBeat(listener: MachineListener): void {
-    this.machineListeners.push(listener);
+  /** Quien sigue las señales de las animaciones de las piezas (cuales: animationCues.ts; que suena: systems/sound/animationCueSounds.ts). */
+  onAnimationCue(listener: CueListener): void {
+    this.cueListeners.push(listener);
   }
 
   pieceOf(uid: number): UnitPiece | undefined {
@@ -179,26 +178,24 @@ export class BoardView {
   update(seconds: number, cameraForward: THREE.Vector3): void {
     for (const piece of this.units.values()) {
       if (piece.rotor) piece.rotor.rotation.y += ROTOR_SPEED * seconds;
-      piece.glb?.update(seconds);
+      this.animate(piece.unitType, piece.glb, piece.object, seconds);
       stepAside(piece, cameraForward, seconds);
       if (piece.popping !== null) growIn(piece, seconds);
     }
     for (const piece of this.buildings.values()) {
-      this.runMachine(piece, seconds);
+      this.animate(piece.type, piece.glb, piece.object, seconds);
       makeRoom(piece, cameraForward, seconds);
       if (piece.popping !== null) growIn(piece, seconds);
     }
   }
 
-  /** Mueve lo que se mueve del edificio y, si al hacerlo su maquina pasa por un golpe (machineBeats.ts), lo cuenta. */
-  private runMachine(piece: BuildingPiece, seconds: number): void {
-    if (!piece.glb) return;
-    const before = piece.glb.phase();
-    piece.glb.update(seconds);
-    const after = piece.glb.phase();
-    if (!beatsOf(piece.type).some((beat) => passesBeat(before, after, beat))) return;
-    const { x, y, z } = piece.object.position;
-    for (const listener of this.machineListeners) listener({ building: piece.type, at: { x, y, z } });
+  /** Avanza la animacion del modelo `model` de una pieza y cuenta las señales por las que pasa, desde donde esta `object`. */
+  private animate(model: string, glb: GlbUnit | null, object: THREE.Object3D, seconds: number): void {
+    if (!glb) return;
+    for (const { clip, cue } of glb.update(seconds)) {
+      const { x, y, z } = object.position;
+      for (const listener of this.cueListeners) listener({ model, clip, cue, at: { x, y, z } });
+    }
   }
 
   private syncBuildings(looks: readonly BuildingLook[]): void {

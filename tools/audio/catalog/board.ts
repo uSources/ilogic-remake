@@ -42,7 +42,7 @@ const BUILDINGS: SoundSpec[] = [
   effect('heal', 1, 'often', 'Gentle uplifting chime with a soft bandage rustle, small and friendly'),
   effect('supply', 1.5, 'often', 'Quick field repair of a vehicle: wrench ratchet clicks, a metal clank and a short fuel glug'),
   effect('bounty', 1, 'often', 'A cash register drawer ringing open with a bell ding and coins dropping in'),
-  // El pozo de petroleo, cada vez que su balancin llega arriba o abajo (lo cuenta el motor: ports/machines.ts).
+  // El pozo de petroleo, cada vez que su balancin llega arriba o abajo (una señal de su animacion: ports/animationCues.ts).
   // Mientras no se genere, sus WAV son golpes sueltos recortados del antiguo ambiente amb_oil_pump.
   soft(
     effect('machine_oil_pump', 0.4, 'constant', 'One single creak and metal clank of an oil pumpjack beam reaching the end of its stroke'),

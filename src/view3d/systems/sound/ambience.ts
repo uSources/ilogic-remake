@@ -36,7 +36,7 @@ const TERRAIN_AMBIENTS: Readonly<Record<string, ZoneAmbient>> = {
 };
 /**
  * Los edificios con maquinas que suenan sin parar (id de buildings.json). El pozo de petroleo no: su
- * golpe suena con su animacion (machineSounds.ts), que un bucle no iria a la vez que lo que se ve.
+ * golpe suena con su animacion (animationCueSounds.ts), que un bucle no iria a la vez que lo que se ve.
  */
 const BUILDING_AMBIENTS: Readonly<Record<string, ZoneAmbient>> = { Factory: 'amb_factory' };
 /** El fondo flojo de cada tema (id de themes.json), sin sitio. */

@@ -93,7 +93,7 @@ function randomVariant(sound: SoundId): number {
 
 /**
  * Los que van por su propio canal, por como empieza su nombre: las voces, y lo que dicen los animales y
- * los golpes de las maquinas de los edificios (el ambiente).
+ * lo que suena con las animaciones de las maquinas de los edificios (el ambiente).
  */
 const CHANNEL_PREFIXES: readonly (readonly [prefix: string, channel: Channel])[] = [
   ['voice_', 'voices'],
@@ -161,7 +161,7 @@ function tooSoon(name: SoundName, sound: SoundId, now: number): boolean {
 
 /**
  * Lo unico del ambiente que suena por aqui son los animales y las maquinas, y ya llegan flojos segun lo
- * lejos que esten (`tone`, animalCalls.ts y machineSounds.ts): el panner solo los pone a su lado, que
+ * lejos que esten (`tone`, animalCalls.ts y animationCueSounds.ts): el panner solo los pone a su lado, que
  * apagarlos otra vez seria contarlo dos veces.
  */
 const falloffOf = (channel: Output): Falloff => (channel === 'ambience' ? PAN_ONLY : EFFECT_FALLOFF);
