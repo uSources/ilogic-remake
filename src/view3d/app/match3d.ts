@@ -12,7 +12,7 @@ import type { GameState, Pos, TeamId, Unit } from '../../core/model';
 import { isOnMap, unitAt } from '../../core/rules';
 import { ui } from '../../hud/store';
 import type { GameImages } from '../../atlas';
-import { gameTrackOf, playMusic } from '../../audio/music';
+import { playMusic } from '../../audio/music';
 import type { GameAudio } from '../../audio/gameAudio';
 import { AmbiencePlayer } from '../systems/sound/ambiencePlayer';
 import { CameraListener, zoomLevel } from '../systems/sound/listener';
@@ -240,7 +240,7 @@ export function playMatch(
   // La compra en una fabrica se maneja con el teclado como la pausa: abierta, las teclas son suyas.
   const buyKeys = new BuyKeys(controls);
   const options = new OptionsPanel(
-    'game',
+    'match',
     () => publish(),
     () => publish(),
   );
@@ -393,7 +393,7 @@ export function playMatch(
   });
   scene.start();
   ui.set({ screen: 'game' });
-  playMusic(gameTrackOf(state.theme));
+  playMusic({ kind: 'match', theme: state.theme });
   // Se guarda sola: al salir de la pagina y, con el autoguardado, en cada turno. Por la red se sigue desde el servidor.
   if (!online) keepSaved(session, seat);
   online?.listen();

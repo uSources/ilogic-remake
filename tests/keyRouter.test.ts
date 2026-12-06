@@ -180,7 +180,7 @@ describe('KeyRouter con las opciones de verdad', () => {
 
   it('E cambia de pestaña sin acabar el turno, y en Controles se espera la tecla nueva', () => {
     const options = new OptionsPanel(
-      'game',
+      'match',
       () => undefined,
       () => undefined,
     );

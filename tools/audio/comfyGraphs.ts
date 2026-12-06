@@ -59,6 +59,91 @@ export function generationGraph(request: GenerationRequest): ComfyGraph {
 }
 
 /**
+ * ACE-Step 1.5, el modelo de musica (plantilla `audio_ace_step_1_5_split` de ComfyUI), en
+ * ComfyUI/models: diffusion_models/, text_encoders/ y vae/ (repo `Comfy-Org/ace_step_1.5_ComfyUI_files`
+ * de Hugging Face). Stable Audio 3 deja en la musica un fondo de ruido (un siseo que suena a agua) que
+ * no se va ni con mas pasos, ni con otro texto ni con limpiadores; ACE-Step suena limpio.
+ */
+export const ACE_STEP_15 = {
+  diffusionModel: 'acestep_v1.5_turbo.safetensors',
+  textEncoders: ['qwen_0.6b_ace15.safetensors', 'qwen_1.7b_ace15.safetensors'],
+  vae: 'ace_1.5_vae.safetensors',
+} as const;
+
+/**
+ * Cuanto se aparta ACE-Step de la pista que rehace (0: igual; 1: otra). Con 0,4 se parece mas a la
+ * original (de un 70 a un 90 % de las notas, segun la pista) y limpia el ruido de Stable Audio igual que
+ * 0,5 (que se queda en un 35-80 %); con 0,3 lo arrastra y con 0,7 sale otra cancion (probado con las 7).
+ */
+export const REMAKE_DENOISE = 0.4;
+/**
+ * Lo que la plantilla pide para el texto. Sin letra; sin los codigos de audio del modelo de lenguaje
+ * (`generate_audio_codes`), que reinventan la forma de la cancion y se pierde la original. El tempo y la
+ * tonalidad son solo una pista: manda la pista de entrada.
+ */
+const REMAKE_TEXT = {
+  lyrics: '[Instrumental]',
+  bpm: 110,
+  timesignature: '4',
+  language: 'en',
+  keyscale: 'C major',
+  generate_audio_codes: false,
+  cfg_scale: 2,
+  temperature: 0.85,
+  top_p: 0.9,
+  top_k: 0,
+  min_p: 0,
+} as const;
+const ACE_SAMPLER = { steps: 8, cfg: 1, sampler_name: 'euler', scheduler: 'simple' } as const;
+const ACE_SHIFT = 3;
+
+export interface RemakeRequest {
+  /** La pista que se rehace, ya subida a input/ de ComfyUI (`upload`). */
+  readonly input: string;
+  /** Lo que es la musica, como etiquetas separadas por comas. */
+  readonly tags: string;
+  readonly seconds: number;
+  readonly seed: number;
+  /** Cuanto se aparta de la pista (`REMAKE_DENOISE` si no se dice). */
+  readonly denoise?: number;
+  readonly filenamePrefix: string;
+}
+
+/** Vuelve a tocar una pista con ACE-Step 1.5: parte de ella (como de una imagen en img2img) y la deja limpia. */
+export function remakeGraph(request: RemakeRequest): ComfyGraph {
+  return {
+    model: { class_type: 'UNETLoader', inputs: { unet_name: ACE_STEP_15.diffusionModel, weight_dtype: 'default' } },
+    shifted: { class_type: 'ModelSamplingAuraFlow', inputs: { model: ['model', 0], shift: ACE_SHIFT } },
+    textEncoder: {
+      class_type: 'DualCLIPLoader',
+      inputs: { clip_name1: ACE_STEP_15.textEncoders[0], clip_name2: ACE_STEP_15.textEncoders[1], type: 'ace', device: 'default' },
+    },
+    vae: { class_type: 'VAELoader', inputs: { vae_name: ACE_STEP_15.vae } },
+    prompt: {
+      class_type: 'TextEncodeAceStepAudio1.5',
+      inputs: { clip: ['textEncoder', 0], tags: request.tags, seed: request.seed, duration: request.seconds, ...REMAKE_TEXT },
+    },
+    noPrompt: { class_type: 'ConditioningZeroOut', inputs: { conditioning: ['prompt', 0] } },
+    source: { class_type: 'LoadAudio', inputs: { audio: request.input } },
+    encoded: { class_type: 'VAEEncodeAudio', inputs: { audio: ['source', 0], vae: ['vae', 0] } },
+    sampler: {
+      class_type: 'KSampler',
+      inputs: {
+        model: ['shifted', 0],
+        positive: ['prompt', 0],
+        negative: ['noPrompt', 0],
+        latent_image: ['encoded', 0],
+        seed: request.seed,
+        denoise: request.denoise ?? REMAKE_DENOISE,
+        ...ACE_SAMPLER,
+      },
+    },
+    decode: { class_type: 'VAEDecodeAudio', inputs: { samples: ['sampler', 0], vae: ['vae', 0] } },
+    save: { class_type: 'SaveAudio', inputs: { audio: ['decode', 0], filename_prefix: request.filenamePrefix } },
+  };
+}
+
+/**
  * Pasa a MP3 y a Opus un audio ya subido a la carpeta input/ de ComfyUI (`input`, con su subcarpeta).
  * Opus va en un contenedor Ogg: el juego lo sirve como `.ogg`, y el MP3 queda para quien no lo toque.
  */
