@@ -43,14 +43,17 @@ npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano
   `src/audio/soundList.ts` desde los WAV de la carpeta (`tools/audio/soundList.mjs`, la misma que usa
   Ashfox: ninguna herramienta borra de la lista los de la otra); ambientes en
   `public/assets/ambient/<id>.ogg|mp3` y musica en `public/assets/music/<id>.ogg|mp3` (bucle cerrado
-  con un fundido del final sobre el principio).
+  con un fundido del final sobre el principio). Al elegir musica se rehace `src/audio/musicList.ts` (`tools/audio/musicList.mjs`)
+  con las pistas que hay: el juego solo rota entre esas.
 - **Un efecto, una herramienta**: `elegir` no pisa un efecto que hace Ashfox (`tools/art/ashfox/sounds/<id>.ashfox`).
   Para rehacerlo con IA: quitarlo de `tools/art/ashfox/models/sounds.mjs` y su `.ashfox`, y ponerlo en el catalogo.
 - **Nombres con sustituto** (`src/audio/soundNames.ts`): el juego ya pide los efectos del catalogo por su
   nombre; mientras no se elija uno, suena su sustituto (o nada) y en cuanto se elige suena el suyo, sin
   tocar codigo. Un id nuevo: al catalogo y a `SOUND_FALLBACKS`, y pedirlo donde toque (`soundCues.ts`,
   `eventSteps.ts`, `turnControls.ts`; un boton, con `data-sound`). Los ambientes van por nombre en
-  `src/audio/ambientNames.ts` (de zona, de fondo y de clima) y la musica en `MusicTrack` (`music.ts`).
+  `src/audio/ambientNames.ts` (de zona, de fondo y de clima) y la musica en `src/audio/musicPlaylists.ts`:
+  el menu rota entre las `menu*` y la partida empieza por la de su tema (`game_<tema>`) y sigue con las
+  demas de partida barajadas, la `game` de 2013 incluida. Una pista nueva: al catalogo y a su lista ahi.
 - **Sonido 3D**: lo del tablero suena desde su sitio (`docs/ARQUITECTURA.md`, "Sonido 3D"); para
   comprobarlo sin oir, `window.ilogic3d.recentSounds()` en la partida.
 

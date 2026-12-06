@@ -1,6 +1,5 @@
 import { ui, type OptionsRowVM, type OptionsTabVM } from '../hud/store';
 import { keyLabelOf } from '../hud/keyLabels';
-import type { MusicTrack } from '../audio/music';
 import { previewVolume } from '../audio/sfx';
 import { applyVolumes } from '../audio/volumeControl';
 import { LEVEL_STEP, MAX_LEVEL, VOLUME_CHANNELS, withLevel, withMuteToggled, type VolumeChannel, type Volumes } from '../audio/volumes';
@@ -141,12 +140,12 @@ export class OptionsPanel {
 
   constructor(
     /** Donde se abre: en el menu (`'menu'`) o en la partida; algunas filas solo valen en el menu. */
-    track: MusicTrack,
+    place: 'menu' | 'game',
     /** Se llama al cambiar algo (p. ej. el idioma, para repintar lo de debajo). */
     private onChange: (key: keyof Settings) => void,
     private onClose: () => void,
   ) {
-    const rows = ROWS.filter((row) => !(row.menuOnly && track === 'game'));
+    const rows = ROWS.filter((row) => !(row.menuOnly && place === 'game'));
     const entries: GroupedEntry[] = [
       ...VOLUME_CHANNELS.map((channel) => ({ group: 'optGroupVolume' as const, entry: this.volumeEntry(channel) })),
       ...rows.map((row) => ({ group: row.group, entry: this.choiceEntry(row) })),

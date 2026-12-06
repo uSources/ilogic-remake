@@ -13,7 +13,8 @@ Pasos: 1) qué sonidos hacen falta (este documento), 2) qué modelo local, 3) el
   la herramienta de IA). Suenan con Web Audio (`sfx.ts`);
   quién decide qué suena está en `src/view3d/systems/sound/soundCues.ts`.
 - **Música**: dos pistas originales de 2013, `menu` y `game` (`public/assets/music/*.ogg|mp3`), con
-  `<audio>` (`music.ts`). Solo admite esas dos (`MusicTrack`).
+  `<audio>` (`music.ts`). El menú y la partida tienen cada uno una lista que rota (`musicPlaylists.ts`):
+  al acabar una pista va la siguiente, y solo entran las que hay (`musicList.ts`, lo escribe `elegir`).
 - **Ambientes**: ninguno.
 
 ## 1. Lo que hace falta
@@ -97,6 +98,7 @@ Las dos pistas de 2013 se quedan. Lo nuevo amplía `MusicTrack`.
 | --- | --- | --- |
 | `victory` / `defeat` (jingles) | 5–10 s, más musicales que los efectos de hoy | B |
 | `game_<tema>` | Una pista de batalla por tema (5), para no oír siempre la misma | B |
+| `menu_camp`, `menu_parade` | Más pistas de menú, que rotan con la de 2013 | B |
 | `briefing` | Pantalla de misión de la campaña | C |
 | `enemy_turn` | Variación más tensa mientras juega el rival | C |
 
