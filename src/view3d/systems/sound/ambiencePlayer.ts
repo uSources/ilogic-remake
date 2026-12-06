@@ -4,7 +4,8 @@
  * oye sigue a lo lejos que este la camara (`setCameraDistance`): el fondo y los emisores, con la camara
  * baja; lo de animales (sus ambientes y lo que dicen al moverse, `animal` y animalCalls.ts), solo al
  * acercarla; el clima, siempre. Con mal tiempo los animales se callan: bajan sus ambientes (pajaros,
- * grillos, ranas) y no dicen nada al moverse. Los truenos suenan con cada relampago, lejos y algo despues. No
+ * grillos, ranas) y no dicen nada al moverse. Las maquinas de los edificios que lo cuentan (el pozo de
+ * petroleo: `machine`, machineSounds.ts) suenan con cada golpe que se les ve dar. Los truenos suenan con cada relampago, lejos y algo despues. No
  * sabe de Web Audio: pide los bucles a un `LoopPort`.
  */
 import type { AmbientName, LoopHandle, LoopPort } from '../../../audio/ambientNames';
@@ -12,6 +13,7 @@ import type { SoundName, SoundTone } from '../../../audio/sounds';
 import type { GameState } from '../../../core/model';
 import type { Point3 } from '../../ports/camera';
 import type { AnimalMoment } from '../../ports/life';
+import type { MachineBeat } from '../../ports/machines';
 import {
   ambientEmitters,
   ambientVolumeOf,
@@ -25,6 +27,7 @@ import {
 } from './ambience';
 import { AnimalCalls } from './animalCalls';
 import { ambienceZoomLevel, animalZoomLevel } from './listener';
+import { machineSoundOf } from './machineSounds';
 
 /** Lo que el reproductor pide fuera: bucles, un efecto con sitio, esperar y el azar. */
 export interface AmbienceHost {
@@ -134,6 +137,12 @@ export class AmbiencePlayer {
     const hearing = { listener: this.listener, zoomLevel: this.zoom.animals, weather: this.weatherKind };
     const call = this.calls.callOf(moment, hearing, this.clock);
     if (call) this.host.playAt(call.sound, moment.at, call.tone);
+  }
+
+  /** La maquina de un edificio ha dado su golpe (el pozo de petroleo): lo que suene, desde donde esta (si se oye). */
+  machine(beat: MachineBeat): void {
+    const heard = machineSoundOf(beat, this.listener, this.zoom.ambience);
+    if (heard) this.host.playAt(heard.sound, beat.at, heard.tone);
   }
 
   /** El fondo y los emisores que suenan, al volumen de ahora (con el zoom y el clima de ahora). */

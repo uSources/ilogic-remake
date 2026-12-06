@@ -34,8 +34,11 @@ const TERRAIN_AMBIENTS: Readonly<Record<string, ZoneAmbient>> = {
   SnowWood: 'amb_snowfield',
   Ice: 'amb_snowfield',
 };
-/** Los edificios con maquinas que se mueven (id de buildings.json). */
-const BUILDING_AMBIENTS: Readonly<Record<string, ZoneAmbient>> = { Factory: 'amb_factory', Oil: 'amb_oil_pump' };
+/**
+ * Los edificios con maquinas que suenan sin parar (id de buildings.json). El pozo de petroleo no: su
+ * golpe suena con su animacion (machineSounds.ts), que un bucle no iria a la vez que lo que se ve.
+ */
+const BUILDING_AMBIENTS: Readonly<Record<string, ZoneAmbient>> = { Factory: 'amb_factory' };
 /** El fondo flojo de cada tema (id de themes.json), sin sitio. */
 const BED_AMBIENTS: Readonly<Record<string, BedAmbient>> = {
   Plains: 'amb_plains',
@@ -103,7 +106,7 @@ const MIN_TILES = 4;
 /** Con estas casillas un emisor suena entero; con menos, en proporcion, sin bajar de `MIN_LEVEL`. */
 const FULL_TILES = 14;
 const MIN_LEVEL = 0.35;
-/** Una fabrica o un pozo suenan como estas casillas de lo suyo. */
+/** Una fabrica suena como estas casillas de lo suyo. */
 const BUILDING_TILES = 6;
 
 export const bedAmbientOf = (s: GameState): BedAmbient | null => BED_AMBIENTS[themeOf(s).id] ?? null;

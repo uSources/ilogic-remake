@@ -10,7 +10,9 @@ import {
 } from '../src/audio/ambientNames';
 import { SOUND_FALLBACKS, hasSound, resolveSound } from '../src/audio/soundNames';
 import type { Point3 } from '../src/view3d/ports/camera';
+import { beatsOf, passesBeat } from '../src/view3d/engine/pieces/machineBeats';
 import type { AnimalMoment } from '../src/view3d/ports/life';
+import type { MachineBeat } from '../src/view3d/ports/machines';
 import type { EffectStage, PieceStage, Spot } from '../src/view3d/ports/stage';
 import { feet, sound } from '../src/view3d/systems/events/steps';
 import { runSteps } from '../src/view3d/systems/events/timeline';
@@ -25,6 +27,7 @@ import {
 import { AmbiencePlayer } from '../src/view3d/systems/sound/ambiencePlayer';
 import { AnimalCalls, callVolumeOf, type Hearing } from '../src/view3d/systems/sound/animalCalls';
 import { ambienceZoomLevel, animalZoomLevel, CameraListener, zoomLevel } from '../src/view3d/systems/sound/listener';
+import { machineSoundOf } from '../src/view3d/systems/sound/machineSounds';
 import { CATALOG } from '../tools/audio/catalog';
 import { blankState } from './helpers';
 
@@ -151,6 +154,43 @@ describe('ambiente por zonas', () => {
     s.buildings.push({ type: 'Factory', x: 20, y: 9, owner: null } as (typeof s.buildings)[number]);
     const factory = ambientEmitters(s).find((emitter) => emitter.sound === 'amb_factory');
     expect(factory?.at).toEqual({ x: 20, y: 9 });
+  });
+
+  it('el pozo de petroleo no es un bucle: su golpe va con su animacion', () => {
+    const s = blankState();
+    s.buildings.push({ type: 'Oil', x: 20, y: 9, owner: null } as (typeof s.buildings)[number]);
+    expect(ambientEmitters(s)).toEqual(ambientEmitters(blankState()));
+  });
+});
+
+describe('los golpes de las maquinas', () => {
+  const pump: MachineBeat = { building: 'Oil', at: { x: 10, y: 0, z: 10 } };
+
+  it('el balancin del pozo golpea arriba y abajo: dos veces por vuelta, al pasar la animacion por ahi', () => {
+    const [top, bottom] = beatsOf('Oil');
+    expect(beatsOf('Oil')).toHaveLength(2);
+    expect(passesBeat(0.2, 0.26, top!)).toBe(true);
+    expect(passesBeat(0.26, 0.3, top!)).toBe(false);
+    expect(passesBeat(0.2, 0.2, top!)).toBe(false);
+    expect(passesBeat(0.7, 0.8, bottom!)).toBe(true);
+    expect(beatsOf('City')).toEqual([]);
+  });
+
+  it('al dar la vuelta (de 0,98 a 0,02) cuenta lo que hay al final y al principio', () => {
+    expect(passesBeat(0.98, 0.02, 0.99)).toBe(true);
+    expect(passesBeat(0.98, 0.02, 0.01)).toBe(true);
+    expect(passesBeat(0.98, 0.02, 0.5)).toBe(false);
+  });
+
+  it('suena el del pozo, mas flojo cuanto mas lejos y al alejar la camara; lejos, nada', () => {
+    const near = machineSoundOf(pump, point(10, 11), 1);
+    const far = machineSoundOf(pump, point(10, 16), 1);
+    expect(near?.sound).toBe('machine_oil_pump');
+    expect(far!.tone.volume).toBeLessThan(near!.tone.volume);
+    expect(machineSoundOf(pump, point(10, 11), 0.5)!.tone.volume).toBeCloseTo(near!.tone.volume / 2);
+    expect(machineSoundOf(pump, point(10, 40), 1)).toBeNull();
+    expect(machineSoundOf(pump, point(10, 11), 0)).toBeNull();
+    expect(machineSoundOf({ ...pump, building: 'City' }, point(10, 11), 1)).toBeNull();
   });
 });
 
@@ -328,6 +368,16 @@ describe('el ambiente de la partida', () => {
     player.setCameraDistance(6);
     player.animal(frog);
     expect(heard).toEqual(['animal_frog']);
+  });
+
+  it('cada golpe del pozo suena desde el pozo, en ese momento', () => {
+    const { player, heard, thunders } = playerWith(new FakeLoops());
+    player.load(blankState());
+    player.update(1, point(10, 10));
+    const pump: MachineBeat = { building: 'Oil', at: { x: 11, y: 0, z: 10 } };
+    player.machine(pump);
+    expect(heard).toEqual(['machine_oil_pump']);
+    expect(thunders).toEqual([pump.at]);
   });
 
   it('cada relampago trae su trueno, despues', () => {

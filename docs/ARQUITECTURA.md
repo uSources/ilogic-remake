@@ -1267,7 +1267,11 @@ ninguno, `animalZoomLevel`, `listener.ts`) y como: flojos, y mas cuanto mas cerc
 (`callVolumeOf`: casi nada en el borde de lo que se oye), y cada vez con un tono algo distinto (un
 `SoundTone`, `src/audio/sounds.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
 con un panner que solo los pone a su lado (`PAN_ONLY`, `spatial.ts`): lo flojo por la distancia ya viene
-en su tono. Ningun efecto repite la variante de la vez anterior (`variants.ts`).
+en su tono. Las maquinas de los edificios igual: el motor cuenta el fotograma en que
+dan su golpe (`BoardView.onMachineBeat`, un `MachineBeat` de `ports/machines.ts`; cuando, en la vuelta de
+su animacion, `engine/pieces/machineBeats.ts`: el balancin del pozo de petroleo arriba y abajo) y
+`systems/sound/machineSounds.ts` decide que suena (`machine_*`, por el canal del ambiente). Lo que va con
+una animacion se cuenta desde ella, no con un bucle ni un reloj aparte: cada copia lleva su ritmo. Ningun efecto repite la variante de la vez anterior (`variants.ts`).
 Los efectos se piden por nombre aunque aun no haya WAV (`src/audio/soundNames.ts`): mientras, suena
 su sustituto.
 

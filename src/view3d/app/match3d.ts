@@ -455,6 +455,7 @@ function startAmbience(scene: MatchScene, state: GameState, audio: GameAudio): A
   ambience.load(state);
   scene.weather.onLightning(() => ambience.lightning());
   scene.life.onAnimal((moment) => ambience.animal(moment));
+  scene.board.onMachineBeat((beat) => ambience.machine(beat));
   return ambience;
 }
 

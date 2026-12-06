@@ -20,6 +20,7 @@ export const SOUND_VARIANTS = {
   horn_jeep: 3,
   horn_truck: 3,
   load: 3,
+  machine_oil_pump: 3,
   match_begins: 1,
   net_connected: 1,
   net_lost: 1,

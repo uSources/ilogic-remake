@@ -51,6 +51,8 @@ export interface GlbUnit {
   clips: readonly { name: string; seconds: number }[];
   play(clip: UnitClip): void;
   update(seconds: number): void;
+  /** Por donde va la animacion que se ve, de 0 a 1 de su vuelta (0 si no tiene). */
+  phase(): number;
 }
 
 const modelUrl = (file: string): string => asset(`assets/models/${file}.glb`);
@@ -222,7 +224,8 @@ function animatedCopy(model: LoadedModel): GlbUnit {
   play('idle');
   startOutOfStep(actions.get('idle'));
   const clips = model.clips.map((clip) => ({ name: clip.name, seconds: clip.duration }));
-  return { object, clips, play, update: (seconds) => mixer.update(seconds) };
+  const phase = () => (current ? current.time / current.getClip().duration : 0);
+  return { object, clips, play, update: (seconds) => mixer.update(seconds), phase };
 }
 
 /** Cada copia empieza su reposo en otro momento y lo lleva a su ritmo: que no se mezan todas a la vez. */
