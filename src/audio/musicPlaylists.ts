@@ -1,62 +1,56 @@
 /**
- * Que pistas suenan y en que orden: para no oir siempre la misma, el menu y la partida tienen cada uno
- * su lista y, al acabar una pista, empieza la siguiente (al final, vuelta a empezar). Puro: quien suena es music.ts.
+ * Que pistas suenan y en que orden: para no oir siempre la misma, cada sitio tiene su lista y, al acabar
+ * una pista, empieza la siguiente (al final, vuelta a empezar). Puro: quien suena es music.ts.
+ *
+ * En que lista va cada pista lo dice su nombre, no el codigo: una pista nueva solo tiene que estar en
+ * public/assets/music (la apunta `npm run sonidos -- elegir` en musicList.ts) para sonar en su sitio.
  */
 import type { Rng } from '../core/model/random';
 import { shuffleInPlace } from '../core/util/random';
-import { MUSIC_TRACKS } from './musicList';
+import type { MUSIC_TRACKS } from './musicList';
 
-/** Las del menu: la de 2013 y las nuevas (catalogo de tools/audio). */
-const MENU_TRACKS = ['menu', 'menu_camp', 'menu_parade'] as const;
-/** Las de la partida: la de 2013 y una por tema (id de themes.json). */
-const THEME_TRACKS = {
-  Plains: 'game_plains',
-  Desert: 'game_desert',
-  Forest: 'game_forest',
-  Swamp: 'game_swamp',
-  Snowy: 'game_snowy',
-} as const;
-const GAME_TRACKS = ['game', ...Object.values(THEME_TRACKS)] as const;
+/** Una pista que hay (su fichero es public/assets/music/<id>.ogg|mp3). */
+export type MusicTrack = (typeof MUSIC_TRACKS)[number];
 
-export type MusicTrack = (typeof MENU_TRACKS)[number] | (typeof GAME_TRACKS)[number];
+/** Las pistas en el orden en que suenan. */
+export type Playlist<Track extends string = MusicTrack> = readonly Track[];
 
-/** Las pistas en el orden en que suenan; nunca vacia (las de 2013 estan siempre). */
-export type Playlist = readonly MusicTrack[];
+/** Donde se esta (y que musica toca): en el menu o en una partida del tema `theme` (id de themes.json). */
+export type Place = { kind: 'menu' } | { kind: 'match'; theme: string };
 
-/** Lo que hay en public/assets/music (lo apunta `npm run sonidos -- elegir`): las que aun no se han hecho no se piden. */
-const isPresent = (track: MusicTrack, present: readonly string[]): boolean => present.includes(track);
+/** Las de cada sitio empiezan asi: `menu` y `menu_camp` son del menu; `game` y `game_desert`, de la partida. */
+const PLACE_PREFIXES: Record<Place['kind'], string> = { menu: 'menu', match: 'game' };
 
-function shuffled(tracks: readonly MusicTrack[], random: Rng): MusicTrack[] {
+const belongsTo = (track: string, place: Place): boolean => track.startsWith(PLACE_PREFIXES[place.kind]);
+
+/** La que le da caracter al sitio y suena primero: en la partida, la de su tema (`game_desert`); en el menu, ninguna. */
+const leadTrackOf = (place: Place): string | null =>
+  place.kind === 'match' ? `${PLACE_PREFIXES.match}_${place.theme.toLowerCase()}` : null;
+
+function shuffled<Track extends string>(tracks: readonly Track[], random: Rng): Track[] {
   const list = [...tracks];
   shuffleInPlace(list, random);
   return list;
 }
 
-/** El menu: todas las suyas, barajadas (cada vez que se abre el juego empieza una distinta). */
-export function menuPlaylist(random: Rng, present: readonly string[] = MUSIC_TRACKS): Playlist {
-  return shuffled(
-    MENU_TRACKS.filter((track) => isPresent(track, present)),
-    random,
-  );
-}
-
 /**
- * La partida: primero la de su tema, que es la que le da caracter; luego las demas de partida barajadas,
- * la de 2013 incluida. Sin la del tema (aun no se ha hecho), todas barajadas.
+ * La lista de `place` con las pistas que hay (`tracks`): primero la suya, si esta, y luego las demas del
+ * sitio barajadas (cada vez en otro orden). Las de 2013 (`menu`, `game`) entran por la misma regla, asi
+ * que mientras esten nunca queda vacia.
  */
-export function gamePlaylist(themeId: string, random: Rng, present: readonly string[] = MUSIC_TRACKS): Playlist {
-  const themeTrack: MusicTrack | undefined = THEME_TRACKS[themeId as keyof typeof THEME_TRACKS];
-  const available = GAME_TRACKS.filter((track) => isPresent(track, present));
-  const own = available.filter((track) => track === themeTrack);
-  const others = available.filter((track) => track !== themeTrack);
-  return [...own, ...shuffled(others, random)];
+export function playlistFor<Track extends string>(place: Place, tracks: readonly Track[], random: Rng): Playlist<Track> {
+  const lead = leadTrackOf(place);
+  const own = tracks.filter((track) => belongsTo(track, place));
+  const first = own.filter((track) => track === lead);
+  const rest = own.filter((track) => track !== lead);
+  return [...first, ...shuffled(rest, random)];
 }
 
 /** La que suena despues de `track` (tras la ultima, la primera). */
-export function nextTrack(playlist: Playlist, track: MusicTrack): MusicTrack {
+export function nextTrack<Track extends string>(playlist: Playlist<Track>, track: Track): Track {
   const index = playlist.indexOf(track);
   return playlist[(index + 1) % playlist.length] ?? track;
 }
 
-/** Las mismas pistas, sin mirar el orden: para no cortar la musica si se pide la lista que ya suena. */
-export const sameTracks = (a: Playlist, b: Playlist): boolean => a.length === b.length && a.every((track) => b.includes(track));
+/** El mismo sitio pide la misma lista: volver al menu desde el menu no corta la que va. */
+export const samePlace = (a: Place, b: Place): boolean => a.kind === b.kind && leadTrackOf(a) === leadTrackOf(b);

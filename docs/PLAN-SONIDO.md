@@ -15,6 +15,8 @@ Pasos: 1) qué sonidos hacen falta (este documento), 2) qué modelo local, 3) el
 - **Música**: dos pistas originales de 2013, `menu` y `game` (`public/assets/music/*.ogg|mp3`), con
   `<audio>` (`music.ts`). El menú y la partida tienen cada uno una lista que rota (`musicPlaylists.ts`):
   al acabar una pista va la siguiente, y solo entran las que hay (`musicList.ts`, lo escribe `elegir`).
+  Qué lista es la de cada una lo dice su nombre: `menu*` al menú, `game*` a la partida, y `game_<tema>`
+  (id de themes.json en minúsculas) suena primero en las partidas de su tema.
 - **Ambientes**: ninguno.
 
 ## 1. Lo que hace falta
@@ -92,7 +94,8 @@ Necesitan un canal nuevo (como la música: un bucle a la vez por capa, con fundi
 
 ### Música
 
-Las dos pistas de 2013 se quedan. Lo nuevo amplía `MusicTrack`.
+Las dos pistas de 2013 se quedan. Una pista nueva es solo catálogo + `npm run sonidos -- elegir`: entra en
+su lista por el prefijo del nombre, sin tocar código (`MusicTrack` es la lista que genera `elegir`).
 
 | id | Qué | Prioridad |
 | --- | --- | --- |

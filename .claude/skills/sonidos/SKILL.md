@@ -51,9 +51,11 @@ npm run sonidos -- grafo shot_flak                # el grafo para abrirlo a mano
   nombre; mientras no se elija uno, suena su sustituto (o nada) y en cuanto se elige suena el suyo, sin
   tocar codigo. Un id nuevo: al catalogo y a `SOUND_FALLBACKS`, y pedirlo donde toque (`soundCues.ts`,
   `eventSteps.ts`, `turnControls.ts`; un boton, con `data-sound`). Los ambientes van por nombre en
-  `src/audio/ambientNames.ts` (de zona, de fondo y de clima) y la musica en `src/audio/musicPlaylists.ts`:
-  el menu rota entre las `menu*` y la partida empieza por la de su tema (`game_<tema>`) y sigue con las
-  demas de partida barajadas, la `game` de 2013 incluida. Una pista nueva: al catalogo y a su lista ahi.
+  `src/audio/ambientNames.ts` (de zona, de fondo y de clima). La musica va por el nombre de la pista
+  (`src/audio/musicPlaylists.ts`, `playlistFor`): el menu rota entre las `menu*` y la partida empieza por
+  la de su tema (`game_<tema>`, id de themes.json en minusculas: `game_desert`) y sigue con las demas
+  `game*` barajadas, la `game` de 2013 incluida. Una pista nueva: al catalogo con ese prefijo y
+  `npm run sonidos -- elegir`; sin tocar codigo (`elegir` la apunta en `musicList.ts` y ya suena).
 - **Sonido 3D**: lo del tablero suena desde su sitio (`docs/ARQUITECTURA.md`, "Sonido 3D"); para
   comprobarlo sin oir, `window.ilogic3d.recentSounds()` en la partida.
 

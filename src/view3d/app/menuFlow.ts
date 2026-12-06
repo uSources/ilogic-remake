@@ -10,7 +10,7 @@ import { loadGame } from '../../core/defaultGames';
 import { settingsWith } from '../../core/matchSettings';
 import type { Mission } from '../../core/missions';
 import type { GameState } from '../../core/model';
-import { menuMusic, playMusic } from '../../audio/music';
+import { playMusic } from '../../audio/music';
 import type { SoundPort } from '../../audio/sounds';
 import { menuKeyCommand, type MenuCommand, type MenuContext } from '../../controls/menu';
 import { helpRulesForSettingsOnly } from '../../hud/helpText';
@@ -115,7 +115,7 @@ export class MenuFlow {
     this.home.open();
     this.openRoomFromHash();
     window.addEventListener('keydown', (event) => this.onKey(event));
-    playMusic(menuMusic());
+    playMusic({ kind: 'menu' });
     // Notas de parche nuevas en GitHub (marca en "Novedades"); sin conexion no pasa nada.
     void checkNotes();
   }
