@@ -29,14 +29,16 @@ import {
   candidateRaw,
   candidatesOf,
   candidateWav,
+  markPicked,
   nextCandidateNumber,
+  pickedOf,
   OUT_FOLDER,
   type Candidate,
 } from './candidates';
 import { CATALOG, soundSpec, type SoundSpec } from './catalog';
 import { download, runGraph, upload, type ComfyFile } from './comfyClient';
 import { encodingGraph, generationGraph, remakeGraph, withNumberedNodes } from './comfyGraphs';
-import { serveFolder } from './listeningServer';
+import { serveFolder, type ServerAction } from './listeningServer';
 import { writeMusicList } from './musicList.mjs';
 import { generatedSecondsFor, isEffect, isRemakeable, KINDS, promptFor, remakeTagsFor } from './soundKinds';
 import { secondsOf } from './shaping';
@@ -57,6 +59,9 @@ const args = commandLine(import.meta.url, { tandas: 'number', puerto: 'number', 
 
 /** Lo de delante en `ilogic/<id>/...` de la carpeta output/ de ComfyUI, para encontrarlo a mano. */
 const comfyPrefix = (spec: SoundSpec, name: string): string => `ilogic/${spec.id}/${name}`;
+
+/** Los numeros de candidato de `2,5,7`. */
+const numbersFrom = (text: string | undefined): number[] => (text ?? '').split(',').filter(Boolean).map(Number);
 
 const specsOf = (idsText: string | undefined): SoundSpec[] => (idsText ?? '').split(',').filter(Boolean).map(soundSpec);
 
@@ -95,7 +100,9 @@ async function generateRound(spec: SoundSpec, workFolder: string): Promise<void>
 }
 
 function writeAuditionPage(): string {
-  const sections = CATALOG.map((spec) => ({ spec, candidates: candidatesOf(spec.id) })).filter((section) => section.candidates.length);
+  const sections = CATALOG.map((spec) => ({ spec, candidates: candidatesOf(spec.id), picked: pickedOf(spec.id) })).filter(
+    (section) => section.candidates.length,
+  );
   const page = join(OUT_FOLDER, 'index.html');
   writeFileSync(page, auditionPage(sections));
   return page;
@@ -141,18 +148,23 @@ function decodedRaw(spec: SoundSpec, number: number, workFolder: string): string
   return decoded;
 }
 
-async function remake(id: string | undefined, numbersText: string | undefined): Promise<void> {
-  const spec = soundSpec(id ?? '');
+/** Rehace esos candidatos de `spec` y dice como quedan numerados. */
+async function remakeNumbers(spec: SoundSpec, numbers: readonly number[]): Promise<string> {
   if (!isRemakeable(spec)) throw new Error(`${spec.id} es ${spec.kind}: solo se rehace la musica`);
-  const numbers = (numbersText ?? '').split(',').filter(Boolean).map(Number);
   if (!numbers.length) throw new Error(`Falta que candidatos (rehacer ${spec.id} 2)`);
   const workFolder = mkdtempSync(join(tmpdir(), 'ilogic-sonidos-'));
+  const done: string[] = [];
   try {
-    for (const number of numbers) console.log(`${spec.id} ${number}: rehecho como ${await remakeCandidate(spec, number, workFolder)}`);
+    for (const number of numbers) done.push(`${spec.id} ${number}: rehecho como ${await remakeCandidate(spec, number, workFolder)}`);
   } finally {
     rmSync(workFolder, { recursive: true, force: true });
   }
   writeAuditionPage();
+  return done.join('\n');
+}
+
+async function remake(id: string | undefined, numbersText: string | undefined): Promise<void> {
+  console.log(await remakeNumbers(soundSpec(id ?? ''), numbersFrom(numbersText)));
 }
 
 // --- elegir --------------------------------------------------------------------------------------------
@@ -163,46 +175,78 @@ function removeEffectVariants(id: string): void {
   for (const file of readdirSync(SFX_FOLDER).filter((name) => isVariant.test(name))) rmSync(join(SFX_FOLDER, file));
 }
 
-function pickEffect(spec: SoundSpec, numbers: readonly number[]): void {
+function pickEffect(spec: SoundSpec, numbers: readonly number[]): string {
   if (existsSync(join(ASHFOX_SOURCES, `${spec.id}.ashfox`)))
     throw new Error(`${spec.id} lo hace Ashfox: quitalo de tools/art/ashfox/models/sounds.mjs (y su .ashfox) antes de cambiarlo`);
   removeEffectVariants(spec.id);
   numbers.forEach((number, index) => copyFileSync(candidateWav(spec.id, number), join(SFX_FOLDER, `${spec.id}_${index + 1}.wav`)));
   writeSoundList();
-  console.log(`${spec.id}: ${numbers.length} variantes en public/assets/sfx (y src/audio/soundList.ts al dia)`);
+  return `${spec.id}: ${numbers.length} variantes en public/assets/sfx (y src/audio/soundList.ts al dia)`;
 }
 
 /** Ambientes y musica: ComfyUI los pasa a MP3 y a Opus (aqui no hay ffmpeg) y quedan en public/assets. */
-async function pickTrack(spec: SoundSpec, number: number): Promise<void> {
+async function pickTrack(spec: SoundSpec, number: number): Promise<string> {
   const input = await upload(candidateWav(spec.id, number), `ilogic_${spec.id}.wav`);
   const files = await runGraph(encodingGraph(input, comfyPrefix(spec, 'elegido')));
   const folder = join(ASSETS, KINDS[spec.kind].folder);
   mkdirSync(folder, { recursive: true });
+  const paths: string[] = [];
   for (const file of files) {
     const path = join(folder, `${spec.id}.${GAME_EXTENSION[extname(file.filename)]}`);
     writeFileSync(path, await download(file));
-    console.log(`${spec.id}: ${path}`);
+    paths.push(`${spec.id}: ${path}`);
   }
   // El juego rota solo entre las pistas que estan (src/audio/musicList.ts): la nueva entra en la rotacion.
   if (KINDS[spec.kind].folder === 'music') await writeMusicList();
+  return paths.join('\n');
+}
+
+/** Pasa esos candidatos de `spec` al juego, apunta cuales son (la pagina los marca) y dice donde quedan. */
+async function pickNumbers(spec: SoundSpec, numbers: readonly number[]): Promise<string> {
+  if (!numbers.length) throw new Error(`Falta que candidatos (elegir ${spec.id} 1,2)`);
+  for (const number of numbers) candidate(spec.id, number);
+  if (!isEffect(spec) && numbers.length !== 1) throw new Error(`${spec.id} es ${spec.kind}: se elige un solo candidato`);
+  const done = isEffect(spec) ? pickEffect(spec, numbers) : await pickTrack(spec, numbers[0]!);
+  markPicked(spec.id, numbers);
+  writeAuditionPage();
+  return done;
 }
 
 async function pick(id: string | undefined, numbersText: string | undefined): Promise<void> {
-  const spec = soundSpec(id ?? '');
-  const numbers = (numbersText ?? '').split(',').filter(Boolean).map(Number);
-  if (!numbers.length) throw new Error(`Falta que candidatos (elegir ${spec.id} 1,2)`);
-  for (const number of numbers) candidate(spec.id, number);
-  if (isEffect(spec)) return pickEffect(spec, numbers);
-  if (numbers.length !== 1) throw new Error(`${spec.id} es ${spec.kind}: se elige un solo candidato`);
-  await pickTrack(spec, numbers[0]!);
+  console.log(await pickNumbers(soundSpec(id ?? ''), numbersFrom(numbersText)));
 }
 
 // --- escuchar y oir ------------------------------------------------------------------------------------
 
+/** Lo que mandan los botones de la pagina: un sonido y sus candidatos. */
+interface ButtonRequest {
+  readonly id: string;
+  readonly numbers: readonly number[];
+}
+
+function buttonRequest(body: unknown): ButtonRequest {
+  const { id, numbers } = (body ?? {}) as Partial<ButtonRequest>;
+  const isValid = typeof id === 'string' && Array.isArray(numbers) && numbers.every(Number.isInteger);
+  if (!isValid) throw new Error('El boton no ha mandado un sonido y sus candidatos');
+  return { id, numbers };
+}
+
+/** Lo que hacen los botones de la pagina: lo mismo que `elegir` y `rehacer`. */
+const PAGE_ACTIONS: Readonly<Record<string, ServerAction>> = {
+  elegir: async (body) => {
+    const { id, numbers } = buttonRequest(body);
+    return pickNumbers(soundSpec(id), numbers);
+  },
+  rehacer: async (body) => {
+    const { id, numbers } = buttonRequest(body);
+    return remakeNumbers(soundSpec(id), numbers);
+  },
+};
+
 async function listen(): Promise<void> {
   writeAuditionPage();
   const port = args.number('puerto', LISTENING_PORT);
-  await serveFolder(OUT_FOLDER, port);
+  await serveFolder(OUT_FOLDER, port, PAGE_ACTIONS);
   const url = `http://localhost:${port}/`;
   console.log(`Candidatos en ${url} (Ctrl+C para cerrar)`);
   if (args.flag('abrir') !== false) execFileSync('open', [url]);
