@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SOUND_IDS } from '../src/audio/sounds';
 import { SOUND_VARIANTS } from '../src/audio/soundList';
-import { nextVariant, variedTone } from '../src/audio/variants';
+import { variedRate, variedTone } from '../src/audio/toneSpread';
+import { nextVariant } from '../src/audio/variants';
 import { defaultContent } from '@core/content/default';
 import {
   captureSound,
@@ -32,7 +33,8 @@ describe('efectos de sonido', () => {
     expect(rolls.map((roll) => nextVariant(1, 1, roll))).toEqual([1, 1, 1, 1]);
   });
 
-  it('la explosion cambia un poco de tono y de volumen cada vez, dentro de su margen', () => {
+  it('un efecto cambia un poco de tono y de volumen cada vez, dentro de su margen', () => {
+    expect([0, 0.5, 1].map((roll) => variedRate(1, 0.12, roll))).toEqual([0.88, 1, 1.12]);
     const spread = { rate: 0.08, volume: 0.2 };
     expect(variedTone({ volume: 1, rate: 1 }, spread, 0.5, 0)).toEqual({ volume: 1, rate: 1 });
     expect(variedTone({ volume: 1, rate: 1 }, spread, 0, 1)).toEqual({ volume: 0.8, rate: 0.92 });

@@ -9,6 +9,7 @@
  * de la partida (ambiencePlayer.ts).
  */
 import type { SoundName, SoundTone } from '../../../audio/sounds';
+import { variedRate } from '../../../audio/toneSpread';
 import type { Point3 } from '../../ports/camera';
 import type { AnimalAct, AnimalMoment } from '../../ports/life';
 import { animalLevelOf } from './ambience';
@@ -92,6 +93,6 @@ export class AnimalCalls {
 
   /** Una velocidad al azar alrededor de 1: el tono de esta vez. */
   private randomPitch(): number {
-    return 1 + (this.random() * 2 - 1) * PITCH_SPREAD;
+    return variedRate(1, PITCH_SPREAD, this.random());
   }
 }

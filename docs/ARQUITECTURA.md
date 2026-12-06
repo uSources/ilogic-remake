@@ -1265,9 +1265,11 @@ copa) y un sistema decide si dicen algo y que (`systems/sound/animalCalls.ts`: c
 motor no filtra; uno cada poco, con buen tiempo y solo al acercar la camara: desde la vista de empezar,
 ninguno, `animalZoomLevel`, `listener.ts`) y como: flojos, y mas cuanto mas cerca
 (`callVolumeOf`: casi nada en el borde de lo que se oye), y cada vez con un tono algo distinto (un
-`SoundTone`, `src/audio/sounds.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
+`SoundTone`, `src/audio/sounds.ts`, movido con `variedRate`, `src/audio/toneSpread.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
 con un panner que solo los pone a su lado (`PAN_ONLY`, `spatial.ts`): lo flojo por la distancia ya viene
-en su tono. Ningun efecto repite la variante de la vez anterior (`variants.ts`).
+en su tono. Ningun efecto repite la variante de la vez anterior (`variants.ts`), y los que mas cansan (la
+explosion) cambian ademas un poco de tono y volumen cada vez: su margen en la tabla `TONE_SPREADS`
+(`sfx.ts`), aplicado con `variedTone` (`toneSpread.ts`, lo mismo que el tono de los animales).
 Los efectos se piden por nombre aunque aun no haya WAV (`src/audio/soundNames.ts`): mientras, suena
 su sustituto.
 

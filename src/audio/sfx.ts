@@ -2,8 +2,8 @@
  * Los efectos de sonido (disparos, pasos, menus...) con Web Audio: la implementacion de `SoundPort`
  * (sounds.ts). Los hace Ashfox (tools/art/ashfox/sounds.mjs) o la IA (tools/audio) y se guardan en WAV.
  * Suenan con Web Audio para que varios se mezclen sin cortarse; cada sonido tiene variantes y cada vez
- * se elige una al azar, nunca la de la vez anterior (variants.ts), para que no suene siempre igual. Lo
- * del tablero suena desde su sitio
+ * se elige una al azar, nunca la de la vez anterior (variants.ts), para que no suene siempre igual (los
+ * que mas cansan, ademas, con el tono algo cambiado: `TONE_SPREADS`). Lo del tablero suena desde su sitio
  * (`playSoundAt`, spatial.ts); lo de la interfaz, sin sitio. Se pide por nombre: si aun no hay WAV,
  * suena su sustituto (soundNames.ts).
  */
@@ -14,7 +14,8 @@ import { SOUND_NAMES, resolveSound, type SoundId, type SoundName } from './sound
 import { PLAIN_TONE, SOUND_IDS, type SoundPort, type SoundTone } from './sounds';
 import { SOUND_VARIANTS } from './soundList';
 import { EFFECT_FALLOFF, PAN_ONLY, pannerAt, type Falloff, type Point3 } from './spatial';
-import { nextVariant, variedTone, type ToneSpread } from './variants';
+import { variedTone, type ToneSpread } from './toneSpread';
+import { nextVariant } from './variants';
 import { isAudible, type VolumeChannel } from './volumes';
 
 /** Un mismo sonido no se repite antes de esto (segundos): dos a la vez solo suenan mas fuerte. */
@@ -29,8 +30,8 @@ const MIN_GAPS: Partial<Record<SoundName, number>> = {
 };
 /**
  * Los que suenan muchas veces en una partida y cansan si son siempre iguales: ademas de la variante, cada
- * vez cambian un poco de tono y de volumen. La explosion suena con cada vehiculo que cae (y, mientras no
- * tengan lo suyo, con la infanteria y los aviones).
+ * vez cambian un poco de tono y de volumen (toneSpread.ts). Otro que canse = una entrada con su margen.
+ * La explosion suena con cada vehiculo que cae (y, mientras no tengan lo suyo, con la infanteria y los aviones).
  */
 const TONE_SPREADS: Partial<Record<SoundId, ToneSpread>> = { explosion: { rate: 0.08, volume: 0.15 } };
 /** Entre dos voces de juguete, al menos esto (segundos): nunca una encima de otra ni una tras cada clic. */
