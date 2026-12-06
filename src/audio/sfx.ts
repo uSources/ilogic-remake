@@ -14,7 +14,7 @@ import { SOUND_NAMES, resolveSound, type SoundId, type SoundName } from './sound
 import { PLAIN_TONE, SOUND_IDS, type SoundPort, type SoundTone } from './sounds';
 import { SOUND_VARIANTS } from './soundList';
 import { EFFECT_FALLOFF, PAN_ONLY, pannerAt, type Falloff, type Point3 } from './spatial';
-import { nextVariant } from './variants';
+import { nextVariant, variedTone, type ToneSpread } from './variants';
 import { isAudible, type VolumeChannel } from './volumes';
 
 /** Un mismo sonido no se repite antes de esto (segundos): dos a la vez solo suenan mas fuerte. */
@@ -27,6 +27,12 @@ const MIN_GAPS: Partial<Record<SoundName, number>> = {
   path_tick: 0.06,
   zoom_tick: 0.09,
 };
+/**
+ * Los que suenan muchas veces en una partida y cansan si son siempre iguales: ademas de la variante, cada
+ * vez cambian un poco de tono y de volumen. La explosion suena con cada vehiculo que cae (y, mientras no
+ * tengan lo suyo, con la infanteria y los aviones).
+ */
+const TONE_SPREADS: Partial<Record<SoundId, ToneSpread>> = { explosion: { rate: 0.08, volume: 0.15 } };
 /** Entre dos voces de juguete, al menos esto (segundos): nunca una encima de otra ni una tras cada clic. */
 const VOICE_GAP = 1.5;
 /** Lo pedido antes de que el navegador deje sonar suena al abrirse el audio, si no es mas viejo que esto (ms). */
@@ -130,7 +136,9 @@ function playNow(mixer: Mixer, name: SoundName, played: SoundId | null, at: Poin
 function playVariant(mixer: Mixer, sound: SoundId, channel: Output, at: Point3 | null, tone: SoundTone = PLAIN_TONE): void {
   const [path] = assetsAvailable([pathOf(sound, randomVariant(sound))]);
   if (!path) return;
-  void bufferOf(mixer.context, path).then((buffer) => buffer && start(mixer, buffer, { channel, at, tone }));
+  const spread = TONE_SPREADS[sound];
+  const thisTone = spread ? variedTone(tone, spread, Math.random(), Math.random()) : tone;
+  void bufferOf(mixer.context, path).then((buffer) => buffer && start(mixer, buffer, { channel, at, tone: thisTone }));
 }
 
 /** Una muestra de `volume` (Opciones), para oir como queda; si se acaba de oir otra, no. */

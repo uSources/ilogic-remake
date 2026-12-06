@@ -75,6 +75,12 @@ const DESTRUCTION: SoundSpec[] = [
     'often',
     'A small plastic toy soldier figure knocked over: a light hollow plastic clatter as it tips and bounces on the ground',
   ),
+  effect(
+    'explosion',
+    1.6,
+    'often',
+    'Single vehicle explosion: a punchy deep boom with a fiery burst, then rumbling debris and a short fading tail',
+  ),
   effect('explosion_small', 1, 'often', 'Small explosion: a short sharp pop and boom with a little debris rattle'),
   effect('plane_crash', 2.5, 'often', 'Small airplane spiraling down with a falling engine whine, then a crunchy crash and explosion'),
   effect('heli_crash', 2.5, 'often', 'Helicopter going down: sputtering rotor and engine whine, then a metallic crash and explosion'),

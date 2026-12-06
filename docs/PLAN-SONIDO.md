@@ -27,7 +27,8 @@ Prioridad: **A** imprescindible, **B** mejora clara, **C** si sobra tiempo.
 `spawn`, `turn_start`, `victory`, `defeat`.
 
 Se pueden rehacer con IA manteniendo el mismo `id` (el código no cambia). Por decidir: si sustituyen a
-los de Ashfox o conviven (Ashfox para la interfaz, IA para el tablero).
+los de Ashfox o conviven (Ashfox para la interfaz, IA para el tablero). `explosion` ya es de IA (la de
+Ashfox sonaba a ruido apagado) y cada vez cambia un poco de tono y volumen (`TONE_SPREADS`, `sfx.ts`).
 
 ### Efectos nuevos: sucesos de la partida sin sonido
 
