@@ -92,7 +92,7 @@ export class ShotPlayer {
     await this.fly(shooter, step, outgoingLeg(step.weapon.flight, muzzle, shooter.facing, step.rise));
   }
 
-  /** La pieza llega a donde toca el modelo de su objetivo (si falla, a donde diga el sistema) y se ve como acaba. */
+  /** La pieza llega a donde toca el modelo de su objetivo (si falla, a donde diga el sistema): suena y se ve como acaba. */
   private async arrive({ shot, aimedAt }: Aim, bullet: Bullet, { step, target }: Exchange): Promise<void> {
     const { flight } = step.weapon;
     const to =
@@ -100,6 +100,8 @@ export class ShotPlayer {
         ? missedAt(target, aimedAt, bullet.aside, step.missesInAir)
         : hitPoint(target, aimedAt, bullet.aside, arrivalHeading(flight, target.facing, step.rise));
     await this.fly(target, step, incomingLeg(flight, to, target.facing, step.rise));
+    // Suena en el fotograma en que llega, como el disparo al salir: no al acabar toda la andanada.
+    if (shot.isHeard) this.host.sounds.play(step.landingSound);
     this.show(step.effects.landing[shot.impact], to, target);
   }
 
