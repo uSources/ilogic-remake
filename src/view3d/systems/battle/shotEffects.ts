@@ -1,12 +1,13 @@
 /**
  * Lo que se ve de cada disparo de la escena de combate (puro, sin three.js): en la boca al salir y
  * donde acaba al llegar, segun su arma (weapons.ts) y como acaba (battleFire.ts): chispas, una
- * explosion o bocanadas de humo, y de que tamaño. El motor solo los pone donde toca
- * (engine/battle/shotPlayer.ts: una entrada por clase de efecto).
+ * explosion o bocanadas de humo, y de que tamaño. Con lo que suena, son los momentos de cada bala
+ * (shotMoments.ts); el motor solo los pone donde toca (engine/battle/shotPlayer.ts: una entrada por
+ * clase de efecto).
  */
 import type { PuffKind } from '../../ports/stage';
 import type { Impact } from './battleFire';
-import type { Arrival, ShotLook, Weapon } from './weapons';
+import type { Arrival, ShotLook } from './weapons';
 
 /** Lo que lleva cada clase de efecto: las chispas, su fuerza; la explosion, su tamaño (1: la de un vehiculo que cae); el humo, de que y cuantas bocanadas. */
 interface EffectParts {
@@ -19,12 +20,6 @@ export type ShotEffectKind = keyof EffectParts;
 
 /** Un efecto de un disparo (de la clase `K`; sin decirla, de cualquiera), en la boca o donde llega. */
 export type ShotEffect<K extends ShotEffectKind = ShotEffectKind> = { [P in K]: { readonly kind: P } & EffectParts[P] }[K];
-
-/** Lo que se ve de una andanada: en la boca (igual en cada disparo) y al llegar, segun como acabe cada uno. */
-export interface VolleyEffects {
-  readonly muzzle: readonly ShotEffect[];
-  readonly landing: Readonly<Record<Impact, readonly ShotEffect[]>>;
-}
 
 /** El fogonazo de la boca: la fuerza de sus chispas. */
 const FLASH_SPARKS = 0.45;
@@ -62,10 +57,4 @@ function arrivalEffects(arrival: Arrival, impact: Impact): ShotEffect[] {
     default:
       return arrival satisfies never;
   }
-}
-
-/** Lo que se ve de una andanada de ese arma contra una escuadra que vuela (`inAir`) o no. */
-export function volleyEffects(weapon: Weapon, inAir: boolean): VolleyEffects {
-  const landing = (impact: Impact) => landingEffects(weapon.arrival, impact, inAir);
-  return { muzzle: muzzleEffects(weapon.look), landing: { miss: landing('miss'), hit: landing('hit'), critical: landing('critical') } };
 }
