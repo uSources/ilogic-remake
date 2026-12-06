@@ -1266,7 +1266,7 @@ copa) y un sistema decide si dicen algo y que (`systems/sound/animalCalls.ts`: c
 motor no filtra; uno cada poco, con buen tiempo y solo al acercar la camara: desde la vista de empezar,
 ninguno, `animalZoomLevel`, `listener.ts`) y como: flojos, y mas cuanto mas cerca
 (`callVolumeOf`: casi nada en el borde de lo que se oye), y cada vez con un tono algo distinto (un
-`SoundTone`, `src/audio/sounds.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
+`SoundTone`, `src/audio/sounds.ts`, movido con `variedRate`, `src/audio/toneSpread.ts`). Suenan por el canal del ambiente (los efectos `animal_*`, `sfx.ts`),
 con un panner que solo los pone a su lado (`PAN_ONLY`, `spatial.ts`): lo flojo por la distancia ya viene
 en su tono. Lo que va con una animacion se cuenta desde ella, no con un bucle ni un reloj aparte (cada
 copia lleva su ritmo): un modelo GLB animado puede tener, en cada clip, **señales** con nombre en un punto
@@ -1277,7 +1277,9 @@ ninguna) y el tablero las cuenta por su puerto (`BoardView.onAnimationCue`, un `
 `systems/sound/animationCueSounds.ts` (`CUE_SOUNDS`: el pozo, `machine_oil_pump`, por el canal del
 ambiente). Un sonido nuevo con una animacion son dos entradas: la señal en el motor y su sonido en el
 sistema. Lo que se oye solo cerca del oyente (los animales, las señales) mide con `systems/sound/hearing.ts`
-(`groundDistance`, `closenessOf`). Ningun efecto repite la variante de la vez anterior (`variants.ts`).
+(`groundDistance`, `closenessOf`). Ningun efecto repite la variante de la vez anterior (`variants.ts`), y
+los que mas cansan (la explosion) cambian ademas un poco de tono y volumen cada vez: su margen en la tabla
+`TONE_SPREADS` (`sfx.ts`), aplicado con `variedTone` (`toneSpread.ts`, lo mismo que el tono de los animales).
 Los efectos se piden por nombre aunque aun no haya WAV (`src/audio/soundNames.ts`): mientras, suena
 su sustituto.
 

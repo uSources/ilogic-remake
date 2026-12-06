@@ -67,13 +67,22 @@ const VEHICLE_DETAILS: SoundSpec[] = [
   effect('horn_truck', 0.6, 'often', 'A truck horn: one short low honk'),
 ];
 
-/** Como cae cada una: juguetes, sin sangre. */
+/**
+ * Como cae cada una, sin sangre. El soldado de juguete que se vuelca (un traqueteo de plastico) no gusto:
+ * cae como un soldado, con un quejido corto y el golpe contra el suelo.
+ */
 const DESTRUCTION: SoundSpec[] = [
   effect(
     'unit_down_infantry',
     0.8,
     'often',
-    'A small plastic toy soldier figure knocked over: a light hollow plastic clatter as it tips and bounces on the ground',
+    'A soldier hit and going down: a short pained cry, then a heavy thud on the ground with gear rattling',
+  ),
+  effect(
+    'explosion',
+    1.6,
+    'often',
+    'Single vehicle explosion: a punchy deep boom with a fiery burst, then rumbling debris and a short fading tail',
   ),
   effect('explosion_small', 1, 'often', 'Small explosion: a short sharp pop and boom with a little debris rattle'),
   effect('plane_crash', 2.5, 'often', 'Small airplane spiraling down with a falling engine whine, then a crunchy crash and explosion'),
