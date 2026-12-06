@@ -35,6 +35,7 @@ import { CATALOG, soundSpec, type SoundSpec } from './catalog';
 import { download, runGraph, upload, type ComfyFile } from './comfyClient';
 import { encodingGraph, generationGraph, withNumberedNodes } from './comfyGraphs';
 import { serveFolder } from './listeningServer';
+import { writeMusicList } from './musicList.mjs';
 import { generatedSecondsFor, isEffect, KINDS, promptFor } from './soundKinds';
 import { secondsOf } from './shaping';
 import { SFX_FOLDER, writeSoundList } from './soundList.mjs';
@@ -143,6 +144,8 @@ async function pickTrack(spec: SoundSpec, number: number): Promise<void> {
     writeFileSync(path, await download(file));
     console.log(`${spec.id}: ${path}`);
   }
+  // El juego rota solo entre las pistas que estan (src/audio/musicList.ts): la nueva entra en la rotacion.
+  if (KINDS[spec.kind].folder === 'music') await writeMusicList();
 }
 
 async function pick(id: string | undefined, numbersText: string | undefined): Promise<void> {
