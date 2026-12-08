@@ -62,8 +62,8 @@ export const turn: Translation<typeof es> = {
   pulseRunning: 'Running · E to pause',
   pulseResume: 'E to go on',
   pulsePaused: 'Paused',
-  pulseCombat: 'A battle starts',
+  pulseCombat: 'You are under attack',
   pulseBuildingLost: 'You lost a building',
-  pulseArrived: 'A unit has arrived',
+  pulseOrderDone: 'A unit has carried out its order',
   pulseNoOrders: 'Give orders: right click or hold',
 };

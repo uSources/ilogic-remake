@@ -60,8 +60,8 @@ export const turn = {
   pulseRunning: 'En marcha · E para pausar',
   pulseResume: 'E para seguir',
   pulsePaused: 'En pausa',
-  pulseCombat: 'Empieza un combate',
+  pulseCombat: 'Te atacan',
   pulseBuildingLost: 'Has perdido un edificio',
-  pulseArrived: 'Una unidad ha llegado',
+  pulseOrderDone: 'Una unidad ha cumplido su orden',
   pulseNoOrders: 'Da órdenes: clic derecho o mantén pulsado',
 };
