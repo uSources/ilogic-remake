@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pulsePauses, type PulseSnapshot } from '../src/view3d/systems/turn/pulsePauses';
+import { pulsePauses, type PulseSnapshot } from '../src/view3d/systems/pulse/pulsePauses';
 
 /** Una foto a mano: vida por uid, edificios propios y quien va de viaje. */
 const snapshot = (life: [number, number][], buildings: string[] = [], travelling: number[] = []): PulseSnapshot => ({

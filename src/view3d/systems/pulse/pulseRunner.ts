@@ -1,7 +1,7 @@
 /**
  * [EXPERIMENTO] La partida por pulsos (`?pulsos`, docs/PLAN-PULSOS.md): cada ronda es un pulso. En
  * marcha, el turno propio se acaba solo poco despues de empezar (lo cumplen las ordenes permanentes,
- * como siempre al empezar y acabar el turno) y la partida sigue con el de los demas. P la pausa: lo que
+ * como siempre al empezar y acabar el turno) y la partida sigue con el de los demas. E (o P) la pausa: lo que
  * va en curso termina y, al volver a tocarle a quien mira, se queda quieta para dar ordenes. Tambien se
  * para sola cuando pasa algo que pide decidir (pulsePauses.ts). Solo decide: acabar el turno y la
  * pastilla llegan de fuera.
@@ -51,7 +51,7 @@ export class PulseRunner {
     return this.stop === null;
   }
 
-  /** P: pausar o seguir. Pausada en el turno de otro, se queda quieta al volver al propio. */
+  /** E o P: pausar o seguir. Pausada en el turno de otro, se queda quieta al volver al propio. */
   togglePause(): void {
     this.stop = this.stop ? null : 'player';
     this.myTurnSince = this.host.isMyTurn() ? this.host.now() : null;

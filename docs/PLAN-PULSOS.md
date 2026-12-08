@@ -30,11 +30,11 @@ cambian. Lo nuevo es cómo los vive quien juega.
 
 | Pieza | Dónde |
 |---|---|
-| Play y pausa: en marcha, el turno propio se acaba solo poco después de empezar | `view3d/systems/turn/pulseRunner.ts` |
-| Pausa inteligente: empieza un combate (no cada golpe de uno que sigue), pierdes un edificio, una unidad llega a donde iba | `view3d/systems/turn/pulsePauses.ts` (puro, con test) |
+| Play y pausa: en marcha, el turno propio se acaba solo poco después de empezar | `view3d/systems/pulse/pulseRunner.ts` (lo monta `app/matchPulses.ts`) |
+| Pausa inteligente: empieza un combate (no cada golpe de uno que sigue), pierdes un edificio, una unidad llega a donde iba | `view3d/systems/pulse/pulsePauses.ts` (puro, con test) |
 | La pastilla de arriba: en marcha o en pausa y por qué | `ui/models/pulse.ts` |
 | La rueda de órdenes en una casilla (clic derecho o mantener pulsado el ratón) | `TurnControls` (`orderWheel`) |
-| «Ir aquí» llega de verdad: si el destino está al alcance, la unidad va hasta él | `TurnControls` (`travelGoals`, `arriveTravellers`) |
+| «Ir aquí» llega de verdad: si el destino está al alcance, la unidad va hasta él | `view3d/systems/pulse/travellers.ts` (pura, con test); lo hace `TurnControls` (`arriveTravellers`) |
 | Los turnos se animan seguidos, unidad a unidad, sin carteles ni esperas entre turnos | `TurnControls` (`quietTurns`) |
 
 En marcha no salen los carteles ni el sonido de cada turno, ni la escena de combate de cerca: cortarían
