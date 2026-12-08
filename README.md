@@ -1,31 +1,63 @@
 # Ilogic (remake)
 
-Remake en **TypeScript + three.js** (3D) de *Ilogic*, el juego de estrategia por turnos
-(estilo Advance Wars) que hicimos en Java en 2013. El codigo Java se recupero
-descompilando el `.jar`; las reglas, la IA y el generador de mapas se han portado
-a partir de el, con vuestra musica original; el tablero es ahora 3D y la interfaz, HTML (Preact).
+[![Jugar](https://img.shields.io/badge/jugar-en%20el%20navegador-3aa8ff)](https://usources.github.io/ilogic-remake/)
+[![Release](https://img.shields.io/github/v/release/uSources/ilogic-remake?label=versi%C3%B3n)](https://github.com/uSources/ilogic-remake/releases/latest)
+[![Web](https://github.com/uSources/ilogic-remake/actions/workflows/pages.yml/badge.svg)](https://github.com/uSources/ilogic-remake/actions/workflows/pages.yml)
+[![Release](https://github.com/uSources/ilogic-remake/actions/workflows/release.yml/badge.svg)](https://github.com/uSources/ilogic-remake/actions/workflows/release.yml)
 
-**Jugar:** https://usources.github.io/ilogic-remake/ (se publica sola con cada push a `main`,
-`.github/workflows/pages.yml`). Descargas para jugar sin conexion en
-[Releases](https://github.com/uSources/ilogic-remake/releases).
+**Estrategia por turnos en 3D en el navegador**, al estilo Advance Wars: compra unidades en tus
+fábricas, muévelas por un tablero de vóxeles con relieve, clima y niebla de guerra, captura edificios
+y conquista la Base enemiga. Se juega contra la IA, en una campaña de misiones o en línea contra otras
+personas, en el ordenador o en el móvil, y se instala como app para jugar sin conexión.
 
-**Previews:** las PR con la etiqueta `preview` se publican en su propia URL,
-`https://usources.github.io/ilogic-remake/preview/<hash>/` (`.github/workflows/preview.yml`). El enlace sale en
-un comentario de la PR, se pone al dia con cada push y la carpeta se borra al quitar la etiqueta o cerrar la PR.
-La web y las previews salen de la rama `gh-pages` (Settings → Pages → Deploy from a branch → `gh-pages`). El hash
-usa el secreto opcional `PREVIEW_SALT`: con el, la URL no se puede calcular; aun asi la rama `gh-pages` es publica,
-asi que no es un control de acceso.
+<p align="center">
+  <img src="docs/img/partida.jpg" alt="Una partida: el tablero 3D con ciudades, fábricas y tanques azules junto al mar, el día, el clima, el dinero y el minimapa" width="640">
+</p>
+
+<p align="center">
+  <b><a href="https://usources.github.io/ilogic-remake/">▶ Jugar ahora</a></b> ·
+  <a href="https://github.com/uSources/ilogic-remake/releases/latest">Descargar (un solo fichero, sin conexión)</a> ·
+  <a href="CHANGELOG.md">Novedades</a>
+</p>
+
+Es el remake de *Ilogic*, el juego que hicimos en Java en 2013. El código Java se recuperó
+descompilando el `.jar`; las reglas, la IA y el generador de mapas se han portado a partir de él, con
+la música original. El tablero es ahora 3D (TypeScript + three.js) y la interfaz, HTML (Preact).
+
+### Qué tiene
+
+- **19 unidades** de tierra, mar y aire (infantería, tanques, artillería, aviones, transportes...),
+  cada una con su ficha, sus fuerzas y sus debilidades, y **escenas de combate** en 3D al atacar.
+- **Escaramuza** en mapas al azar (cada uno con un código para compartirlo) o personalizada: tamaño,
+  terreno, niebla, dinero, límite de días, clima, veteranía, tope de ejército...
+- **Campaña** de 6 misiones hechas a mano, con un tutorial.
+- **En línea**: buscar rival o crear una sala con amigos (de 2 a 4 equipos), por turnos sin prisa o en vivo.
+- **Modos en prueba**: *Frente* (sin dinero: el mapa se reparte en sectores que dan reserva y
+  suministro, [docs/PLAN-FRENTE.md](docs/PLAN-FRENTE.md)) y *Pulsos* (las rondas pasan solas y pausas
+  para dar órdenes, `/?pulsos`, [docs/PLAN-PULSOS.md](docs/PLAN-PULSOS.md)).
+- En español e inglés, con teclado, ratón o pantalla táctil, y teclas configurables.
+
+### Índice
+
+[Requisitos](#requisitos) · [Uso](#uso) · [Jugar en línea](#jugar-en-línea) ·
+[Como se juega](#como-se-juega) · [Unidades y edificios](#unidades-y-edificios) ·
+[Estructura](#estructura) · [Calidad del codigo](#calidad-del-codigo) ·
+[GitHub: automatizaciones](#github-automatizaciones) · [Commits](#commits) ·
+[Notas de parche](#notas-de-parche) · [Diferencias con el original](#diferencias-con-el-original-de-2013) ·
+[Creditos](#creditos)
 
 ## Requisitos
 
-- [Node.js](https://nodejs.org) 20 o superior.
+- [Node.js](https://nodejs.org) 22.12 o superior (lo piden Vite y Vitest; GitHub usa la 22).
+- Solo para recompilar los graficos (`npm run assets`): Python 3 con `tools/art/requirements.txt`.
 
 ## Uso
 
 ```bash
 npm install          # la primera vez
 npm run dev          # abre el juego en http://localhost:5173 y recarga al guardar cambios
-                     # (/?seed=2013: escaramuza directa en ese mapa; /units3d.html: playground de modelos)
+                     # /?seed=2013: escaramuza directa en ese mapa (&mode=front: modo Frente;
+                     # &pulsos: partida por pulsos); /units3d.html: playground de modelos
 npm test             # tests de la logica (reglas, mapas, IA, guardado)
 npm run build        # version para publicar en dist/ (subela a cualquier hosting estatico)
 npm run build:single # todo el juego en un solo fichero: dist-single/ilogic.html
@@ -281,12 +313,35 @@ que se escuchan en una pagina y los elegidos pasan a `public/assets/` ya recorta
 - `CLAUDE.md` y `AGENTS.md` (el mismo contenido para otras IAs): normas y comandos.
 - `docs/ARQUITECTURA.md` (capas, flujo de un turno, vista 3D, decisiones), `docs/RED.md` (la partida
   por la red de punta a punta) y `docs/AGENTES.md` (como comprobar el trabajo).
-- Skills en `.claude/skills/`: `ilogic-code`, `ashfox` (modelos 3D), `arte-retro-diffusion`,
-  `nueva-unidad`, `nueva-mision`, `sacar-version` y `equilibrar`.
+- Skills en `.claude/skills/`: `ilogic-code`, `estetica`, `ashfox` (modelos 3D), `arte-retro-diffusion`,
+  `nueva-unidad`, `nueva-mision`, `sacar-version`, `equilibrar` y `sonidos`.
 - `.claude/settings.json`: formato y lint automaticos al editar y proteccion de ficheros generados.
-- GitHub: `@claude` en issues y PRs y revision automatica de PRs (ver "Claude en GitHub").
+- GitHub: `@claude` en issues y PRs y revision automatica de PRs (ver "GitHub: automatizaciones").
 
-## Claude en GitHub
+## GitHub: automatizaciones
+
+| Workflow | Cuando | Que hace | Necesita |
+|---|---|---|---|
+| Tests (`ci.yml`) | Cada PR | `npm run check`; obligatorio para fusionar (job `check`) | — |
+| Commits (`commits.yml`) | Cada PR | commitlint: commits con gitmoji; obligatorio (job `commitlint`) | — |
+| Secretos (`secretos.yml`) | Cada PR | gitleaks en los commits de la PR | — |
+| Revision de Claude (`claude-review.yml`) | Cada PR (no borrador) | Revision en un comentario y en linea | Secreto de Claude |
+| Claude (`claude.yml`) | `@claude` en issue, comentario o revision | Responde o hace el cambio en una rama | Secreto de Claude |
+| Preview (`preview.yml`) | PR con la etiqueta `preview` | Publica la PR en su propia URL | `PREVIEW_SALT` (opcional) |
+| Web (`pages.yml`) | Push a `main` | Publica el juego en GitHub Pages | Variable `VITE_SERVER_URL` (opcional) |
+| Release (`release.yml`) | Push a `main` que cambia `package.json` o `CHANGELOG.md` | Release `vx.y.z` con notas e `ilogic.html` | — |
+| Servidor (`server.yml`) | Push a `main` que toca `server/` o `src/core/` | Publica el servidor de partidas en Cloudflare | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
+
+Los que necesitan un secreto no fallan sin el: avisan y no hacen nada (asi un fork no se rompe).
+
+**Previews:** las PR con la etiqueta `preview` se publican en su propia URL,
+`https://usources.github.io/ilogic-remake/preview/<hash>/`. El enlace sale en un comentario de la PR, se
+pone al dia con cada push y la carpeta se borra al quitar la etiqueta o cerrar la PR. La web y las previews
+salen de la rama `gh-pages` (Settings → Pages → Deploy from a branch → `gh-pages`). El hash usa el secreto
+opcional `PREVIEW_SALT`: con el, la URL no se puede calcular; aun asi la rama `gh-pages` es publica, asi
+que no es un control de acceso.
+
+**Claude:**
 
 - `.github/workflows/claude.yml`: escribir `@claude ...` en una issue o en un PR y Claude lo hace
   (responde, cambia el codigo en una rama, abre PR), siguiendo `CLAUDE.md` y las skills.
@@ -344,7 +399,6 @@ retocar en la web de GitHub, pero el siguiente cambio del CHANGELOG lo vuelve a 
 ## Diferencias con el original de 2013
 
 El modo "reglas de 2013" se quitó (27-10-2026).
-
 
 Las reglas son las del juego original salvo los fallos que se han corregido. Todos estan
 marcados en el codigo con `[CAMBIO]`. Los principales:
