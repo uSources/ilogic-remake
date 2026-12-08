@@ -21,7 +21,6 @@ export const orders = {
   pickedTitle: 'Elegidas',
   squadLeave: 'Sacar de la escuadra',
   detached: 'Destacada',
-  travelArrives: 'Una unidad con orden ya llega este turno: muévela tú, con todo su movimiento',
   travelSet: 'Orden dada: irá avanzando sola cada turno (muévela tú para cancelarla)',
   travelUnreachable: 'No puede llegar ahí',
 };

@@ -1,7 +1,7 @@
 /**
  * [EXPERIMENTO] La partida por pulsos (`?pulsos`, docs/PLAN-PULSOS.md): cada ronda es un pulso. En
  * marcha, el turno propio se acaba solo poco despues de empezar (lo cumplen las ordenes permanentes,
- * como siempre al empezar y acabar el turno) y la partida sigue con el de los demas. P la pausa: lo que
+ * como siempre al empezar y acabar el turno) y la partida sigue con el de los demas. E (o P) la pausa: lo que
  * va en curso termina y, al volver a tocarle a quien mira, se queda quieta para dar ordenes. Tambien se
  * para sola cuando pasa algo que pide decidir (pulsePauses.ts). Solo decide: acabar el turno y la
  * pastilla llegan de fuera.
@@ -28,8 +28,8 @@ export interface PulseHost {
   isBoardFree(): boolean;
   /** La pastilla de arriba (null: quitarla). */
   show(clock: TurnClockVM | null): void;
-  /** Acaba el pulso propio: lo que falte de las ordenes y acabar el turno. */
-  endPulse(): Promise<void>;
+  /** Acaba el pulso propio: acabar el turno (desde ya, deja de ser el propio: `isMyTurn` da false). */
+  endPulse(): void;
 }
 
 export class PulseRunner {
@@ -41,7 +41,6 @@ export class PulseRunner {
   private wasFighting = false;
   /** Desde cuando espera la partida al turno propio (null: no es su turno). */
   private myTurnSince: number | null = null;
-  private isEnding = false;
   private shown = '';
 
   constructor(private readonly host: PulseHost) {}
@@ -51,7 +50,7 @@ export class PulseRunner {
     return this.stop === null;
   }
 
-  /** P: pausar o seguir. Pausada en el turno de otro, se queda quieta al volver al propio. */
+  /** E o P: pausar o seguir. Pausada en el turno de otro, se queda quieta al volver al propio. */
   togglePause(): void {
     this.stop = this.stop ? null : 'player';
     this.myTurnSince = this.host.isMyTurn() ? this.host.now() : null;
@@ -60,7 +59,6 @@ export class PulseRunner {
 
   /** Cada fotograma: al volver el turno propio mira si pausar; en marcha, lo pasa al cabo de PULSE_MS. */
   tick(): void {
-    if (this.isEnding) return;
     if (!this.host.isMyTurn()) {
       this.myTurnSince = null;
       return this.publish();
@@ -68,7 +66,7 @@ export class PulseRunner {
     if (this.myTurnSince === null) this.arrive();
     this.publish();
     if (this.stop || !this.host.isBoardFree()) return;
-    if (this.host.now() - (this.myTurnSince ?? 0) >= PULSE_MS) void this.endPulse();
+    if (this.host.now() - (this.myTurnSince ?? 0) >= PULSE_MS) this.endPulse();
   }
 
   /** Vuelve el turno propio: si ha pasado algo que pide decidir, se para. */
@@ -84,16 +82,10 @@ export class PulseRunner {
   }
 
   /** Una unidad sin orden se queda quieta: la partida sigue igual (llega dinero, se acerca el enemigo). */
-  private async endPulse(): Promise<void> {
+  private endPulse(): void {
     this.before = pulseSnapshot(this.host.s, this.host.viewer);
-    this.isEnding = true;
-    try {
-      await this.host.endPulse();
-    } finally {
-      // Si falla, el pulso no se queda bloqueado: en el siguiente fotograma vuelve a mirar.
-      this.isEnding = false;
-      this.myTurnSince = null;
-    }
+    this.myTurnSince = null;
+    this.host.endPulse();
   }
 
   /** La pastilla, solo si ha cambiado. */

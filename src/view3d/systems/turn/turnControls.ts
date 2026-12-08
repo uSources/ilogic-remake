@@ -15,7 +15,8 @@
  */
 import type { SoundStage } from '../../ports/stage';
 import { availableActions, groupMoveOrder, groupMoveStep, isValidAction } from '../../../core/actions';
-import { arrivalOf, orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
+import type { PulseTurns } from '../pulse/pulseTurns';
+import { goHereAction, orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
 import { boxSelect, clickSelect, type ClickMods, type Selection } from '../../../controls/selection';
 import { posOf, samePos } from '../../../core/geom';
 import type { Building, GameAction, GameEvent, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
@@ -96,7 +97,7 @@ type Mode =
   /** Elegir la casilla donde bajar a `passenger` del transporte `unit`. */
   | { kind: 'unload'; unit: Unit; passenger: Unit; tiles: Pos[] }
   | { kind: 'buy'; building: Building; options: BuyOption[]; selected: number }
-  /** [EXPERIMENTO] La rueda de ordenes en la casilla `at` para estas unidades (pulsos: orderWheel.ts). */
+  /** La rueda de ordenes en la casilla `at` para estas unidades (pulsos: orderWheel.ts). */
   | { kind: 'orderWheel'; units: Unit[]; at: Pos; options: WheelOption[]; selected: number };
 
 type UnitMode = Extract<Mode, { kind: 'unit' }>;
@@ -141,12 +142,10 @@ export interface TurnHost {
   /** Se juega con el dedo: la rueda ofrece ademas «Elegir varias» (con raton hay recuadro y Mayusculas). */
   touch?: boolean;
   /**
-   * [EXPERIMENTO] La partida va por pulsos (`?pulsos`, docs/PLAN-PULSOS.md): clic derecho o mantener en
-   * una casilla abre la rueda de ordenes, y las mandadas ir alli llegan solas.
+   * La partida va por pulsos (systems/pulse; sin poner, la de siempre): clic derecho o mantener en una
+   * casilla abre la rueda de ordenes y, en marcha, los turnos pasan sin cartel ni sonido.
    */
-  pulses?: boolean;
-  /** [EXPERIMENTO] Pulsos en marcha: los turnos pasan sin su cartel ni su sonido (cortarian el ritmo). */
-  quietTurns?(): boolean;
+  readonly pulse?: PulseTurns;
   /** La partida o lo elegido ha cambiado: volver a pintar piezas e interfaz. */
   refresh(): void;
   /** Volver a pintar solo la interfaz: mientras se anima una accion propia, las piezas siguen como antes de ella. */
@@ -154,6 +153,13 @@ export interface TurnHost {
   /** La partida se ha acabado (tras el cartel de victoria o derrota). */
   onOver(): void;
 }
+
+/** La accion de dar a esas unidades la orden de pelear `order` en `at`. */
+const standingOrderAt = (units: readonly Unit[], order: TurnEndOrderKind, at: Pos): GameAction => ({
+  kind: 'giveStandingOrder',
+  uids: units.map((unit) => unit.uid),
+  order: { kind: order, at: posOf(at) },
+});
 
 export class TurnControls {
   private mode: Mode = { kind: 'idle' };
@@ -165,8 +171,6 @@ export class TurnControls {
   private isAdding = false;
   /** La ultima tecla de grupo que eligio uno, y cuando: dos seguidas llevan la camara. */
   private lastGroupKey: { n: number; at: number } | null = null;
-  /** [EXPERIMENTO] Pulsos: a donde se mando ir a cada unidad (uid), hasta que llega (arriveTravellers). */
-  private readonly travelGoals = new Map<number, Pos>();
   /** Se esta llevando la partida hasta el turno propio (`runUntilInput`): no se empieza otra vez. */
   private isRunning = false;
   /** La partida ha seguido sin quien mira mientras se animaba algo: al acabar, a mirar a los demas. */
@@ -209,11 +213,16 @@ export class TurnControls {
     this.isRunning = false;
     if (stop.kind === 'over') return this.finish(stop.result.winners.some((team) => team === this.host.viewer));
     this.isBusy = false;
-    if (!this.host.quietTurns?.()) {
+    if (!this.isQuiet) {
       showBanner(turnBanner('own', this.s.day, this.weatherIfChanged()));
       this.host.sounds.play('turn_start');
     }
     this.host.refresh();
+  }
+
+  /** Pulsos en marcha: los turnos pasan sin su cartel ni su sonido (cortarian el ritmo). */
+  private get isQuiet(): boolean {
+    return this.host.pulse?.isRunning ?? false;
   }
 
   private async showOthers(events: GameEvent[]): Promise<void> {
@@ -224,7 +233,7 @@ export class TurnControls {
 
   /** Al empezar el turno de otro equipo, el cartel con de quien es (el propio lo enseña runUntilInput). */
   private announceOthersTurn(events: readonly GameEvent[]): void {
-    if (this.host.quietTurns?.()) return;
+    if (this.isQuiet) return;
     for (const event of events) {
       if (event.kind === 'turnStart' && event.actor !== this.host.viewer) {
         showBanner(turnBanner(sideOf(this.s, this.host.viewer, event.actor), event.day));
@@ -420,8 +429,10 @@ export class TurnControls {
 
   /** La orden en la casilla tocada; despues siguen elegidas. */
   private async giveOrderAt(units: readonly Unit[], order: TurnEndOrderKind, at: Pos): Promise<void> {
-    const uids = units.map((unit) => unit.uid);
-    await this.performThenChoose({ kind: 'giveStandingOrder', uids, order: { kind: order, at: { x: at.x, y: at.y } } }, uids);
+    await this.performThenChoose(
+      standingOrderAt(units, order, at),
+      units.map((unit) => unit.uid),
+    );
   }
 
   /** Hace la accion y deja elegidas esas unidades (las que aun se puedan elegir). */
@@ -946,7 +957,7 @@ export class TurnControls {
     const own = unitAt(this.s, pos);
     const chosen = this.selectedUnits();
     if (own && isSelectable(this.host.viewer, own)) return this.openRadialOf(own, chosen);
-    if (chosen.length && this.host.pulses) return this.openOrderWheel(chosen, pos);
+    if (chosen.length && this.host.pulse) return this.openOrderWheel(chosen, pos);
     if (chosen.length) void this.giveOrderAt(chosen, orderForTile(this.s, this.host.viewer, pos), pos);
   }
 
@@ -969,7 +980,7 @@ export class TurnControls {
     this.setMode({ kind: 'group', units: [...units], radial, selected: 0 });
   }
 
-  /** [EXPERIMENTO] Pulsos: la rueda de lo que se puede mandar a esas unidades en `at`. */
+  /** Pulsos: la rueda de lo que se puede mandar a esas unidades en `at` (orderWheel.ts). */
   private openOrderWheel(units: readonly Unit[], at: Pos): void {
     const options = wheelOptions(this.s, this.host.viewer, units, at);
     if (!options.length) return void this.host.sounds.play('ui_error');
@@ -977,36 +988,26 @@ export class TurnControls {
     this.setMode({ kind: 'orderWheel', units: [...units], at: posOf(at), options, selected: 0 });
   }
 
+  /**
+   * Dada la orden de la rueda, las unidades se sueltan: se manda y se sigue con otras, como en un juego
+   * de estrategia en tiempo real (si se quedaran elegidas, el siguiente clic seria para ellas).
+   */
   private async pickWheel({ units, at }: WheelMode, option: WheelOption | undefined): Promise<void> {
     if (!option) return;
-    if (option !== 'goHere') return this.giveOrderAt(units, orderKindOf(option), at);
     this.setMode({ kind: 'idle' });
-    for (const unit of units) await this.sendTo(unit, at);
-    await this.arriveTravellers();
-    this.choose(new Set(units.map((unit) => unit.uid)));
+    if (option === 'goHere') {
+      for (const unit of units) await this.sendTo(unit, at);
+    } else {
+      await this.perform(standingOrderAt(units, orderKindOf(option), at));
+    }
   }
 
-  /** Ir alli: la orden de viaje si no llega ya (y su primer paso, si aun se mueve); si llega, lo hara al llegar. */
+  /** «Ir aqui»: moverse si ya llega; si no, la orden de ir alli (llega sola) y su primer paso, si aun se mueve. */
   private async sendTo(unit: Unit, at: Pos): Promise<void> {
-    this.travelGoals.set(unit.uid, posOf(at));
-    const order = travelOrder(unit, at);
-    if (!isValidAction(this.s, this.host.viewer, order) || !(await this.perform(order))) return;
+    const action = goHereAction(this.s, this.host.viewer, unit, at);
+    if (!action || !(await this.perform(action)) || action.kind === 'move') return;
     const step: GameAction = { kind: 'gotoStep', uid: unit.uid };
     if (isValidAction(this.s, this.host.viewer, step)) await this.perform(step);
-  }
-
-  /**
-   * [EXPERIMENTO] Pulsos: las mandadas ir alli cuyo viaje ha acabado al quedar el destino al alcance
-   * hacen ese ultimo trozo (en la partida normal lo hace quien juega). Antes de acabar cada pulso.
-   */
-  async arriveTravellers(): Promise<void> {
-    for (const [uid, goal] of [...this.travelGoals]) {
-      const unit = this.s.units.find((candidate) => candidate.uid === uid);
-      const arrival = unit ? arrivalOf(this.s, this.host.viewer, unit, goal) : ({ kind: 'done' } as const);
-      if (arrival.kind === 'travelling') continue;
-      this.travelGoals.delete(uid);
-      if (arrival.kind === 'arrive') await this.perform(arrival.move);
-    }
   }
 
   /** Cierra la rueda si estaba abierta (lo elegido sigue elegido). true si lo estaba. */

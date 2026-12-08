@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { PulseTurns } from '../src/view3d/systems/pulse/pulseTurns';
 import { newUnit } from '@core/measure';
 import { GameSession, humanController, passiveController, type Controller } from '@core/session';
 import type { GameEvent, GameState } from '@core/model';
@@ -20,17 +21,17 @@ const kindsOf = (events: readonly GameEvent[]): string[] => events.map((event) =
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** Una partida vacia con un soldado propio en (5,5), ya en el turno de la persona. */
-async function myTurn() {
+async function myTurn(pulse?: PulseTurns) {
   const s = blankState();
   const soldier = newUnit(s, SOLDIER, PLAYER, { x: 5, y: 5 });
   const seat = new HotSeat(PLAYER, () => {});
-  const turn = turnOnScreen(s, [humanController(), passiveController()], seat);
+  const turn = turnOnScreen(s, [humanController(), passiveController()], seat, pulse);
   await turn.controls.runUntilInput();
   return { s, soldier, ...turn };
 }
 
 /** El turno 3D de la partida `s` en una pantalla de prueba, con esos controladores y quien mira en ella (`seat`). */
-function turnOnScreen(s: GameState, controllers: Controller[], seat: HotSeat) {
+function turnOnScreen(s: GameState, controllers: Controller[], seat: HotSeat, pulse?: PulseTurns) {
   const marks = new FakeMarks();
   const board = new FakeBoard(s);
   const events = new FakeEvents(board);
@@ -48,6 +49,7 @@ function turnOnScreen(s: GameState, controllers: Controller[], seat: HotSeat) {
     sounds,
     // Toda la partida se ve en la pantalla de prueba.
     screen: { isOnScreen: () => true },
+    pulse,
     refresh: () => board.sync(),
     publish: () => {},
     onOver: () => {},
@@ -56,6 +58,25 @@ function turnOnScreen(s: GameState, controllers: Controller[], seat: HotSeat) {
 }
 
 describe('turno 3D con puertos', () => {
+  it('pulsos: dar una orden con la rueda suelta las unidades (ir aqui y las de pelear)', async () => {
+    const paused: PulseTurns = { isRunning: false };
+    for (const [option, order] of [
+      ['goHere', 'goto'],
+      ['orderToDefend', 'defend'],
+    ] as const) {
+      const { soldier, controls } = await myTurn(paused);
+      await controls.tap(soldier);
+      controls.context({ x: 5, y: 15 });
+      const wheel = controls.menu();
+      const index = wheel?.kind === 'radial' ? wheel.items.findIndex((item) => item.id === option) : -1;
+      expect(index, option).toBeGreaterThanOrEqual(0);
+      controls.pickMenu(index);
+      await settle();
+      expect(controls.selectedUnits(), option).toEqual([]);
+      expect(soldier.standingOrder?.kind, option).toBe(order);
+    }
+  });
+
   it('tocar una unidad propia la elige: enseña a donde llega, la marca y suena', async () => {
     const { soldier, marks, sounds, controls } = await myTurn();
     await controls.tap(soldier);

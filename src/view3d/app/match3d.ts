@@ -43,7 +43,7 @@ import { OnlinePlay } from '../systems/net/onlinePlay';
 import { TurnClock } from '../systems/net/turnClock';
 import { notifyTurn } from '../systems/net/turnNotice';
 import { backToMenu, pulsesOn, type StartedGame } from './gameStart';
-import { PulseRunner } from '../systems/turn/pulseRunner';
+import { matchPulses, type MatchPulses, type PulseTurnPort } from './matchPulses';
 import { battleLookupOf, battleScenesNow, startBattleScene } from './battleScene';
 import type { GroupMode } from '../../controls/inputCommands';
 import type { Point3 } from '../ports/camera';
@@ -167,8 +167,8 @@ export function playMatch(
     },
     incomeSpots: (team, source) => incomeSpotsOf(state, team, source),
     get battleScenes() {
-      // [EXPERIMENTO] Pulsos en marcha: sin la escena de combate de cerca (pararia cada turno con pelea).
-      return pulse?.isRunning ? 'never' : battleScenesNow();
+      // Pulsos en marcha: sin la escena de combate de cerca (pararia cada turno con pelea).
+      return pulses?.runner.isRunning ? 'never' : battleScenesNow();
     },
     battle: battleLookupOf(
       () => state,
@@ -219,8 +219,19 @@ export function playMatch(
     threat.toggle();
     publish();
   }
-  /** [EXPERIMENTO] `?pulsos`: cada ronda es un pulso que pasa solo; P pausa (docs/PLAN-PULSOS.md). Solo en esta pantalla. */
-  const pulses = !online && pulsesOn();
+  /** `?pulsos`, sin red: cada ronda es un pulso que pasa solo (matchPulses.ts). */
+  const pulses: MatchPulses | null =
+    !online && pulsesOn()
+      ? matchPulses({
+          s: state,
+          get viewer() {
+            return seat.team;
+          },
+          turn: (): PulseTurnPort => controls,
+          isBoardFree: isBoardFreeForPulse,
+          show: (clock) => ui.set({ turnClock: clock }),
+        })
+      : null;
   const controls = new TurnControls({
     runner,
     get viewer() {
@@ -232,8 +243,7 @@ export function playMatch(
     events: { play: (events) => playEvents(events, stages) },
     sounds,
     touch: window.matchMedia('(pointer: coarse)').matches,
-    pulses,
-    quietTurns: (): boolean => pulse?.isRunning ?? false,
+    pulse: pulses?.turns,
     refresh,
     publish,
     onOver: () => showEndSoon(),
@@ -302,9 +312,9 @@ export function playMatch(
     if (controls.isWatchingOthers || !controls.cancel()) pause.open();
   }
 
-  /** [EXPERIMENTO] Acabar el turno (E o el boton); por pulsos, los turnos pasan solos y es play o pausa. */
+  /** Acabar el turno (E o el boton); por pulsos, los turnos pasan solos y es play o pausa. */
   function pressEndTurn(): void {
-    if (pulse) pulse.togglePause();
+    if (pulses) pulses.runner.togglePause();
     else endGuard.press();
   }
 
@@ -367,7 +377,7 @@ export function playMatch(
     tap: unlessOver((pos: Pos, mods: ClickMods) => void controls.tap(pos, mods)),
     context: unlessOver((pos: Pos) => controls.context(pos)),
     boxSelect: unlessOver((box: ScreenBox, add: boolean) => controls.selectBox(scene.tilesInBox(ownUnitsOnBoard(), box), add)),
-    holdWithMouse: pulses,
+    holdWithMouse: !!pulses,
     onFrame: (listener) => scene.onFrame(listener),
   });
   /** Eligiendo a quien atacar (tras «Atacar» en el bocadillo), las teclas son suyas: ← → otro enemigo, Intro, Esc. */
@@ -384,23 +394,7 @@ export function playMatch(
     if (menuKind && menuKind !== 'chips') return false;
     return ![seat, matchEnd, helpPanel, options, pause].some((panel) => panel.isOpen);
   }
-  const pulse: PulseRunner | null = pulses
-    ? new PulseRunner({
-        s: state,
-        get viewer() {
-          return seat.team;
-        },
-        now: () => performance.now(),
-        isMyTurn: () => controls.isMyTurn,
-        isBoardFree: isBoardFreeForPulse,
-        show: (clock) => ui.set({ turnClock: clock }),
-        endPulse: async () => {
-          await controls.arriveTravellers();
-          controls.endTurn();
-        },
-      })
-    : null;
-  if (pulse) scene.onFrame(() => pulse.tick());
+  if (pulses) scene.onFrame(() => pulses.runner.tick());
 
   installKeys({
     camera,
@@ -411,7 +405,7 @@ export function playMatch(
     panels: [seat, matchEnd, helpPanel, options, pause, buyKeys, targetKeys],
     sounds: audio.sounds,
     endTurn: pressEndTurn,
-    pulsePause: () => pulse?.togglePause(),
+    pulsePause: () => pulses?.runner.togglePause(),
     nextUnit: nextIdle,
     cancel: escape,
     accept: () => controls.acceptMenu(),
@@ -449,7 +443,7 @@ export function playMatch(
     online,
     board,
     controls,
-    pulse,
+    pulse: pulses?.runner ?? null,
     camera,
     world: scene.world,
     weather: scene.weather,
