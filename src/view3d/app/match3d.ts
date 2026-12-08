@@ -302,13 +302,13 @@ export function playMatch(
     if (controls.isWatchingOthers || !controls.cancel()) pause.open();
   }
 
-  /** Elige la unidad y lleva la camara hasta ella. */
   /** [EXPERIMENTO] Acabar el turno (E o el boton); por pulsos, los turnos pasan solos y es play o pausa. */
   function pressEndTurn(): void {
     if (pulse) pulse.togglePause();
     else endGuard.press();
   }
 
+  /** Elige la unidad y lleva la camara hasta ella. */
   function focusUnit(uid: number): void {
     const unit = state.units.find((candidate) => candidate.uid === uid);
     if (!unit) return;

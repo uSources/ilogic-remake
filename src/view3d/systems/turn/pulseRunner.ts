@@ -87,9 +87,13 @@ export class PulseRunner {
   private async endPulse(): Promise<void> {
     this.before = pulseSnapshot(this.host.s, this.host.viewer);
     this.isEnding = true;
-    await this.host.endPulse();
-    this.isEnding = false;
-    this.myTurnSince = null;
+    try {
+      await this.host.endPulse();
+    } finally {
+      // Si falla, el pulso no se queda bloqueado: en el siguiente fotograma vuelve a mirar.
+      this.isEnding = false;
+      this.myTurnSince = null;
+    }
   }
 
   /** La pastilla, solo si ha cambiado. */
