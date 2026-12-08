@@ -10,6 +10,7 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 ## [Sin publicar]
 
 ### Cambios de juego
+- **«Ir allí» llega hasta el final**: una unidad con la orden de ir a una casilla ya no se para a las puertas cuando el destino le queda al alcance, esperando a que la muevas tú: anda ese último trozo ella sola y después aún puede atacar o capturar. Si el destino está ocupado, se queda lo más cerca que puede y entra cuando se libera.
 - **Conquistar te da más ejército**: el tope de puntos de mando ya no es 30 para todos, sino 10 más 3 por cada edificio tuyo. Antes, quien iba ganando no podía tener más ejército que quien perdía, y el que perdía reponía todo lo que le destruías: el frente no se movía. Ahora, cada edificio que tomas te deja sacar más unidades, y al rival, menos. Lo pone al pasar por encima del dinero. En Nueva partida → Personalizada eliges la base (5, 10 o 20) o quitas el tope.
 - **Sin ejército, pierdes**: si te quedas sin unidades y no puedes comprar ninguna (sin un edificio libre donde fabricar o sin dinero, contando lo que cobrarás al acabar el día), has perdido. Antes un bando sin ejército aguantaba días con la Base rodeada hasta que llegaba un soldado a capturarla. La campaña no cambia.
 
@@ -27,6 +28,7 @@ Release en GitHub. El juego lee las Releases de GitHub para enseñar las notas a
 <!-- en -->
 
 ### Gameplay
+- **«Go there» goes all the way**: a unit ordered to go to a tile no longer stops short when the destination comes within reach, waiting for you to move it: it walks that last stretch on its own and can still attack or capture afterwards. If the destination is taken, it stays as close as it can and moves in once it is free.
 - **Conquering gives you a bigger army**: the command point cap is no longer 30 for everyone, but 10 plus 3 for each building you own. Before, whoever was winning couldn't field a bigger army than the loser, and the loser rebuilt everything you destroyed: the front never moved. Now every building you take lets you field more units, and your rival fewer. Hover over your money to see it. In New game → Custom you pick the base (5, 10 or 20) or remove the cap.
 - **No army, you lose**: if you have no units left and can't buy any (no free building to build at, or not enough money, counting what you'll earn at the end of the day), you lose. Before, a side with no army held out for days with its Base surrounded until a soldier came to capture it. The campaign doesn't change.
 
