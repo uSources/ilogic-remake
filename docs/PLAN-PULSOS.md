@@ -31,7 +31,7 @@ cambian. Lo nuevo es cómo los vive quien juega.
 | Pieza | Dónde |
 |---|---|
 | Play y pausa: en marcha, el turno propio se acaba solo poco después de empezar | `view3d/systems/pulse/pulseRunner.ts` (lo monta `app/matchPulses.ts`) |
-| Pausa inteligente: empieza un combate (no cada golpe de uno que sigue), pierdes un edificio, una unidad llega a donde iba | `view3d/systems/pulse/pulsePauses.ts` (puro, con test) |
+| Pausa inteligente: atacan a una unidad que no estaba ya peleando (no cada golpe de una pelea que sigue), pierdes un edificio, una unidad cumple su orden (cualquiera: atacar, capturar, ir) y se queda sin nada que hacer | `view3d/systems/pulse/pulsePauses.ts` (puro, con test) |
 | La pastilla de arriba: en marcha o en pausa y por qué | `ui/models/pulse.ts` |
 | La rueda de órdenes en una casilla (clic derecho o mantener pulsado el ratón) | `TurnControls` (`orderWheel`) |
 | «Ir aquí» llega de verdad: el viaje anda el último trozo él solo, en cualquier partida (fase 1, hecha) | `core/rules/travel.ts` (`travelStepOf`); la rueda, `turn/orderWheel.ts` (`goHereAction`) |

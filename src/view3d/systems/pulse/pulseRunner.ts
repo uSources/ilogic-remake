@@ -9,7 +9,7 @@
 import type { GameState, TeamId } from '../../../core/model';
 import type { TurnClockVM } from '../../../hud/store';
 import { pulseVM, type PulseStop } from '../../../ui/models/pulse';
-import { pulsePauses, pulseSnapshot, type PulseSnapshot } from './pulsePauses';
+import { NOBODY_FIGHTING, pulsePauses, pulseSnapshot, type PulseSnapshot } from './pulsePauses';
 
 /**
  * Lo que se queda quieto el turno propio en marcha antes de pasar (ms). Casi nada: con 700 ms la partida
@@ -37,8 +37,8 @@ export class PulseRunner {
   private stop: PulseStop | null = 'noOrders';
   /** Como estaba lo de quien mira al acabar su pulso (para la pausa inteligente al volver). */
   private before: PulseSnapshot | null = null;
-  /** En el pulso anterior hubo pelea: seguir peleando no vuelve a parar. */
-  private wasFighting = false;
+  /** A quien dieron en el pulso anterior: que le sigan dando no vuelve a parar. */
+  private wasFighting = NOBODY_FIGHTING;
   /** Desde cuando espera la partida al turno propio (null: no es su turno). */
   private myTurnSince: number | null = null;
   private shown = '';
