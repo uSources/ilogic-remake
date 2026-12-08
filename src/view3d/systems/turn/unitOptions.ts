@@ -27,7 +27,7 @@ import { targetsInReach } from './attackPlan';
  * dos de la vista que solo cambian lo elegido: elegir la escuadra de la unidad y, con el dedo, empezar
  * a elegir varias.
  */
-export type UnitOption = UnitMenuOption | SelectionOption | 'undo' | 'squadSelect' | 'pickSeveral';
+export type UnitOption = UnitMenuOption | SelectionOption | 'undo' | 'squadSelect' | 'pickSeveral' | 'goHere';
 
 /**
  * Una opcion como sale en el bocadillo de la unidad. La que no se puede ahora lleva el porque

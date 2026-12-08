@@ -58,6 +58,9 @@ export function pendingStart(): GameStart | null {
   return start;
 }
 
+/** [EXPERIMENTO] La partida va por pulsos: `?pulsos` en la direccion (docs/PLAN-PULSOS.md). */
+export const pulsesOn = (): boolean => new URLSearchParams(location.search).has('pulsos');
+
 /** Lo apuntado tiene forma de partida (lo escribe `startGame` en esta misma pagina). */
 function isGameStart(value: unknown): value is GameStart {
   if (typeof value !== 'object' || value === null || !('start' in value)) return false;

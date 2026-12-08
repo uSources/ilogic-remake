@@ -59,4 +59,11 @@ export const turn: Translation<typeof es> = {
   minimap: 'Minimap (M) · click to jump',
   loading: 'Loading',
   nextUnit: 'Tab: next unit',
+  pulseRunning: 'Running · E to pause',
+  pulseResume: 'E to go on',
+  pulsePaused: 'Paused',
+  pulseCombat: 'A battle starts',
+  pulseBuildingLost: 'You lost a building',
+  pulseArrived: 'A unit has arrived',
+  pulseNoOrders: 'Give orders: right click or hold',
 };

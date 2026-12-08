@@ -43,6 +43,8 @@ export interface KeyHost {
   /** Donde suenan las ordenes de menu de los paneles (moverse, aceptar, volver), como en el menu. */
   sounds: SoundPort;
   endTurn(): void;
+  /** P: pausar o seguir la partida por pulsos (si va por pulsos). */
+  pulsePause(): void;
   nextUnit(): void;
   cancel(): void;
   /** Intro: elegir la opcion señalada del menu abierto. */
@@ -73,6 +75,7 @@ type CursorCommand = CommandOf<'cursor'>;
 
 const KEY_ACTIONS: KeyActions = {
   endTurn: (_command, host) => host.endTurn(),
+  pulsePause: (_command, host) => host.pulsePause(),
   nextUnit: (_command, host) => host.nextUnit(),
   cancel: (_command, host) => host.cancel(),
   accept: (_command, host) => host.accept(),

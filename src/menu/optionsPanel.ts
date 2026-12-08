@@ -65,6 +65,7 @@ const VOLUME_LABELS: Readonly<Record<VolumeChannel, TextKey>> = {
 /** El nombre de cada orden cuya tecla se puede cambiar (textos en i18n/<idioma>/options.ts). */
 const KEY_LABELS: Readonly<Record<KeyBindingId, TextKey>> = {
   endTurn: 'key_endTurn',
+  pulsePause: 'key_pulsePause',
   nextUnit: 'key_nextUnit',
   orderHere: 'key_orderHere',
   orderAttack: 'key_orderAttack',

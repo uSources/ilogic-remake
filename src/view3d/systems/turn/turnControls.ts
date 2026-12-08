@@ -14,7 +14,8 @@
  * buscar por su uid (`onBoardNow`) despues de cada accion.
  */
 import type { SoundStage } from '../../ports/stage';
-import { availableActions, groupMoveOrder, groupMoveStep } from '../../../core/actions';
+import { availableActions, groupMoveOrder, groupMoveStep, isValidAction } from '../../../core/actions';
+import { arrivalOf, orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
 import { boxSelect, clickSelect, type ClickMods, type Selection } from '../../../controls/selection';
 import { posOf, samePos } from '../../../core/geom';
 import type { Building, GameAction, GameEvent, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
@@ -94,9 +95,12 @@ type Mode =
   | { kind: 'order'; units: Unit[]; order: TurnEndOrderKind }
   /** Elegir la casilla donde bajar a `passenger` del transporte `unit`. */
   | { kind: 'unload'; unit: Unit; passenger: Unit; tiles: Pos[] }
-  | { kind: 'buy'; building: Building; options: BuyOption[]; selected: number };
+  | { kind: 'buy'; building: Building; options: BuyOption[]; selected: number }
+  /** [EXPERIMENTO] La rueda de ordenes en la casilla `at` para estas unidades (pulsos: orderWheel.ts). */
+  | { kind: 'orderWheel'; units: Unit[]; at: Pos; options: WheelOption[]; selected: number };
 
 type UnitMode = Extract<Mode, { kind: 'unit' }>;
+type WheelMode = Extract<Mode, { kind: 'orderWheel' }>;
 type TargetMode = Extract<Mode, { kind: 'target' }>;
 type GroupMode3D = Extract<Mode, { kind: 'group' }>;
 
@@ -136,6 +140,13 @@ export interface TurnHost {
   screen: ScreenView;
   /** Se juega con el dedo: la rueda ofrece ademas «Elegir varias» (con raton hay recuadro y Mayusculas). */
   touch?: boolean;
+  /**
+   * [EXPERIMENTO] La partida va por pulsos (`?pulsos`, docs/PLAN-PULSOS.md): clic derecho o mantener en
+   * una casilla abre la rueda de ordenes, y las mandadas ir alli llegan solas.
+   */
+  pulses?: boolean;
+  /** [EXPERIMENTO] Pulsos en marcha: los turnos pasan sin su cartel ni su sonido (cortarian el ritmo). */
+  quietTurns?(): boolean;
   /** La partida o lo elegido ha cambiado: volver a pintar piezas e interfaz. */
   refresh(): void;
   /** Volver a pintar solo la interfaz: mientras se anima una accion propia, las piezas siguen como antes de ella. */
@@ -154,6 +165,8 @@ export class TurnControls {
   private isAdding = false;
   /** La ultima tecla de grupo que eligio uno, y cuando: dos seguidas llevan la camara. */
   private lastGroupKey: { n: number; at: number } | null = null;
+  /** [EXPERIMENTO] Pulsos: a donde se mando ir a cada unidad (uid), hasta que llega (arriveTravellers). */
+  private readonly travelGoals = new Map<number, Pos>();
   /** Se esta llevando la partida hasta el turno propio (`runUntilInput`): no se empieza otra vez. */
   private isRunning = false;
   /** La partida ha seguido sin quien mira mientras se animaba algo: al acabar, a mirar a los demas. */
@@ -178,7 +191,8 @@ export class TurnControls {
     return this.isRunning;
   }
 
-  private get isMyTurn(): boolean {
+  /** Le toca a quien mira y la partida espera lo que haga (no se anima nada). */
+  get isMyTurn(): boolean {
     return !this.isBusy && this.host.runner.session.awaitingInput === this.host.viewer;
   }
 
@@ -195,8 +209,10 @@ export class TurnControls {
     this.isRunning = false;
     if (stop.kind === 'over') return this.finish(stop.result.winners.some((team) => team === this.host.viewer));
     this.isBusy = false;
-    showBanner(turnBanner('own', this.s.day, this.weatherIfChanged()));
-    this.host.sounds.play('turn_start');
+    if (!this.host.quietTurns?.()) {
+      showBanner(turnBanner('own', this.s.day, this.weatherIfChanged()));
+      this.host.sounds.play('turn_start');
+    }
     this.host.refresh();
   }
 
@@ -208,6 +224,7 @@ export class TurnControls {
 
   /** Al empezar el turno de otro equipo, el cartel con de quien es (el propio lo enseña runUntilInput). */
   private announceOthersTurn(events: readonly GameEvent[]): void {
+    if (this.host.quietTurns?.()) return;
     for (const event of events) {
       if (event.kind === 'turnStart' && event.actor !== this.host.viewer) {
         showBanner(turnBanner(sideOf(this.s, this.host.viewer, event.actor), event.day));
@@ -290,6 +307,7 @@ export class TurnControls {
       case 'unload':
         return this.tapUnload(mode.unit, mode.passenger, mode.tiles, pos);
       case 'buy':
+      case 'orderWheel':
         return void this.cancel();
     }
   }
@@ -300,7 +318,7 @@ export class TurnControls {
   selectedUnits(): readonly Unit[] {
     const mode = this.mode;
     if (mode.kind === 'unit' || mode.kind === 'target') return [mode.unit];
-    return mode.kind === 'group' || mode.kind === 'order' ? mode.units : [];
+    return mode.kind === 'group' || mode.kind === 'order' || mode.kind === 'orderWheel' ? mode.units : [];
   }
 
   /** Los uids de lo elegido ahora. */
@@ -769,6 +787,8 @@ export class TurnControls {
         return this.groupRadial(mode);
       case 'order':
         return { kind: 'prompt', title: t('orderPick'), items: [{ id: 'back', label: t('back') }], selected: 0, at: mode.units[0]! };
+      case 'orderWheel':
+        return this.wheelMenu(mode);
       case 'idle':
         return null;
       default:
@@ -798,6 +818,13 @@ export class TurnControls {
     return { kind: 'radial', title, items: optionItems(this.s, first, radial.map(choiceOf)), selected, at: first };
   }
 
+  private wheelMenu({ units, at, options, selected }: WheelMode): MenuView | null {
+    const [first] = units;
+    if (!first) return null;
+    const title = `${t('pickedTitle')} · ${units.length}`;
+    return { kind: 'radial', title, items: optionItems(this.s, first, options.map(choiceOf)), selected, at };
+  }
+
   private buyMenu(building: Building, options: readonly BuyOption[], selected: number): MenuView {
     const { funds } = teamState(this.s, this.host.viewer);
     const items = options.map((option) => buyItem(this.s, this.host.viewer, option, funds));
@@ -809,7 +836,8 @@ export class TurnControls {
 
   hoverMenu(index: number): void {
     const mode = this.mode;
-    if (mode.kind !== 'unit' && mode.kind !== 'target' && mode.kind !== 'group' && mode.kind !== 'buy') return;
+    if (mode.kind !== 'unit' && mode.kind !== 'target' && mode.kind !== 'group' && mode.kind !== 'buy' && mode.kind !== 'orderWheel')
+      return;
     this.setMode({ ...mode, selected: index });
   }
 
@@ -822,6 +850,7 @@ export class TurnControls {
     if (mode.kind === 'unload') this.select(mode.unit);
     if (mode.kind === 'order') this.choose(this.selection);
     if (mode.kind === 'buy') void this.pickBuy(mode.building, mode.options[index]);
+    if (mode.kind === 'orderWheel') void this.pickWheel(mode, mode.options[index]);
   }
 
   /** La opcion `index` de la rueda abierta o del bocadillo (ninguna si esta apagada: no se elige). */
@@ -834,7 +863,8 @@ export class TurnControls {
   /** Elegir la opcion señalada (Intro). */
   acceptMenu(): void {
     const mode = this.mode;
-    if (mode.kind === 'unit' || mode.kind === 'target' || mode.kind === 'group' || mode.kind === 'buy') this.pickMenu(mode.selected);
+    if (mode.kind === 'unit' || mode.kind === 'target' || mode.kind === 'group' || mode.kind === 'buy' || mode.kind === 'orderWheel')
+      this.pickMenu(mode.selected);
   }
 
   /** Una opcion (ficha o rueda) con estas unidades (una o un grupo). */
@@ -899,7 +929,7 @@ export class TurnControls {
     if (mode.kind === 'unit' && lastUndoableMove(this.s)?.uid === mode.unit.uid)
       void this.actThenSelect(mode.unit, { kind: 'undoMove', uid: mode.unit.uid });
     else if (mode.kind === 'unload' || mode.kind === 'target') this.select(mode.unit);
-    else if (mode.kind === 'order') this.choose(this.selection);
+    else if (mode.kind === 'order' || mode.kind === 'orderWheel') this.choose(this.selection);
     else this.setMode({ kind: 'idle' });
     return true;
   }
@@ -916,6 +946,7 @@ export class TurnControls {
     const own = unitAt(this.s, pos);
     const chosen = this.selectedUnits();
     if (own && isSelectable(this.host.viewer, own)) return this.openRadialOf(own, chosen);
+    if (chosen.length && this.host.pulses) return this.openOrderWheel(chosen, pos);
     if (chosen.length) void this.giveOrderAt(chosen, orderForTile(this.s, this.host.viewer, pos), pos);
   }
 
@@ -936,6 +967,46 @@ export class TurnControls {
     if (!radial.length) return;
     this.host.sounds.play('ui_open');
     this.setMode({ kind: 'group', units: [...units], radial, selected: 0 });
+  }
+
+  /** [EXPERIMENTO] Pulsos: la rueda de lo que se puede mandar a esas unidades en `at`. */
+  private openOrderWheel(units: readonly Unit[], at: Pos): void {
+    const options = wheelOptions(this.s, this.host.viewer, units, at);
+    if (!options.length) return void this.host.sounds.play('ui_error');
+    this.host.sounds.play('ui_open');
+    this.setMode({ kind: 'orderWheel', units: [...units], at: posOf(at), options, selected: 0 });
+  }
+
+  private async pickWheel({ units, at }: WheelMode, option: WheelOption | undefined): Promise<void> {
+    if (!option) return;
+    if (option !== 'goHere') return this.giveOrderAt(units, orderKindOf(option), at);
+    this.setMode({ kind: 'idle' });
+    for (const unit of units) await this.sendTo(unit, at);
+    await this.arriveTravellers();
+    this.choose(new Set(units.map((unit) => unit.uid)));
+  }
+
+  /** Ir alli: la orden de viaje si no llega ya (y su primer paso, si aun se mueve); si llega, lo hara al llegar. */
+  private async sendTo(unit: Unit, at: Pos): Promise<void> {
+    this.travelGoals.set(unit.uid, posOf(at));
+    const order = travelOrder(unit, at);
+    if (!isValidAction(this.s, this.host.viewer, order) || !(await this.perform(order))) return;
+    const step: GameAction = { kind: 'gotoStep', uid: unit.uid };
+    if (isValidAction(this.s, this.host.viewer, step)) await this.perform(step);
+  }
+
+  /**
+   * [EXPERIMENTO] Pulsos: las mandadas ir alli cuyo viaje ha acabado al quedar el destino al alcance
+   * hacen ese ultimo trozo (en la partida normal lo hace quien juega). Antes de acabar cada pulso.
+   */
+  async arriveTravellers(): Promise<void> {
+    for (const [uid, goal] of [...this.travelGoals]) {
+      const unit = this.s.units.find((candidate) => candidate.uid === uid);
+      const arrival = unit ? arrivalOf(this.s, this.host.viewer, unit, goal) : ({ kind: 'done' } as const);
+      if (arrival.kind === 'travelling') continue;
+      this.travelGoals.delete(uid);
+      if (arrival.kind === 'arrive') await this.perform(arrival.move);
+    }
   }
 
   /** Cierra la rueda si estaba abierta (lo elegido sigue elegido). true si lo estaba. */
