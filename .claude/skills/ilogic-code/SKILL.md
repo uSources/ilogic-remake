@@ -177,7 +177,7 @@ del porque. Reescribir sin cambiar lo que hace: `npm run huella` tiene que dar l
   lint (`no-deprecated`); se usa lo nuevo. Un apaño a proposito para un navegador viejo va con
   `// eslint-disable-next-line @typescript-eslint/no-deprecated -- el porque`.
 - Nunca claves, tokens ni contraseñas en el repo (es publico): lo vigilan gitleaks y la revision de
-  Claude en cada PR (README, "Claude en GitHub").
+  Claude en cada PR (README, "GitHub: automatizaciones").
 - Las reglas cambiadas respecto al juego de 2013 llevan `[CAMBIO]` en un comentario con el porque.
 - Comentarios y nombres de cara al jugador en español, sin tildes en el codigo (si en los textos).
 - Vista 3D: cada partida va en su carga de pagina (`gameStart.ts`), asi que no hay que deshacer
