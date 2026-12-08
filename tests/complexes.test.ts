@@ -124,12 +124,17 @@ describe('complejos: los edificios en grupos de complexes.json', () => {
       heart: 'Castle',
       buildings: ['City'],
       shape: { kind: 'fixed', offsets: [] },
-      gives: [{ kind: 'gold' as 'reserve', amount: 1 }],
+      gives: [
+        { kind: 'gold' as 'reserve', amount: 1 },
+        { kind: 'unit', unit: 'Dragon', every: 0 },
+      ],
     });
     const errors = validateContent(files);
     expect(errors).toContain('complejo Broken: heart nombra el edificio "Castle", que no existe');
     expect(errors).toContain('complejo Broken: shape.offsets tiene que tener un sitio por edificio de buildings');
-    expect(errors).toContain('complejo Broken: gives[0].kind tiene que ser reserve');
+    expect(errors).toContain('complejo Broken: gives[0].kind tiene que ser reserve, unit');
+    expect(errors.some((error) => error.startsWith('complejo Broken: gives[1].unit'))).toBe(true);
+    expect(errors.some((error) => error.startsWith('complejo Broken: gives[1].every'))).toBe(true);
   });
 
   it('los complejos se guardan con la partida', () => {

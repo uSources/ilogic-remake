@@ -124,6 +124,7 @@ const EVENT_FOG: { readonly [K in GameEventKind]: EventFogRule<K> } = {
   load: bothKnownWithPath,
   unload: whenKnown((event) => [event.uid, event.passenger]),
   spawn: whenKnown((event) => [event.uid]),
+  reinforcement: whenKnown((event) => [event.uid]),
   wait: whenKnown((event) => [event.uid]),
   supply: (event, witness) => (witness.knows(event.uid) ? { ...event, repairs: witness.knownOf(event.repairs) } : null),
   remove: whenKnown((event) => [event.uid]),

@@ -92,7 +92,7 @@ describe('partidas guardadas', () => {
 
   it.each([
     ['JSON roto', () => '{'],
-    ['version desconocida', () => serialize({ ...sample(), version: 18 as 17 })],
+    ['version desconocida', () => serialize({ ...sample(), version: 19 as 18 })],
     [
       'equipo caido sin caida apuntada',
       () => {

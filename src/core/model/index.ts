@@ -7,7 +7,7 @@ export type { ControllerKind, TeamId, TeamState } from './team';
 export type { DefeatReason, TeamFall } from './defeat';
 export type { Unit, UnitTurnState } from './unit';
 export type { Building } from './building';
-export type { MapComplex } from './complex';
+export type { MapComplex, SectorReinforcement } from './complex';
 export type {
   StandingOrder,
   StandingOrderKind,

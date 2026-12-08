@@ -31,6 +31,11 @@
         {
           "kind": "reserve",
           "amount": 1000
+        },
+        {
+          "kind": "unit",
+          "unit": "LTank",
+          "every": 4
         }
       ]
     },
@@ -48,6 +53,11 @@
         {
           "kind": "reserve",
           "amount": 1000
+        },
+        {
+          "kind": "unit",
+          "unit": "LFighter",
+          "every": 6
         }
       ]
     },
@@ -64,6 +74,11 @@
         {
           "kind": "reserve",
           "amount": 1000
+        },
+        {
+          "kind": "unit",
+          "unit": "Soldier",
+          "every": 2
         }
       ]
     },

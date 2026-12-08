@@ -18,12 +18,16 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
 - **El mapa está hecho de sectores.** Los edificios ya no salen sueltos: salen en **complejos**
   prefabricados (una Fábrica con su Fortaleza, un Aeropuerto con su Fortaleza…) y cada complejo es
   un sector, con su frontera pintada en el tablero.
-- **El terreno da tres cosas:**
+- **El terreno da cuatro cosas:**
   - **Reserva:** cada sector propio suma un poco al día; mucho menos que los ingresos de ahora.
   - **Suministro:** un sector está **conectado** si hay un camino de sectores propios hasta tu Base.
     En uno **aislado** los edificios no curan ni sacan unidades. Cortar el frente del rival es una
     jugada en sí, como las líneas de suministro de la Conquista.
   - **Despliegue:** las unidades de la reserva solo entran por edificios de sectores conectados.
+  - **Refuerzos** (8-12-2026): cada complejo da gratis su unidad (Puesto, tanque ligero; Base aérea,
+    caza ligero; Pueblo, soldado) en cuanto lo tomas y luego cada pocos días, si está conectado y ya
+    no vive la anterior. Sale junto al corazón defendiéndolo. Así no hay que acordarse de sacar
+    unidades (lo que se le hacía bola al usuario) sin llenar el mapa ni gastar la reserva.
 
 ## Decidido
 

@@ -61,13 +61,10 @@ sigue igual (llega el dinero, se acerca el enemigo) hasta que pase algo que pida
 5. **Órdenes que faltan** según lo que se vea al jugar (patrullar, retirarse a curar…).
 6. **¿Turnos a la vez de verdad?** Por dentro y en pantalla, el enemigo va después de ti.
    Hacerlo de verdad (choques en la misma casilla, orden de los disparos, la IA) solo si al jugar se nota.
-7. **Con el modo Frente** (PR #241: complejos, sectores, reserva y suministro), hablado el 8-12-2026:
-   cada complejo da su tipo de unidad (Puesto, tanques; Base aérea, aviones; Pueblo, soldados; la
-   Refinería sigue dando reserva). Al tomarlo por primera vez, en el momento; luego la repone cada
-   pocos días, gratis y solo si el sector está conectado a la Base. Para no llenar el mapa de unidades
-   sin orden (por eso se descartó la fábrica automática): no da otra mientras siga viva la suya, y la
-   que sale defiende su sector hasta que le den otra orden. Medir la bola de nieve con
-   `npm run balance`. También en la Conquista (sobre todo en el mapamundi), cuando llegue.
+7. **Con el modo Frente** (hecho en el núcleo el 8-12-2026: `docs/PLAN-FRENTE.md`, «Refuerzos»): cada
+   complejo da su unidad gratis en cuanto se toma y luego cada pocos días, si está conectado y ya no
+   vive la anterior; sale defendiendo su sector. Se prueba con `/?seed=2013&mode=front&pulsos`.
+   Falta: en la Conquista (sobre todo en el mapamundi), cuando llegue.
 
 ## Descartado
 

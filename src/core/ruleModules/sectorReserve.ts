@@ -22,19 +22,24 @@ declare module '../model/events' {
   }
 }
 
-type EffectOf<K extends ComplexEffectDef['kind']> = Extract<ComplexEffectDef, { kind: K }>;
-
 /**
- * Lo que da al dia cada clase de efecto de un complejo (content/complexes.ts, `COMPLEX_EFFECTS`).
- * Una clase nueva tiene que decirlo aqui (el compilador obliga), aunque sea 0.
+ * Lo que da al dia un efecto de un complejo (content/complexes.ts, `COMPLEX_EFFECTS`). Una clase nueva
+ * tiene que decirlo aqui (el compilador obliga), aunque sea 0.
  */
-export const EFFECT_RESERVE: { readonly [K in ComplexEffectDef['kind']]: (effect: EffectOf<K>) => number } = {
-  reserve: (effect) => effect.amount,
-};
+function effectReserve(effect: Readonly<ComplexEffectDef>): number {
+  switch (effect.kind) {
+    case 'reserve':
+      return effect.amount;
+    // La unidad la da otro modulo (sectorReinforcements): reserva, ninguna.
+    case 'unit':
+      return 0;
+    default:
+      return effect satisfies never;
+  }
+}
 
 /** Lo que da al dia un sector de ese complejo: lo de todos sus efectos. */
-export const sectorReserve = (type: ComplexType): number =>
-  type.gives.reduce((total, effect) => total + EFFECT_RESERVE[effect.kind](effect), 0);
+export const sectorReserve = (type: ComplexType): number => type.gives.reduce((total, effect) => total + effectReserve(effect), 0);
 
 /** Lo que da cada sector conectado del equipo. */
 function sectorParts(s: GameState, team: TeamId): IncomePart[] {

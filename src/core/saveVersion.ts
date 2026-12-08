@@ -7,4 +7,4 @@
  */
 import type { GameState } from './model';
 
-export const SAVE_VERSION: GameState['version'] = 17;
+export const SAVE_VERSION: GameState['version'] = 18;

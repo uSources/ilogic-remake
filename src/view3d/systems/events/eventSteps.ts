@@ -295,8 +295,8 @@ function atSeenTile(name: SoundName, pos: Pos, board: BoardLookup | null): Anima
 /** Un sonido sin sitio, solo si el suceso es de quien mira (lo de los demas no se oye: sus esperas, su dinero). */
 const forViewer = (name: SoundName, team: TeamId, day: DayLookup | null): AnimationStep[] => (day?.viewer === team ? [sound(name)] : []);
 
-/** Aparece una unidad comprada (la de cualquiera, si se ve su casilla): el sonido de lo que la hace. */
-function spawnSteps(event: EventOf<'spawn'>, { board }: StepContext): AnimationStep[] {
+/** Aparece una unidad comprada o que da un sector (la de cualquiera, si se ve su casilla): el sonido de lo que la hace. */
+function spawnSteps(event: Pick<EventOf<'spawn'>, 'unitType' | 'at'>, { board }: StepContext): AnimationStep[] {
   const motion = board?.motionOf(event.unitType) ?? 'march';
   return atSeenTile(spawnSound(motion), event.at, board);
 }
@@ -304,6 +304,7 @@ function spawnSteps(event: EventOf<'spawn'>, { board }: StepContext): AnimationS
 /** Lo que solo suena (sin animacion): cada suceso con su sonido y su sitio. */
 const SOUND_ONLY_STEPS: EventStepBuilders = {
   spawn: spawnSteps,
+  reinforcement: spawnSteps,
   load: (event, { pieces }) => atVisiblePiece('load', event.into, pieces),
   unload: (event, { board }) => atSeenTile('unload', event.to, board),
   merge: (event, { pieces }) => atVisiblePiece('merge', event.into, pieces),

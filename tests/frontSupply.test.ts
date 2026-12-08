@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultContent } from '@core/content/default';
+import { sectorReserve } from '@core/ruleModules/sectorReserve';
 import { newGameState } from '@core/gameState';
 import { GAME_MODES } from '@core/modes';
 import { blankMap } from '@core/mapGrid';
@@ -81,7 +82,7 @@ describe('suministro de los sectores', () => {
 
   it('un sector cortado no da reserva: solo los conectados', () => {
     const s = cutFront();
-    const reserveOf = (type: string) => s.content.complexes.byId[type]!.gives[0]!.amount;
+    const reserveOf = (type: string) => sectorReserve(s.content.complexes.byId[type]!);
     expect(incomeOf(s, 0)).toBe(reserveOf(s.content.homeComplex.id));
     middleHeart(s).owner = 0;
     expect(incomeOf(s, 0)).toBe(reserveOf(s.content.homeComplex.id) + 2 * reserveOf('Outpost'));

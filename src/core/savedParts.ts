@@ -267,9 +267,14 @@ function isValidUndoableMove(frame: SaveFrame, move: unknown): boolean {
   return move.capture === null || isCaptureProgress(frame, move.capture);
 }
 
-/** Un complejo de un tipo que existe, con su corazon en el mapa. */
+/** La ultima unidad que ha dado un sector: de un equipo de la partida, con su uid y su dia. */
+const isValidReinforcement = (frame: SaveFrame, given: unknown): boolean =>
+  isObject(given) && isTeam(frame, given.team) && isUid(given.uid) && isInt(given.day, 1, MAX_DAY);
+
+/** Un complejo de un tipo que existe, con su corazon en el mapa (y lo que ha dado su sector, si ha dado algo). */
 function isValidComplex(frame: SaveFrame, complex: unknown): boolean {
-  return isObject(complex) && isEntryId(frame.content.complexes, complex.type) && isPosOn(frame.board, complex.heart);
+  if (!isObject(complex) || !isEntryId(frame.content.complexes, complex.type) || !isPosOn(frame.board, complex.heart)) return false;
+  return complex.reinforcement === undefined || isValidReinforcement(frame, complex.reinforcement);
 }
 
 /** Lo opcional de la partida que este roto se quita, y la partida sigue sin ello. */

@@ -8,7 +8,7 @@
  *   en `COMPLEX_SHAPES`; donde van, en `SHAPE_SPOTS` (mapgen/complexes.ts).
  * - donde se pone (`placement`): `COMPLEX_PLACEMENTS` (mapgen/complexes.ts).
  * - lo que da su sector (`gives`): la validacion de cada efecto en `COMPLEX_EFFECTS`; lo que hace en
- *   la partida, con la reserva de la escaramuza de frente (fase 3 del plan).
+ *   la partida, los modulos del modo frente (reserva, `sectorReserve`; unidades, `sectorReinforcements`).
  * Una clase nueva es su forma en el tipo de aqui y su entrada en esas listas (el compilador obliga).
  */
 import type { Checker, Scope } from './check';
@@ -21,8 +21,13 @@ import type { BuildingDef, ContentContext, Texts } from './types';
  */
 export type ComplexShapeDef = { kind: 'around'; radius: number } | { kind: 'fixed'; offsets: [number, number][] };
 
-/** Lo que da el sector de un complejo a quien lo tiene. reserve: `amount` de reserva cada dia. */
-export type ComplexEffectDef = { kind: 'reserve'; amount: number };
+/**
+ * Lo que da el sector de un complejo a quien lo tiene (si esta conectado):
+ * - reserve: `amount` de reserva cada dia.
+ * - unit: una unidad de tipo `unit` (units.json), gratis, en cuanto lo toma y luego cada `every` dias,
+ *   mientras no siga viva la anterior (ruleModules/sectorReinforcements.ts).
+ */
+export type ComplexEffectDef = { kind: 'reserve'; amount: number } | { kind: 'unit'; unit: string; every: number };
 
 /** Donde se pone un complejo neutral: fair = una copia por equipo, a lo mismo de cada Base; middle = uno solo, a igual distancia de todas. */
 export type ComplexPlacement = 'fair' | 'middle';
@@ -65,6 +70,7 @@ type KindCheck<Union extends { kind: string }, K extends Union['kind']> = (
   field: string,
   value: OfKind<Union, K>,
   complex: ComplexDef,
+  context: ContentContext,
 ) => void;
 
 const isOffset = (value: unknown): value is [number, number] =>
@@ -93,6 +99,10 @@ export const COMPLEX_EFFECTS: { readonly [K in ComplexEffectDef['kind']]: KindCh
   reserve: (scope, field, effect) => {
     scope.num(`${field}.amount`, effect.amount, { min: 0, int: true });
   },
+  unit: (scope, field, effect, _complex, context) => {
+    scope.known(`${field}.unit`, effect.unit, context.unitIds, 'la unidad ');
+    scope.num(`${field}.every`, effect.every, { min: 1, int: true });
+  },
 };
 
 /** Donde se puede poner un complejo (las de COMPLEX_PLACEMENTS, mapgen/complexes.ts). */
@@ -105,6 +115,7 @@ function checkKind<Union extends { kind: string }>(
   field: string,
   value: Union | undefined,
   complex: ComplexDef,
+  context: ContentContext,
 ): void {
   const kinds = Object.keys(checks);
   if (!value || !kinds.includes(value.kind)) {
@@ -117,8 +128,9 @@ function checkKind<Union extends { kind: string }>(
     field: string,
     value: Union,
     complex: ComplexDef,
+    context: ContentContext,
   ) => void;
-  checkOfKind(scope, field, value, complex);
+  checkOfKind(scope, field, value, complex, context);
 }
 
 export function validateComplexes(
@@ -152,14 +164,14 @@ function validateOneComplex(complex: ComplexDef, context: ContentContext, scope:
   if (complex?.home !== undefined) scope.bool('home', complex.home);
   scope.known('heart', complex?.heart, context.buildingIds, 'el edificio ');
   scope.refs('buildings', complex?.buildings, context.buildingIds);
-  if (complex?.shape !== undefined) checkKind(COMPLEX_SHAPES, scope, 'shape', complex.shape, complex);
+  if (complex?.shape !== undefined) checkKind(COMPLEX_SHAPES, scope, 'shape', complex.shape, complex, context);
   if (complex?.placement !== undefined)
     scope.expect(PLACEMENTS.includes(complex.placement), `placement tiene que ser ${PLACEMENTS.join(' o ')}`);
   if (complex?.weight !== undefined) scope.num('weight', complex.weight, { min: Number.MIN_VALUE });
   if (complex?.limit !== undefined) scope.num('limit', complex.limit, { min: 1, int: true });
   if (complex?.themes !== undefined) scope.refs('themes', complex.themes, context.themeIds);
   if (!scope.expect(Array.isArray(complex?.gives), 'gives tiene que ser una lista (vacia si no da nada)')) return;
-  complex.gives.forEach((effect, index) => checkKind(COMPLEX_EFFECTS, scope, `gives[${index}]`, effect, complex));
+  complex.gives.forEach((effect, index) => checkKind(COMPLEX_EFFECTS, scope, `gives[${index}]`, effect, complex, context));
 }
 
 /** Un complejo, resuelto al cargar el contenido (complexes.json), con lo que no dice ya puesto. */

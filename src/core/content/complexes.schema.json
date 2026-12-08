@@ -131,6 +131,25 @@
                       "description": "Reserva que da cada dia a quien tiene el sector."
                     }
                   }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "unit", "every"],
+                  "properties": {
+                    "kind": {
+                      "const": "unit"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "Tipo de unidad (units.json) que da gratis, en cuanto se toma el sector y luego cada `every` dias si no sigue viva la anterior."
+                    },
+                    "every": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Dias entre una unidad y la siguiente."
+                    }
+                  }
                 }
               ]
             },

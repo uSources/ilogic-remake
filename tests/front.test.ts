@@ -35,7 +35,7 @@ describe('escaramuza de frente', () => {
 
   it('al acabar la ronda, cada equipo cobra lo de sus sectores (al empezar, el de salida)', () => {
     const s = frontMatch();
-    const home = s.content.homeComplex.gives[0]!.amount;
+    const home = sectorReserve(s.content.homeComplex);
     expect(incomeOf(s, 0)).toBe(home);
     expect(projectedIncome(s, 0)).toBe(home);
     const before = s.teams.map((team) => team.funds);

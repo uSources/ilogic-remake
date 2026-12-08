@@ -225,7 +225,7 @@ apunta los suyos (`GameState.complexes`: tipo y casilla del corazon).
 | `weight` | Cuanto sale respecto a los demas (si no esta, 1) |
 | `limit` | Veces que puede salir como mucho en un mapa (una tanda cuenta como una) |
 | `themes` | Los temas de mapa en los que sale; si no esta, en todos |
-| `gives` | Lo que da su sector: `{ "kind": "reserve", "amount": 500 }` (reserva al dia en la escaramuza de frente; las cantidades estan sin equilibrar) |
+| `gives` | Lo que da su sector, si esta conectado: `{ "kind": "reserve", "amount": 500 }` (reserva al dia en la escaramuza de frente; las cantidades estan sin equilibrar) o `{ "kind": "unit", "unit": "LTank", "every": 4 }` (esa unidad gratis en cuanto se toma y luego cada `every` dias, si ya no vive la anterior; sale junto al corazon defendiendolo) |
 
 **Complejo nuevo:** una entrada mas en `complexes.json`, sin tocar codigo. El editor la autocompleta
 con `complexes.schema.json`, `npm run check` dice lo que este mal y `tests/complexes.test.ts`

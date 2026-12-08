@@ -23,6 +23,7 @@ import { NO_HEAL_UNDER_FIRE } from './noHealUnderFire';
 import { PASS_ALLIES } from './passAllies';
 import { RELIEF } from './relief';
 import { ROUT } from './rout';
+import { SECTOR_REINFORCEMENTS } from './sectorReinforcements';
 import { SECTOR_RESERVE } from './sectorReserve';
 import { SECTOR_SUPPLY } from './sectorSupply';
 import { TERRAIN_COST } from './terrainCost';
@@ -62,7 +63,7 @@ export const RULE_MODULES: readonly RuleModule[] = [
  * y las reglas leen el modo: GAME_MODES no los puede importar sin un ciclo.
  */
 export const MODE_RULE_MODULES: Partial<Record<GameModeId, readonly RuleModule[]>> = {
-  front: [SECTOR_RESERVE, SECTOR_SUPPLY],
+  front: [SECTOR_RESERVE, SECTOR_SUPPLY, SECTOR_REINFORCEMENTS],
 };
 
 /**
