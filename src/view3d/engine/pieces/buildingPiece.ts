@@ -5,7 +5,7 @@
  */
 import * as THREE from 'three';
 import type { OwnerSide } from '../../../ui/sides';
-import { newCaptureBadge } from './badges';
+import { newCaptureBadge, newLabelBadge, showLabel } from './badges';
 import { buildModel } from './blocks';
 import type { GlbLibrary, GlbUnit } from './glbModels';
 import { buildingModelOf } from './models';
@@ -14,6 +14,8 @@ import { backCornerOf, settlingShare } from './sharedTile';
 import { SIDE_PAINT } from './sidePaint';
 
 const BADGE_HEIGHT = 1.0;
+/** La etiqueta de lo que da su sector, por encima de la chapa de captura. */
+const LABEL_HEIGHT = 1.3;
 /** Donde sale el humo de la chimenea de cada edificio que la tiene (id de buildings.json), en el modelo de Ashfox (1/16 de casilla). */
 const CHIMNEYS: Readonly<Record<string, THREE.Vector3>> = { Factory: new THREE.Vector3(5, 13, 5).divideScalar(16) };
 /** Su tamaño con una unidad encima (por uno). */
@@ -28,6 +30,8 @@ export interface BuildingPiece {
   /** El modelo (dentro de `object`): lo que encoge y se aparta cuando hay una unidad encima. */
   readonly model: THREE.Object3D;
   readonly captureBadge: THREE.Sprite;
+  /** Lo que da su sector, si es el corazon de uno (BuildingLook.reinforcement). */
+  readonly reinforcementBadge: THREE.Sprite;
   /** El lado con el que se pinto: si cambia, se vuelve a construir. */
   readonly side: OwnerSide;
   /** Su modelo de Ashfox (con lo que se mueve: radares, banderas, la bomba del pozo), si lo tiene. */
@@ -47,8 +51,11 @@ export function newBuildingPiece(look: BuildingLook, ground: THREE.Vector3, glbM
   const object = new THREE.Group();
   object.position.copy(ground);
   const captureBadge = newCaptureBadge(BADGE_HEIGHT);
-  object.add(model, captureBadge);
-  return { object, model, captureBadge, side: look.side, glb, type: look.type, isOccupied: look.isOccupied, popping: null };
+  const reinforcementBadge = newLabelBadge(LABEL_HEIGHT);
+  showLabel(reinforcementBadge, look.reinforcement);
+  object.add(model, captureBadge, reinforcementBadge);
+  const { side, type, isOccupied } = look;
+  return { object, model, captureBadge, reinforcementBadge, side, glb, type, isOccupied, popping: null };
 }
 
 /**

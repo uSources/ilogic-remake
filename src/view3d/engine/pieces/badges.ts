@@ -269,3 +269,37 @@ export function showLetter(badge: THREE.Sprite, letter: string | null): void {
   badge.visible = letter !== null;
   if (letter !== null) paint(badge, cachedLetter(letter), new THREE.Vector2(LETTER_SCALE, LETTER_SCALE));
 }
+
+/** La etiqueta de un texto corto (lo que da un sector): tinta oscura con el texto en blanco, tan ancha como el texto. */
+const LABEL_HEIGHT = 24;
+const LABEL_FONT = "bold 16px 'Silkscreen', monospace";
+/** Lo que ocupa cada letra (la Silkscreen es de ancho fijo) y el margen de cada lado, en pixeles. */
+const LABEL_LETTER = 12;
+const LABEL_MARGIN = 8;
+/** Lo que mide en el mundo cada pixel de alto de la etiqueta (casillas). */
+const LABEL_WORLD_PER_PIXEL = 0.0075;
+const LABEL_INK = 'rgba(11, 18, 32, 0.82)';
+
+function drawLabel(draw: CanvasRenderingContext2D, text: string, width: number): void {
+  draw.fillStyle = LABEL_INK;
+  draw.fillRect(0, 0, width, LABEL_HEIGHT);
+  draw.font = LABEL_FONT;
+  draw.textAlign = 'center';
+  draw.textBaseline = 'middle';
+  draw.fillStyle = CHIP_TEXT;
+  draw.fillText(text, width / 2, LABEL_HEIGHT / 2 + 1);
+}
+
+const labelWidth = (text: string): number => text.length * LABEL_LETTER + LABEL_MARGIN * 2;
+
+/** Una etiqueta de texto vacia, a esa altura y centrada (se le pone texto con `showLabel`). */
+export const newLabelBadge = (height: number): THREE.Sprite => newBadge(height);
+
+/** Enseña ese texto o, con null, esconde la etiqueta. */
+export function showLabel(badge: THREE.Sprite, text: string | null): void {
+  badge.visible = text !== null;
+  if (text === null) return;
+  const width = labelWidth(text);
+  const texture = cached(`label:${text}`, () => badgeTexture(width, LABEL_HEIGHT, LABEL_FONT, (draw) => drawLabel(draw, text, width)));
+  paint(badge, texture, new THREE.Vector2(width * LABEL_WORLD_PER_PIXEL, LABEL_HEIGHT * LABEL_WORLD_PER_PIXEL));
+}

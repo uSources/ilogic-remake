@@ -4,12 +4,17 @@
  * mundo de cada sitio (spots.ts). Un sitio de una pieza que ya no esta no pone nada.
  */
 import type * as THREE from 'three';
+import type { Pos } from '../../../core/model';
 import type { EffectStage, PuffKind, Spot } from '../../ports/stage';
 import { explosion } from './explosion';
-import { floatingText, projectile, sparks, type FxHost } from './fx';
+import { floatingText, projectile, sparks } from './fx';
 import { worldOf, type SpotBoard } from './spots';
+import { supplyDrop, type SupplyDropHost } from './supplyDrop';
 
-export interface EffectStageHost extends FxHost {
+/** Las bocanadas de polvo al tocar suelo la caja de suministros. */
+const DROP_DUST = 10;
+
+export interface EffectStageHost extends Omit<SupplyDropHost, 'dust'> {
   board: SpotBoard;
   puff(kind: PuffKind, at: THREE.Vector3, count: number): void;
   scorch(at: THREE.Vector3): void;
@@ -48,6 +53,13 @@ export class FxEffectStage implements EffectStage {
   scorch(at: Spot): void {
     const point = this.at(at);
     if (point) this.host.scorch(point);
+  }
+
+  async supplyDrop(at: Pos): Promise<void> {
+    const ground = this.at({ kind: 'tile', pos: at, lift: 0 });
+    if (!ground) return;
+    const dust = (point: THREE.Vector3) => this.host.puff('dust', point, DROP_DUST);
+    await supplyDrop({ ...this.host, dust }, ground);
   }
 
   private at(spot: Spot): THREE.Vector3 | null {

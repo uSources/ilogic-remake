@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { MAX_LIFE } from '../../../core/data';
 import { samePos } from '../../../core/geom';
 import type { GameState, Pos, TeamId } from '../../../core/model';
-import { showLetter, showLife, showLifeDrop, showLoss, showNumber } from './badges';
+import { showLabel, showLetter, showLife, showLifeDrop, showLoss, showNumber } from './badges';
 import type { GlbLibrary, GlbUnit } from './glbModels';
 import type { PuffSource } from '../fx/particles';
 import type { CueListener } from '../../ports/animationCues';
@@ -227,6 +227,7 @@ export class BoardView {
     }
     piece.isOccupied = look.isOccupied;
     showNumber(piece.captureBadge, look.capture?.points ?? null, look.capture ? CAPTURE_COLOR[look.capture.side] : '');
+    showLabel(piece.reinforcementBadge, look.reinforcement);
   }
 
   private addBuilding(look: BuildingLook): BuildingPiece {

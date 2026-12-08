@@ -28,6 +28,8 @@ export type AnimationStep =
   | { kind: 'text'; at: Spot; text: string; color: string }
   | { kind: 'puff'; puff: PuffKind; at: Spot; count: number }
   | { kind: 'scorch'; at: Spot }
+  /** La caja de suministros cae en paracaidas en esa casilla y se abre (el refuerzo de un sector). */
+  | { kind: 'supplyDrop'; at: Pos }
   /** La escena de combate a pantalla partida (ports/battle.ts); acaba cuando acaba la escena (o la saltan). */
   | { kind: 'battle'; script: BattleScript }
   /** Estos pasos a la vez; acaba cuando acaba el mas largo. */

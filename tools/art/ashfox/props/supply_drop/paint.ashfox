@@ -1,0 +1,47 @@
+ashfox-model 1
+module paint {
+  import "./skin.ashfox" as skin;
+  export surface look: skin.Skin {
+    material = opaque;
+    texture atlas {
+      atlas = (128px, 256px); background = crate; background-alpha = 255;
+      palette {
+        crate = (#94592a, #a8692f, #b8783a);
+        drop_crate_face_d = #6a3e1c;
+        drop_crate_face_y = #e8c020;
+        drop_crate_top_d = #6a3e1c;
+        drop_crate_top_y = #e8c020;
+        strap = (#3e4a2a, #485532, #52603a);
+        chute = (#5e6b3a, #6b7a42, #78884a);
+        chute_seams_32_s = #4c5730;
+        chute_light = (#c8c4a8, #d6d2b6, #e2dec4);
+        chute_seams_26_s = #aaa68c;
+        chute_seams_20_s = #4c5730;
+        chute_seams_10_s = #aaa68c;
+      }
+      stamp drop_crate_face { pixels = "dddddddddddddddddd/dd..............dd/d.d............d.d/d..d....yy....d..d/d...d...yy...d...d/d....d..yy..d....d/d.....d.yy.d.....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d.....d.yy.d.....d/d....d..yy..d....d/d...d...yy...d...d/d..d....yy....d..d/d.d............d.d/dd..............dd/dddddddddddddddddd"; d = drop_crate_face_d; y = drop_crate_face_y; }
+      stamp drop_crate_top { pixels = "dddddddddddddddddd/dd..............dd/d.d............d.d/d..d....yy....d..d/d...d...yy...d...d/d....d..yy..d....d/d.....d.yy.d.....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d....yyyyyyyy....d/d.....d.yy.d.....d/d....d..yy..d....d/d...d...yy...d...d/d..d....yy....d..d/d.d............d.d/dd..............dd/dddddddddddddddddd"; d = drop_crate_top_d; y = drop_crate_top_y; }
+      stamp chute_seams_32 { pixels = "s..............ss..............s/.s.............ss.............s./..s............ss............s../...s...........ss...........s.../....s..........ss..........s..../.....s.........ss.........s...../......s........ss........s....../.......s.......ss.......s......./........s......ss......s......../.........s.....ss.....s........./..........s....ss....s........../...........s...ss...s.........../............s..ss..s............/.............s.ss.s............./..............ssss............../ssssssssssssssssssssssssssssssss/ssssssssssssssssssssssssssssssss/..............ssss............../.............s.ss.s............./............s..ss..s............/...........s...ss...s.........../..........s....ss....s........../.........s.....ss.....s........./........s......ss......s......../.......s.......ss.......s......./......s........ss........s....../.....s.........ss.........s...../....s..........ss..........s..../...s...........ss...........s.../..s............ss............s../.s.............ss.............s./s..............ss..............s"; s = chute_seams_32_s; }
+      stamp chute_seams_26 { pixels = "s...........ss...........s/.s..........ss..........s./..s.........ss.........s../...s........ss........s.../....s.......ss.......s..../.....s......ss......s...../......s.....ss.....s....../.......s....ss....s......./........s...ss...s......../.........s..ss..s........./..........s.ss.s........../...........ssss.........../ssssssssssssssssssssssssss/ssssssssssssssssssssssssss/...........ssss.........../..........s.ss.s........../.........s..ss..s........./........s...ss...s......../.......s....ss....s......./......s.....ss.....s....../.....s......ss......s...../....s.......ss.......s..../...s........ss........s.../..s.........ss.........s../.s..........ss..........s./s...........ss...........s"; s = chute_seams_26_s; }
+      stamp chute_seams_20 { pixels = "s........ss........s/.s.......ss.......s./..s......ss......s../...s.....ss.....s.../....s....ss....s..../.....s...ss...s...../......s..ss..s....../.......s.ss.s......./........ssss......../ssssssssssssssssssss/ssssssssssssssssssss/........ssss......../.......s.ss.s......./......s..ss..s....../.....s...ss...s...../....s....ss....s..../...s.....ss.....s.../..s......ss......s../.s.......ss.......s./s........ss........s"; s = chute_seams_20_s; }
+      stamp chute_seams_10 { pixels = "s...ss...s/.s..ss..s./..s.ss.s../...ssss.../ssssssssss/ssssssssss/...ssss.../..s.ss.s../.s..ss..s./s...ss...s"; s = chute_seams_10_s; }
+      chart crate box { origin = (0px, 0px); fill = crate; face north { stamp drop_crate_face { at = (0px, 0px); } } face south { stamp drop_crate_face { at = (0px, 0px); } } face east { stamp drop_crate_face { at = (0px, 0px); } } face west { stamp drop_crate_face { at = (0px, 0px); } } face up { stamp drop_crate_top { at = (0px, 0px); } } }
+      chart strap_x box { origin = (67px, 187px); fill = strap; }
+      chart strap_z box { origin = (0px, 161px); fill = strap; }
+      chart cord_0 box { origin = (81px, 137px); fill = strap; }
+      chart cord_1 box { origin = (86px, 137px); fill = strap; }
+      chart cord_2 box { origin = (91px, 137px); fill = strap; }
+      chart cord_3 box { origin = (96px, 137px); fill = strap; }
+      chart chute_0 box { origin = (0px, 37px); fill = chute; face up { stamp chute_seams_32 { at = (0px, 0px); } } }
+      chart chute_1 box { origin = (0px, 107px); fill = chute_light; face up { stamp chute_seams_26 { at = (0px, 0px); } } }
+      chart chute_2 box { origin = (0px, 137px); fill = chute; face up { stamp chute_seams_20 { at = (0px, 0px); } } }
+      chart chute_3 box { origin = (43px, 161px); fill = chute_light; face up { stamp chute_seams_10 { at = (0px, 0px); } } }
+      chart skirt_north box { origin = (0px, 182px); fill = chute_light; }
+      chart skirt_south box { origin = (0px, 187px); fill = chute_light; }
+      chart skirt_west box { origin = (0px, 73px); fill = chute_light; }
+      chart skirt_east box { origin = (63px, 73px); fill = chute_light; }
+      grain clustered { seed = 2013; }
+      tone voxel;
+    }
+  }
+}

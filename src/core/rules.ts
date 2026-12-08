@@ -157,6 +157,7 @@ export { boundedDistribution, DAMAGE_MODELS, DAMAGE_MODEL_IDS, damageModelFor, S
 export { mergeTargets, mergeProblem, loadTargets, loadProblem, unloadTiles, unloadProblem } from './rules/transport';
 export { canRepair, canSupply } from './rules/supply';
 export { isCutOff, sectorGrid, sectorMap, suppliedSectors, type SectorMap } from './rules/sectors';
+export { reinforcementDay, sectorUnitOf, type SectorUnit } from './rules/reinforcements';
 export { sectorOwner } from './rules/queries';
 export {
   commandUsed,
