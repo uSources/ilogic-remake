@@ -1,7 +1,7 @@
 /**
  * [EXPERIMENTO] La rueda de ordenes de la partida por pulsos (docs/PLAN-PULSOS.md): mantener pulsado (o
- * clic derecho) en una casilla con unidades elegidas ofrece lo que se les puede mandar alli: ir, atacar,
- * capturar o defender. Que vale lo dice el nucleo (`canDoWithSelection`, `isValidAction`). «Ir aqui» es
+ * clic derecho) en una casilla con unidades elegidas ofrece lo que se les puede mandar alli: ir, perseguir
+ * (sobre un enemigo a la vista), atacar, capturar o defender. Que vale lo dice el nucleo (`canDoWithSelection`, `isValidAction`). «Ir aqui» es
  * la orden de ir alli (que llega sola hasta el final) o, si ya llega este turno, moverse (`goHereAction`).
  * Puro: lo cumple TurnControls.
  */
@@ -14,11 +14,7 @@ import { travelOrder } from './clickIntent';
 /** Lo que sale en la rueda de una casilla, en su orden. */
 export type WheelOption = 'goHere' | (typeof ORDER_OPTIONS)[TurnEndOrderKind];
 
-const WHEEL_ORDERS: readonly TurnEndOrderKind[] = ['attack', 'capture', 'defend'];
-
-/** La orden de una opcion de la rueda que no es ir. */
-export const orderKindOf = (option: Exclude<WheelOption, 'goHere'>): TurnEndOrderKind =>
-  WHEEL_ORDERS.find((kind) => ORDER_OPTIONS[kind] === option) ?? 'defend';
+const WHEEL_ORDERS: readonly TurnEndOrderKind[] = ['hunt', 'attack', 'capture', 'defend'];
 
 /**
  * «Ir aqui» para esa unidad: la orden de ir alli si es un viaje, o moverse si ya llega este turno

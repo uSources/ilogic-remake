@@ -14,9 +14,9 @@
  * buscar por su uid (`onBoardNow`) despues de cada accion.
  */
 import type { SoundStage } from '../../ports/stage';
-import { availableActions, groupMoveOrder, groupMoveStep, isValidAction } from '../../../core/actions';
+import { availableActions, groupMoveOrder, groupMoveStep, isValidAction, ORDER_OPTIONS, selectionAction } from '../../../core/actions';
 import type { PulseTurns } from '../pulse/pulseTurns';
-import { goHereAction, orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
+import { goHereAction, wheelOptions, type WheelOption } from './orderWheel';
 import { boxSelect, clickSelect, type ClickMods, type Selection } from '../../../controls/selection';
 import { posOf, samePos } from '../../../core/geom';
 import type { Building, GameAction, GameEvent, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
@@ -153,13 +153,6 @@ export interface TurnHost {
   /** La partida se ha acabado (tras el cartel de victoria o derrota). */
   onOver(): void;
 }
-
-/** La accion de dar a esas unidades la orden de pelear `order` en `at`. */
-const standingOrderAt = (units: readonly Unit[], order: TurnEndOrderKind, at: Pos): GameAction => ({
-  kind: 'giveStandingOrder',
-  uids: units.map((unit) => unit.uid),
-  order: { kind: order, at: posOf(at) },
-});
 
 export class TurnControls {
   private mode: Mode = { kind: 'idle' };
@@ -429,8 +422,10 @@ export class TurnControls {
 
   /** La orden en la casilla tocada; despues siguen elegidas. */
   private async giveOrderAt(units: readonly Unit[], order: TurnEndOrderKind, at: Pos): Promise<void> {
+    const action = selectionAction(this.s, this.host.viewer, units, ORDER_OPTIONS[order], at);
+    if (!action) return this.host.sounds.play('ui_error');
     await this.performThenChoose(
-      standingOrderAt(units, order, at),
+      action,
       units.map((unit) => unit.uid),
     );
   }
@@ -998,7 +993,8 @@ export class TurnControls {
     if (option === 'goHere') {
       for (const unit of units) await this.sendTo(unit, at);
     } else {
-      await this.perform(standingOrderAt(units, orderKindOf(option), at));
+      const action = selectionAction(this.s, this.host.viewer, units, option, at);
+      if (action) await this.perform(action);
     }
   }
 

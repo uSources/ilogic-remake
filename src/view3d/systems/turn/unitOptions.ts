@@ -111,6 +111,7 @@ export const ORDER_KINDS: { readonly [Option in UnitOption]?: TurnEndOrderKind }
   orderToAttack: 'attack',
   orderToCapture: 'capture',
   orderToDefend: 'defend',
+  orderToHunt: 'hunt',
 };
 
 /** Las de una unidad que se cumplen con una sola accion, sin elegir nada mas. */

@@ -6,7 +6,7 @@
  */
 
 import { isAlliedOwner } from '../teams';
-import { manhattan, samePos } from '../geom';
+import { manhattan, posOf, samePos } from '../geom';
 import { moveRange } from '../rules/movement';
 import { buildingAt, teamUnits, unitById } from '../rules/queries';
 import { effectiveStandingOrder, standingOrderAt } from '../squads/standingOrderQueries';
@@ -16,7 +16,7 @@ import { knownFoes } from '../playerView';
 import { isCapturer } from '../util/predicates';
 import { standingOrderPlayOrder, standingOrderStep, formation, formationFrom } from './formation';
 import { captureHere, retreat, tryAttack } from './tactics';
-import { fireOnTheWay, guardZone, SHOOT_FROM_HERE } from './engagement';
+import { fireOnTheWay, guardZone, pursue, SHOOT_FROM_HERE } from './engagement';
 import { autopilotProfileOf } from './defaultProfile';
 
 /**
@@ -40,6 +40,8 @@ interface StandingOrderTurnContext {
   unit: Unit;
   /** Casilla de destino de la orden. */
   at: Pos;
+  /** A quien persigue (solo la de perseguir). */
+  target?: number;
 }
 
 /** Juega el turno de una unidad con una orden de ese tipo. Devuelve true si la orden se ha cumplido (o ya no tiene sentido). */
@@ -104,6 +106,25 @@ function* attackOrderTurn(turn: StandingOrderTurnContext): ActionPlan<boolean> {
 }
 
 /**
+ * Perseguir: si ve a su presa, apunta donde esta (la orden la sigue) y va a por ella, disparandole si
+ * llega; a otros, solo si le pillan de camino. Si no la ve, va a donde la vio; al llegar sin verla (muerta
+ * o perdida), la orden esta cumplida.
+ */
+function* huntOrderTurn(turn: StandingOrderTurnContext): ActionPlan<boolean> {
+  const { s, play, unit, at, target } = turn;
+  const prey = knownFoes(s, play.me).find((foe) => foe.uid === target);
+  if (!prey && manhattan(unit, at) <= 1) return true;
+  const range = moveRange(s, unit);
+  if (needsRepair(play, unit) && (yield* retreat(s, play, unit, range))) return false;
+  if (prey && !samePos(prey, at))
+    yield* act({ kind: 'giveStandingOrder', uids: [unit.uid], order: { kind: 'hunt', at: posOf(prey), target } });
+  if (prey && (yield* tryAttack(s, play, unit, range, pursue(prey.uid)))) return false;
+  const interrupted = yield* doMove(unit, standingOrderStep(s, play, unit, posOf(prey ?? at), range, formation(s, play, unit)));
+  if (!interrupted) yield* shootFromHereOrWait(turn);
+  return false;
+}
+
+/**
  * Ir alli: su paso de este turno ('gotoStep': hasta donde, y si con eso acaba, lo dice la accion).
  * Despues la unidad sigue libre para quien juega.
  */
@@ -117,6 +138,7 @@ const STANDING_ORDER_TURNS: Record<StandingOrderKind, StandingOrderTurn> = {
   capture: captureOrderTurn,
   defend: defendOrderTurn,
   attack: attackOrderTurn,
+  hunt: huntOrderTurn,
   goto: gotoOrderTurn,
 };
 
@@ -129,7 +151,7 @@ function* unitStandingOrderTurn(s: GameState, play: PlayCtx, uid: number): Actio
   const unit = unitById(s, uid);
   const standingOrder = unit && effectiveStandingOrder(s, unit);
   if (!unit || !standingOrder || !canAct(s, unit)) return false;
-  const isFulfilled = yield* STANDING_ORDER_TURNS[standingOrder.kind]({ s, play, unit, at: standingOrder.at });
+  const isFulfilled = yield* STANDING_ORDER_TURNS[standingOrder.kind]({ s, play, unit, ...standingOrder });
   if (isFulfilled) yield* act({ kind: 'finishStandingOrder', uid });
   return isFulfilled;
 }

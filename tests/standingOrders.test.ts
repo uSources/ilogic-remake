@@ -19,7 +19,7 @@ import { addToGroup, disbandSquad, formSquad, pruneSquads, renameSquad, setGroup
 import { STANDING_ORDER_KINDS, STANDING_ORDER_TYPES } from '@core/squads/standingOrderTypes';
 import { turnEndOrderOf } from '@core/squads/standingOrderQueries';
 import { cancelStandingOrder, finishStandingOrder, giveStandingOrder } from '@core/squads/standingOrderSteps';
-import type { GameState } from '@core/model';
+import type { GameAction, GameState } from '@core/model';
 import { act, blankState, unitTypeNamed, hqId, placedBuildings, playPlan } from './helpers';
 import { teamState } from '@core/teams';
 
@@ -32,9 +32,9 @@ const SOLDIER = unitTypeNamed('Soldier'),
   CITY = 'City',
   FACTORY = 'Factory';
 
-/** Partida con las dos Bases y una ciudad neutral lejos. */
-function world(): GameState {
-  const s = blankState();
+/** Partida con las dos Bases y una ciudad neutral lejos (con otras reglas, si se dicen). */
+function world(settingChanges: Parameters<typeof blankState>[0] = {}): GameState {
+  const s = blankState(settingChanges);
   s.buildings.push({ type: HQ, owner: 0, x: 0, y: 0 }, { type: HQ, owner: 1, x: 19, y: 19 }, { type: CITY, owner: null, x: 12, y: 5 });
   return s;
 }
@@ -107,6 +107,74 @@ describe('ordenes con destino', () => {
     expect(unit.standingOrder?.kind).toBe('defend');
   });
 
+  it('perseguir: solo a un enemigo que se ve alli', () => {
+    const s = world();
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 8, y: 5 });
+    const hunt = (at: { x: number; y: number }, target: number) => standingOrderBlock(s, 0, { kind: 'hunt', at, target }, [tank]);
+    expect(hunt(posOf(prey), prey.uid)).toBeNull();
+    expect(hunt({ x: 9, y: 5 }, prey.uid)).toBe('notTarget');
+    expect(hunt(posOf(prey), tank.uid)).toBe('notTarget');
+  });
+
+  it('perseguir: va a por su presa (no a la que tiene mas cerca), la sigue y se cumple al acabar con ella', () => {
+    const s = world({ fog: false });
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const nearer = newUnit(s, SOLDIER, 1, { x: 5, y: 8 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 12, y: 5 });
+    act(s, 0, { kind: 'giveStandingOrder', uids: [tank.uid], order: { kind: 'hunt', at: posOf(prey), target: prey.uid } });
+    Object.assign(prey, { x: 13, y: 7 });
+    turns(s, 1);
+    expect(tank.standingOrder).toEqual({ kind: 'hunt', at: { x: 13, y: 7 }, target: prey.uid });
+    expect(nearer.life).toBe(100);
+    const done = turns(s, 8);
+    expect(prey.life).toBeLessThanOrEqual(0);
+    expect(done).toContain(tank.uid);
+    expect(tank.standingOrder).toBeUndefined();
+  });
+
+  it('perseguir: si pierde a su presa, va a donde la vio y alli acaba la orden', () => {
+    const s = world();
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 8, y: 5 });
+    giveStandingOrder(s, 0, [tank], 'hunt', posOf(prey), prey.uid);
+    s.units = s.units.filter((unit) => unit !== prey);
+    const done = turns(s, 3);
+    expect(done).toContain(tank.uid);
+    expect(manhattan(tank, { x: 8, y: 5 })).toBeLessThanOrEqual(1);
+  });
+
+  it('solo la de perseguir lleva a quien: sin el no vale, y en las demas sobra', () => {
+    const s = world();
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 8, y: 5 });
+    const give = (order: object) => dispatch(s, 0, { kind: 'giveStandingOrder', uids: [tank.uid], order } as GameAction);
+    expect(give({ kind: 'hunt', at: posOf(prey) })).toEqual({ ok: false, reason: 'badAction' });
+    expect(give({ kind: 'attack', at: posOf(prey), target: prey.uid })).toEqual({ ok: false, reason: 'badAction' });
+  });
+
+  it('al cargar, una de perseguir sin a quien se quita, y a las demas se les quita el que sobra', () => {
+    const s = world();
+    const hunter = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const attacker = newUnit(s, TANK, 0, { x: 5, y: 6 });
+    hunter.standingOrder = { kind: 'hunt', at: { x: 8, y: 5 } };
+    attacker.standingOrder = { kind: 'attack', at: { x: 8, y: 5 }, target: 99 };
+    const back = deserialize(serialize(s), defaultContent())!;
+    const loaded = (uid: number) => back.units.find((unit) => unit.uid === uid)!;
+    expect(loaded(hunter.uid).standingOrder).toBeUndefined();
+    expect(loaded(attacker.uid).standingOrder).toEqual({ kind: 'attack', at: { x: 8, y: 5 } });
+  });
+
+  it('perseguir es de cada unidad, aunque se de a una escuadra entera', () => {
+    const s = world();
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 9, y: 5 });
+    const squad = formSquad(s, 0, [tank]).squad;
+    giveStandingOrder(s, 0, [tank], 'hunt', posOf(prey), prey.uid);
+    expect(squad.standingOrder).toBeUndefined();
+    expect(tank.standingOrder?.target).toBe(prey.uid);
+  });
+
   it('con capturar, las que no capturan escoltan atacando hacia alli', () => {
     const s = world();
     const soldier = newUnit(s, SOLDIER, 0, { x: 5, y: 5 });
@@ -120,11 +188,11 @@ describe('ordenes con destino', () => {
     const s = world();
     const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
     const sol = newUnit(s, SOLDIER, 0, { x: 5, y: 6 });
-    expect(standingOrderBlock(s, 0, 'capture', { x: 3, y: 3 }, [sol])).toBe('noBuilding');
-    expect(standingOrderBlock(s, 0, 'capture', { x: 0, y: 0 }, [sol])).toBe('noBuilding');
-    expect(standingOrderBlock(s, 0, 'capture', { x: 12, y: 5 }, [tank])).toBe('noCapturer');
-    expect(standingOrderBlock(s, 0, 'capture', { x: 12, y: 5 }, [tank, sol])).toBeNull();
-    expect(standingOrderBlock(s, 0, 'attack', { x: 3, y: 3 }, [tank])).toBeNull();
+    expect(standingOrderBlock(s, 0, { kind: 'capture', at: { x: 3, y: 3 } }, [sol])).toBe('noBuilding');
+    expect(standingOrderBlock(s, 0, { kind: 'capture', at: { x: 0, y: 0 } }, [sol])).toBe('noBuilding');
+    expect(standingOrderBlock(s, 0, { kind: 'capture', at: { x: 12, y: 5 } }, [tank])).toBe('noCapturer');
+    expect(standingOrderBlock(s, 0, { kind: 'capture', at: { x: 12, y: 5 } }, [tank, sol])).toBeNull();
+    expect(standingOrderBlock(s, 0, { kind: 'attack', at: { x: 3, y: 3 } }, [tank])).toBeNull();
   });
 
   it('cada tipo de orden dice lo suyo (STANDING_ORDER_TYPES): uno guarda el sitio, uno toma edificios y manda en la escuadra', () => {

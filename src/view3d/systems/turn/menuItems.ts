@@ -20,6 +20,7 @@ const OPTION_ICONS: Partial<Record<UnitOption, string>> = {
   orderToAttack: 'ui/cmd_attack',
   orderToCapture: 'ui/cmd_capture',
   orderToDefend: 'ui/cmd_defend',
+  orderToHunt: 'ui/cmd_attack',
 };
 
 /** Por que no puede capturar, como se dice debajo de «Capturar» apagado. */

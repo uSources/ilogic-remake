@@ -13,13 +13,14 @@ export const STANDING_ORDER_ACTIONS: Pick<ActionRegistry, 'giveStandingOrder' | 
       if (!isOnBoard(s, action.order.at)) return 'offBoard';
       const problem = ownUnitsProblem(s, team, action.uids);
       if (problem) return problem;
-      return standingOrderBlock(s, team, action.order.kind, action.order.at, checkedUnits(s, action.uids));
+      return standingOrderBlock(s, team, action.order, checkedUnits(s, action.uids));
     },
     apply: (s, team, action) => {
       const units = checkedUnits(s, action.uids);
       // La orden nueva manda sobre la que llevaran (tambien la de ir alli): es lo ultimo que se les ha dicho.
-      giveStandingOrder(s, team, units, action.order.kind, action.order.at);
-      const order = { kind: action.order.kind, at: posOf(action.order.at) };
+      const { kind, at, target } = action.order;
+      giveStandingOrder(s, team, units, kind, at, target);
+      const order = target === undefined ? { kind, at: posOf(at) } : { kind, at: posOf(at), target };
       return [{ kind: 'standingOrder', actor: team, uids: [...action.uids], order }];
     },
   },

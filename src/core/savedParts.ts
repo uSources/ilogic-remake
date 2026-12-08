@@ -9,7 +9,7 @@ import { MAP_MAX, MAP_MIN, MAX_LIFE } from './data';
 import { isValidObjective, type SavedMap } from './objectives';
 import { isUnitTurnState } from './rules/unitTurn';
 import { SQUAD_KEYS } from './squads/naming';
-import { isStandingOrderKind, isTurnEndOrderKind } from './squads/standingOrderTypes';
+import { chasesUnit, isStandingOrderKind, isTurnEndOrderKind, isUnitOnly } from './squads/standingOrderTypes';
 import { sanitizeTeamStats } from './stats';
 import { allianceCount, isControllerKind } from './teams';
 import { isDefeatReason } from './rules/falls';
@@ -100,13 +100,20 @@ export function cleanTeams(teams: readonly unknown[]): void {
   }
 }
 
-/** Una orden con destino bien formada (Unit.standingOrder). */
+/** Una orden con destino bien formada (Unit.standingOrder): la de perseguir, con a quien. */
 const isStandingOrder = (board: GridBounds, value: unknown): boolean =>
-  isObject(value) && isStandingOrderKind(value.kind) && isPosOn(board, value.at);
+  isObject(value) && isStandingOrderKind(value.kind) && isPosOn(board, value.at) && (!chasesUnit(value.kind) || isUid(value.target));
 
-/** La orden de una escuadra: una de pelear (la de ir alli es siempre de cada unidad). */
+/** La orden de `holder` se quita si no vale; si vale y no es de perseguir, se le quita el `target` que sobre. */
+function cleanStandingOrder(holder: Saved, isValid: (order: unknown) => boolean): void {
+  dropIfInvalid(holder, 'standingOrder', isValid);
+  const order = holder.standingOrder;
+  if (isObject(order) && isStandingOrderKind(order.kind) && !chasesUnit(order.kind)) delete order.target;
+}
+
+/** La orden de una escuadra: una de pelear que no sea solo de cada unidad (ir alli, perseguir). */
 const isSquadOrder = (board: GridBounds, value: unknown): boolean =>
-  isStandingOrder(board, value) && isObject(value) && isTurnEndOrderKind(value.kind);
+  isStandingOrder(board, value) && isObject(value) && isTurnEndOrderKind(value.kind) && !isUnitOnly(value.kind);
 
 /** Quita el campo opcional `field` si esta pero no vale. */
 function dropIfInvalid(holder: Saved, field: string, isValid: (value: unknown) => boolean): void {
@@ -126,7 +133,7 @@ function cleanUnit(frame: SaveFrame, unit: Saved): void {
   if (!isUnitTurnState(unit.turnState)) unit.turnState = 'done';
   dropIfInvalid(unit, 'kills', (kills) => isInt(kills, 0, MAX_COUNT));
   dropIfInvalid(unit, 'hitDay', (day) => isInt(day, 0, MAX_COUNT));
-  dropIfInvalid(unit, 'standingOrder', (order) => isStandingOrder(frame.board, order));
+  cleanStandingOrder(unit, (order) => isStandingOrder(frame.board, order));
   dropIfInvalid(unit, 'squad', (squad) => isInt(squad, 1, MAX_COUNT));
 }
 
@@ -251,7 +258,7 @@ function cleanSquads(frame: SaveFrame, saved: SavedGame): void {
   /** La tecla de grupo de un equipo (cada equipo tiene sus nueve). */
   const teamKey = (squad: Saved, key: number) => `${squad.team as number}:${key}`;
   for (const squad of squads) {
-    dropIfInvalid(squad, 'standingOrder', (order) => isSquadOrder(frame.board, order));
+    cleanStandingOrder(squad, (order) => isSquadOrder(frame.board, order));
     dropIfInvalid(squad, 'key', (key) => isInt(key, 1, SQUAD_KEYS) && !keysTaken.has(teamKey(squad, key)));
     if (isInt(squad.key, 1, SQUAD_KEYS)) keysTaken.add(teamKey(squad, squad.key));
   }

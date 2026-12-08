@@ -31,11 +31,18 @@ function giveOwnStandingOrder(s: GameState, unit: Unit, standingOrder: StandingO
  * escuadra. Con "capturar", las que no pueden capturar van de escolta. Devuelve cuantas la han
  * recibido.
  */
-export function giveStandingOrder(s: GameState, team: TeamId, units: readonly Unit[], kind: StandingOrderKind, at: Pos): number {
+export function giveStandingOrder(
+  s: GameState,
+  team: TeamId,
+  units: readonly Unit[],
+  kind: StandingOrderKind,
+  at: Pos,
+  target?: number,
+): number {
   const mine = teamUnits(s, team, units);
-  const standingOrder = copyStandingOrder({ kind, at });
-  // La de ir alli es siempre de cada unidad, aunque sean una escuadra entera.
-  const squadOrder = isTurnEndOrder(standingOrder) ? standingOrder : null;
+  const standingOrder = copyStandingOrder(target === undefined ? { kind, at } : { kind, at, target });
+  // Las de cada unidad (ir alli, perseguir) son suyas, aunque sean una escuadra entera.
+  const squadOrder = isTurnEndOrder(standingOrder) && !isUnitOnly(kind) ? standingOrder : null;
   const whole = squadOrder ? wholeSquads(s, mine) : new Map<number, Squad>();
   if (squadOrder) for (const squad of whole.values()) squad.standingOrder = copyStandingOrder(squadOrder);
   for (const unit of mine) {
