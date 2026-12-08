@@ -6,7 +6,7 @@
  * `validate`. ACTION_SHAPES tiene una comprobacion por cada campo de cada tipo de accion, y el tipo
  * lo obliga: un campo nuevo en GameAction no compila sin la suya.
  */
-import { isStandingOrderKind } from '../squads/standingOrderTypes';
+import { hasRightTarget, isStandingOrderKind } from '../squads/standingOrderTypes';
 import { isObject, isPos, isUid } from '../util/validation';
 import type { GameAction, GameActionKind, GameActionOf } from '../model';
 
@@ -22,8 +22,9 @@ const optional =
   (value) =>
     value === undefined || check(value);
 const isPath: FieldCheck = (value) => Array.isArray(value) && value.every(isPos);
+/** Una orden: su tipo, su casilla y, solo la de perseguir, a quien (`hasRightTarget`). */
 const isStandingOrder: FieldCheck = (value) =>
-  isObject(value) && isStandingOrderKind(value.kind) && isPos(value.at) && optional(isUid)(value.target);
+  isObject(value) && isStandingOrderKind(value.kind) && isPos(value.at) && hasRightTarget(value.kind, value.target);
 /** Teclas de grupo: un entero (cuales valen, de 1 a SQUAD_KEYS, lo dice la accion, con 'badKey'). */
 const isKey: FieldCheck = (value) => Number.isInteger(value);
 

@@ -19,7 +19,7 @@ import { addToGroup, disbandSquad, formSquad, pruneSquads, renameSquad, setGroup
 import { STANDING_ORDER_KINDS, STANDING_ORDER_TYPES } from '@core/squads/standingOrderTypes';
 import { turnEndOrderOf } from '@core/squads/standingOrderQueries';
 import { cancelStandingOrder, finishStandingOrder, giveStandingOrder } from '@core/squads/standingOrderSteps';
-import type { GameState } from '@core/model';
+import type { GameAction, GameState } from '@core/model';
 import { act, blankState, unitTypeNamed, hqId, placedBuildings, playPlan } from './helpers';
 import { teamState } from '@core/teams';
 
@@ -142,6 +142,27 @@ describe('ordenes con destino', () => {
     const done = turns(s, 3);
     expect(done).toContain(tank.uid);
     expect(manhattan(tank, { x: 8, y: 5 })).toBeLessThanOrEqual(1);
+  });
+
+  it('solo la de perseguir lleva a quien: sin el no vale, y en las demas sobra', () => {
+    const s = world();
+    const tank = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const prey = newUnit(s, SOLDIER, 1, { x: 8, y: 5 });
+    const give = (order: object) => dispatch(s, 0, { kind: 'giveStandingOrder', uids: [tank.uid], order } as GameAction);
+    expect(give({ kind: 'hunt', at: posOf(prey) })).toEqual({ ok: false, reason: 'badAction' });
+    expect(give({ kind: 'attack', at: posOf(prey), target: prey.uid })).toEqual({ ok: false, reason: 'badAction' });
+  });
+
+  it('al cargar, una de perseguir sin a quien se quita, y a las demas se les quita el que sobra', () => {
+    const s = world();
+    const hunter = newUnit(s, TANK, 0, { x: 5, y: 5 });
+    const attacker = newUnit(s, TANK, 0, { x: 5, y: 6 });
+    hunter.standingOrder = { kind: 'hunt', at: { x: 8, y: 5 } };
+    attacker.standingOrder = { kind: 'attack', at: { x: 8, y: 5 }, target: 99 };
+    const back = deserialize(serialize(s), defaultContent())!;
+    const loaded = (uid: number) => back.units.find((unit) => unit.uid === uid)!;
+    expect(loaded(hunter.uid).standingOrder).toBeUndefined();
+    expect(loaded(attacker.uid).standingOrder).toEqual({ kind: 'attack', at: { x: 8, y: 5 } });
   });
 
   it('perseguir es de cada unidad, aunque se de a una escuadra entera', () => {

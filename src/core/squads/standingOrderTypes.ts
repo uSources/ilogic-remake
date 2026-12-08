@@ -10,6 +10,7 @@ import { canFight, isCapturer, isOnMap } from '../util/predicates';
 import { travelProblem, type TravelProblem } from '../rules/travel';
 import { sightOf, visibleFoeAt } from '../rules/visibility';
 import { areAllied } from '../teams';
+import { isUid } from '../util/validation';
 import type {
   ActionRejection,
   GameState,
@@ -74,6 +75,8 @@ interface StandingOrderType<Kind extends StandingOrderKind> {
   readonly squadDone: (s: GameState, squad: Squad, at: Pos, followersArrived: () => boolean) => boolean;
   /** Es un viaje: la unidad va hasta su destino (`gotoDestination`), y no pelea por el camino. */
   readonly travels: boolean;
+  /** Va a por una unidad: la orden lleva a quien (`StandingOrder.target`); las demas no lo llevan. */
+  readonly chases: boolean;
 }
 
 /** Atacar y defender: alguna tiene que poder luchar. */
@@ -107,6 +110,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     takesBuilding: false,
     leadsSquad: false,
     travels: false,
+    chases: false,
     squadDone: whenAllArrive,
   },
   capture: {
@@ -122,6 +126,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     takesBuilding: true,
     leadsSquad: true,
     travels: false,
+    chases: false,
     squadDone: (s, squad, at) => isOwnedOrMissing(s, squad.team, at),
   },
   defend: {
@@ -133,6 +138,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     takesBuilding: false,
     leadsSquad: false,
     travels: false,
+    chases: false,
     squadDone: whenAllArrive,
   },
   hunt: {
@@ -144,6 +150,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     takesBuilding: false,
     leadsSquad: false,
     travels: false,
+    chases: true,
     squadDone: neverForSquads,
   },
   goto: {
@@ -154,6 +161,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     takesBuilding: false,
     leadsSquad: false,
     travels: true,
+    chases: false,
     squadDone: neverForSquads,
     // Cada una tiene que poder ir (en el mapa, a donde no llegue ya este turno: travelProblem).
     block: (s, _team, { at }, units) => {
@@ -178,6 +186,13 @@ export const momentOf = (kind: StandingOrderKind): StandingOrderMoment => STANDI
 /** El valor es un tipo de orden de pelear (de las que se cumplen al acabar el turno). */
 export const isTurnEndOrderKind = (value: unknown): value is TurnEndOrderKind =>
   isStandingOrderKind(value) && momentOf(value) === 'turnEnd';
+
+/** Las de ese tipo van a por una unidad y llevan a quien (ver StandingOrderType.chases). */
+export const chasesUnit = (kind: StandingOrderKind): boolean => STANDING_ORDER_TYPES[kind].chases;
+
+/** Lleva a quien si es de las que van a por una unidad (un uid), y nada si no. */
+export const hasRightTarget = (kind: StandingOrderKind, target: unknown): boolean =>
+  chasesUnit(kind) ? isUid(target) : target === undefined;
 
 /** Las de ese tipo son de cada unidad (ver StandingOrderType.unitOnly). */
 export const isUnitOnly = (kind: StandingOrderKind): boolean => STANDING_ORDER_TYPES[kind].unitOnly;
