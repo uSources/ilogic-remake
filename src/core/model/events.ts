@@ -35,8 +35,8 @@ export interface Interruption {
 
 /**
  * Como se cumple una orden (suceso 'standingOrderDone'): la de pelear, cuando lo dice quien la
- * cumple ('fulfilled'); la de ir alli, al estar en el destino ('arrived'), al llegar ya este turno
- * (el ultimo trozo lo hace quien juega: 'withinReach') o cuando algo corta su camino (el nombre del
+ * cumple ('fulfilled'); la de ir alli, al llegar al destino ('arrived'), al quedarse lo mas cerca que
+ * puede de uno al alcance en el que no puede entrar ('withinReach') o cuando algo corta su camino (el nombre del
  * corte: 'ambush'...). Quitarla, o moverla a mano con la de ir alli, es un 'standingOrder' sin orden.
  */
 export type StandingOrderEnd = 'fulfilled' | 'arrived' | 'withinReach' | InterruptionKind;

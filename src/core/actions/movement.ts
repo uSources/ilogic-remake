@@ -101,10 +101,11 @@ export const MOVEMENT_ACTIONS: Pick<ActionRegistry, 'move' | 'undoMove' | 'gotoS
     apply: (s, team, action) => {
       const unit = checkedUnit(s, action.uid);
       const step = checkedGotoStep(s, unit);
-      if (step.arrives) return finishGoto(team, unit, step.end);
+      if (!step.path) return step.end ? finishGoto(team, unit, step.end) : [];
       const walked = moveAlong(s, unit, step.path);
-      // El paso nunca llega al destino (si llegara este turno, seria 'withinReach'): solo un corte del camino lo acaba.
-      return [moveEvent(team, unit.uid, walked), ...(walked.interruption ? finishGoto(team, unit, walked.interruption.kind) : [])];
+      // Un corte del camino acaba el viaje antes que su final: la unidad no ha llegado.
+      const end = walked.interruption?.kind ?? step.end;
+      return [moveEvent(team, unit.uid, walked), ...(end ? finishGoto(team, unit, end) : [])];
     },
   },
 };

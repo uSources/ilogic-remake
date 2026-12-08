@@ -7,12 +7,10 @@ import type { GameState, TeamId } from '../../core/model';
 import type { TurnClockVM } from '../../hud/store';
 import { PulseRunner } from '../systems/pulse/pulseRunner';
 import type { PulseTurns } from '../systems/pulse/pulseTurns';
-import { Travellers } from '../systems/pulse/travellers';
 
 /** Lo que el pulso pide del turno (TurnControls). */
 export interface PulseTurnPort {
   readonly isMyTurn: boolean;
-  arriveTravellers(): Promise<void>;
   endTurn(): void;
 }
 
@@ -34,7 +32,6 @@ export interface MatchPulses {
 }
 
 export function matchPulses(host: MatchPulsesHost): MatchPulses {
-  const travellers = new Travellers();
   const runner = new PulseRunner({
     s: host.s,
     get viewer() {
@@ -44,17 +41,12 @@ export function matchPulses(host: MatchPulsesHost): MatchPulses {
     isMyTurn: () => host.turn().isMyTurn,
     isBoardFree: () => host.isBoardFree(),
     show: (clock) => host.show(clock),
-    // Antes de pasar el turno, el ultimo trozo de las que ya llegan a donde iban.
-    endPulse: async () => {
-      await host.turn().arriveTravellers();
-      host.turn().endTurn();
-    },
+    endPulse: () => host.turn().endTurn(),
   });
   const turns: PulseTurns = {
     get isRunning() {
       return runner.isRunning;
     },
-    travellers,
   };
   return { runner, turns };
 }

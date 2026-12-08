@@ -16,7 +16,7 @@
 import type { SoundStage } from '../../ports/stage';
 import { availableActions, groupMoveOrder, groupMoveStep, isValidAction } from '../../../core/actions';
 import type { PulseTurns } from '../pulse/pulseTurns';
-import { orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
+import { goHereAction, orderKindOf, wheelOptions, type WheelOption } from './orderWheel';
 import { boxSelect, clickSelect, type ClickMods, type Selection } from '../../../controls/selection';
 import { posOf, samePos } from '../../../core/geom';
 import type { Building, GameAction, GameEvent, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
@@ -143,8 +143,7 @@ export interface TurnHost {
   touch?: boolean;
   /**
    * La partida va por pulsos (systems/pulse; sin poner, la de siempre): clic derecho o mantener en una
-   * casilla abre la rueda de ordenes, las mandadas ir alli llegan hasta el final y, en marcha, los
-   * turnos pasan sin cartel ni sonido.
+   * casilla abre la rueda de ordenes y, en marcha, los turnos pasan sin cartel ni sonido.
    */
   readonly pulse?: PulseTurns;
   /** La partida o lo elegido ha cambiado: volver a pintar piezas e interfaz. */
@@ -985,29 +984,15 @@ export class TurnControls {
     if (option !== 'goHere') return this.giveOrderAt(units, orderKindOf(option), at);
     this.setMode({ kind: 'idle' });
     for (const unit of units) await this.sendTo(unit, at);
-    await this.arriveTravellers();
     this.choose(new Set(units.map((unit) => unit.uid)));
   }
 
-  /** Ir alli: la orden de viaje si no llega ya (y su primer paso, si aun se mueve); si llega, lo hara al llegar. */
+  /** «Ir aqui»: moverse si ya llega; si no, la orden de ir alli (llega sola) y su primer paso, si aun se mueve. */
   private async sendTo(unit: Unit, at: Pos): Promise<void> {
-    this.host.pulse?.travellers.remember(unit.uid, at);
-    const order = travelOrder(unit, at);
-    if (!isValidAction(this.s, this.host.viewer, order) || !(await this.perform(order))) return;
+    const action = goHereAction(this.s, this.host.viewer, unit, at);
+    if (!action || !(await this.perform(action)) || action.kind === 'move') return;
     const step: GameAction = { kind: 'gotoStep', uid: unit.uid };
     if (isValidAction(this.s, this.host.viewer, step)) await this.perform(step);
-  }
-
-  /**
-   * Pulsos: las mandadas ir alli que ya llegan hacen el ultimo trozo (en la partida de siempre lo hace
-   * quien juega; pulse/travellers.ts). Al mandarlas y antes de acabar cada pulso.
-   */
-  async arriveTravellers(): Promise<void> {
-    const travellers = this.host.pulse?.travellers;
-    if (!travellers) return;
-    for (let move = travellers.nextArrival(this.s, this.host.viewer); move; move = travellers.nextArrival(this.s, this.host.viewer)) {
-      await this.perform(move);
-    }
   }
 
   /** Cierra la rueda si estaba abierta (lo elegido sigue elegido). true si lo estaba. */

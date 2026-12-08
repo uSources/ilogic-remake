@@ -1,14 +1,14 @@
 /**
  * [EXPERIMENTO] La rueda de ordenes de la partida por pulsos (docs/PLAN-PULSOS.md): mantener pulsado (o
  * clic derecho) en una casilla con unidades elegidas ofrece lo que se les puede mandar alli: ir, atacar,
- * capturar o defender. Que vale lo dice el nucleo (`canDoWithSelection`, `isValidAction`); «Ir aqui»
- * vale tambien si llega ya este turno (el ultimo trozo, `arrivalMove`: pulse/travellers.ts). Puro: lo
- * cumple TurnControls.
+ * capturar o defender. Que vale lo dice el nucleo (`canDoWithSelection`, `isValidAction`). «Ir aqui» es
+ * la orden de ir alli (que llega sola hasta el final) o, si ya llega este turno, moverse (`goHereAction`).
+ * Puro: lo cumple TurnControls.
  */
 import { canDoWithSelection, isValidAction, ORDER_OPTIONS } from '../../../core/actions';
 import { samePos } from '../../../core/geom';
-import type { GameState, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
-import { arrivalMove } from '../pulse/travellers';
+import type { GameAction, GameState, Pos, TeamId, TurnEndOrderKind, Unit } from '../../../core/model';
+import { plannedPath } from '../../../core/rules';
 import { travelOrder } from './clickIntent';
 
 /** Lo que sale en la rueda de una casilla, en su orden. */
@@ -20,17 +20,22 @@ const WHEEL_ORDERS: readonly TurnEndOrderKind[] = ['attack', 'capture', 'defend'
 export const orderKindOf = (option: Exclude<WheelOption, 'goHere'>): TurnEndOrderKind =>
   WHEEL_ORDERS.find((kind) => ORDER_OPTIONS[kind] === option) ?? 'defend';
 
-/** La unidad puede ir hasta alli: de un viaje (la orden de ir alli) o ya este turno. */
-function canGoTo(s: GameState, viewer: TeamId, unit: Unit, goal: Pos): boolean {
-  if (samePos(unit, goal)) return false;
-  if (isValidAction(s, viewer, travelOrder(unit, goal))) return true;
-  const move = arrivalMove(s, unit, goal);
-  return !!move && isValidAction(s, viewer, move);
+/**
+ * «Ir aqui» para esa unidad: la orden de ir alli si es un viaje, o moverse si ya llega este turno
+ * (null: no puede ir, o ya esta).
+ */
+export function goHereAction(s: GameState, viewer: TeamId, unit: Unit, goal: Pos): GameAction | null {
+  if (samePos(unit, goal)) return null;
+  const order = travelOrder(unit, goal);
+  if (isValidAction(s, viewer, order)) return order;
+  const path = plannedPath(s, unit, goal);
+  const move: GameAction | null = path && { kind: 'move', uid: unit.uid, to: { x: goal.x, y: goal.y }, path };
+  return move && isValidAction(s, viewer, move) ? move : null;
 }
 
 /** La rueda de esas unidades en `at`: ir, si alguna puede, y las ordenes que valen alli. */
 export function wheelOptions(s: GameState, viewer: TeamId, units: readonly Unit[], at: Pos): WheelOption[] {
-  const goHere: WheelOption[] = units.some((unit) => canGoTo(s, viewer, unit, at)) ? ['goHere'] : [];
+  const goHere: WheelOption[] = units.some((unit) => goHereAction(s, viewer, unit, at)) ? ['goHere'] : [];
   const orders = WHEEL_ORDERS.map((kind) => ORDER_OPTIONS[kind]).filter((option) => canDoWithSelection(s, viewer, units, option, at));
   return [...goHere, ...orders];
 }

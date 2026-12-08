@@ -116,7 +116,7 @@ describe('dispatch: la unica via para cambiar la partida', () => {
     expect(captureBlockAt(s, tank, { x: 9, y: 9 })).toBe('notCapturer');
   });
 
-  it('ir alli avanza con gotoStep: se acerca y acaba si ya llega este turno', () => {
+  it('ir alli avanza con gotoStep: se acerca y, si ya llega este turno, va hasta el final', () => {
     const s = blankState(PLAIN_SETTINGS);
     const soldier = newUnit(s, SOLDIER, 0, { x: 2, y: 2 });
     expectRejected(s, 0, { kind: 'gotoStep', uid: soldier.uid }, 'noStandingOrder');
@@ -127,18 +127,33 @@ describe('dispatch: la unica via para cambiar la partida', () => {
     expect(gotoDestination(soldier)).toEqual({ x: 2, y: 20 });
     // Ya movida: este turno no puede dar otro paso.
     expectRejected(s, 0, { kind: 'gotoStep', uid: soldier.uid }, 'unreachable');
-    // Si ya llega este turno, el viaje acaba sin moverla: el ultimo trozo lo hace quien juega.
+    // [CAMBIO] Si ya llega este turno, anda el ultimo trozo y el viaje acaba (antes lo hacia quien jugaba).
     endRound(s);
+    soldier.y = 18;
+    expect(act(s, 0, { kind: 'gotoStep', uid: soldier.uid }).map((event) => event.kind)).toEqual(['move', 'standingOrderDone']);
+    expect([soldier.y, gotoDestination(soldier)]).toEqual([20, undefined]);
     soldier.y = 19;
-    expect(act(s, 0, { kind: 'gotoStep', uid: soldier.uid })).toEqual([
-      { kind: 'standingOrderDone', actor: 0, uid: soldier.uid, end: 'withinReach' },
-    ]);
-    expect([soldier.y, gotoDestination(soldier)]).toEqual([19, undefined]);
     // Y si ya esta en el destino al empezar el turno, acaba sin mas.
     soldier.standingOrder = { kind: 'goto', at: { x: 2, y: 19 } };
     expect(act(s, 0, { kind: 'gotoStep', uid: soldier.uid })).toEqual([
       { kind: 'standingOrderDone', actor: 0, uid: soldier.uid, end: 'arrived' },
     ]);
+  });
+
+  it('ir alli a un destino ocupado: se queda lo mas cerca que puede y entra cuando se libera', () => {
+    const s = blankState(PLAIN_SETTINGS);
+    const goal = { x: 2, y: 20 };
+    const soldier = newUnit(s, SOLDIER, 0, { x: 2, y: 2 });
+    act(s, 0, goTo(soldier.uid, goal));
+    endRound(s);
+    soldier.y = 18;
+    const blocker = newUnit(s, SOLDIER, 0, goal);
+    act(s, 0, { kind: 'gotoStep', uid: soldier.uid });
+    expect([manhattan(soldier, goal), gotoDestination(soldier)]).toEqual([1, goal]);
+    endRound(s);
+    blocker.x = 5;
+    act(s, 0, { kind: 'gotoStep', uid: soldier.uid });
+    expect([soldier.y, gotoDestination(soldier)]).toEqual([20, undefined]);
   });
 
   it('capturar a mano con otra orden la cambia a capturar ese edificio, y lo cuenta', () => {

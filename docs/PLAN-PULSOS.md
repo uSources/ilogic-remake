@@ -34,7 +34,7 @@ cambian. Lo nuevo es cómo los vive quien juega.
 | Pausa inteligente: empieza un combate (no cada golpe de uno que sigue), pierdes un edificio, una unidad llega a donde iba | `view3d/systems/pulse/pulsePauses.ts` (puro, con test) |
 | La pastilla de arriba: en marcha o en pausa y por qué | `ui/models/pulse.ts` |
 | La rueda de órdenes en una casilla (clic derecho o mantener pulsado el ratón) | `TurnControls` (`orderWheel`) |
-| «Ir aquí» llega de verdad: si el destino está al alcance, la unidad va hasta él | `view3d/systems/pulse/travellers.ts` (pura, con test); lo hace `TurnControls` (`arriveTravellers`) |
+| «Ir aquí» llega de verdad: el viaje anda el último trozo él solo, en cualquier partida (fase 1, hecha) | `core/rules/travel.ts` (`travelStepOf`); la rueda, `turn/orderWheel.ts` (`goHereAction`) |
 | Los turnos se animan seguidos, unidad a unidad, sin carteles ni esperas entre turnos | `TurnControls` (`quietTurns`) |
 
 En marcha no salen los carteles ni el sonido de cada turno, ni la escena de combate de cerca: cortarían
@@ -51,9 +51,9 @@ sigue igual (llega el dinero, se acerca el enemigo) hasta que pase algo que pida
 
 ## Fases si sigue adelante
 
-1. **Llevar al núcleo lo que hoy apaña la vista.** «Ir allí» hasta una casilla al alcance (hoy el
-   núcleo lo rechaza, `'withinReach'`, porque el último trozo lo hace quien juega) y el último trozo
-   del viaje: que lo haga la orden. Un módulo de reglas del modo, no preguntas por un ajuste.
+1. **Llevar al núcleo lo que apañaba la vista** (hecho el 8-12-2026): el último trozo del viaje lo
+   anda la orden, en todas las partidas (decidido con el usuario: también por turnos se olvidaba).
+   Ir a una casilla al alcance sigue siendo moverse, no una orden.
 2. **Un modo de verdad** (`GameModeIds`, en el menú de partida nueva) en vez de `?pulsos`, y que se
    guarde en la partida.
 3. **Pausa inteligente a medida:** qué pausa y qué no, en Opciones (como en FTL).

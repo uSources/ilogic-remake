@@ -28,8 +28,8 @@ export interface PulseHost {
   isBoardFree(): boolean;
   /** La pastilla de arriba (null: quitarla). */
   show(clock: TurnClockVM | null): void;
-  /** Acaba el pulso propio: lo que falte de las ordenes y acabar el turno. */
-  endPulse(): Promise<void>;
+  /** Acaba el pulso propio: acabar el turno (desde ya, deja de ser el propio: `isMyTurn` da false). */
+  endPulse(): void;
 }
 
 export class PulseRunner {
@@ -41,7 +41,6 @@ export class PulseRunner {
   private wasFighting = false;
   /** Desde cuando espera la partida al turno propio (null: no es su turno). */
   private myTurnSince: number | null = null;
-  private isEnding = false;
   private shown = '';
 
   constructor(private readonly host: PulseHost) {}
@@ -60,7 +59,6 @@ export class PulseRunner {
 
   /** Cada fotograma: al volver el turno propio mira si pausar; en marcha, lo pasa al cabo de PULSE_MS. */
   tick(): void {
-    if (this.isEnding) return;
     if (!this.host.isMyTurn()) {
       this.myTurnSince = null;
       return this.publish();
@@ -68,7 +66,7 @@ export class PulseRunner {
     if (this.myTurnSince === null) this.arrive();
     this.publish();
     if (this.stop || !this.host.isBoardFree()) return;
-    if (this.host.now() - (this.myTurnSince ?? 0) >= PULSE_MS) void this.endPulse();
+    if (this.host.now() - (this.myTurnSince ?? 0) >= PULSE_MS) this.endPulse();
   }
 
   /** Vuelve el turno propio: si ha pasado algo que pide decidir, se para. */
@@ -84,16 +82,10 @@ export class PulseRunner {
   }
 
   /** Una unidad sin orden se queda quieta: la partida sigue igual (llega dinero, se acerca el enemigo). */
-  private async endPulse(): Promise<void> {
+  private endPulse(): void {
     this.before = pulseSnapshot(this.host.s, this.host.viewer);
-    this.isEnding = true;
-    try {
-      await this.host.endPulse();
-    } finally {
-      // Si falla, el pulso no se queda bloqueado: en el siguiente fotograma vuelve a mirar.
-      this.isEnding = false;
-      this.myTurnSince = null;
-    }
+    this.myTurnSince = null;
+    this.host.endPulse();
   }
 
   /** La pastilla, solo si ha cambiado. */

@@ -23,7 +23,6 @@ export const orders: Translation<typeof es> = {
   pickedTitle: 'Selected',
   squadLeave: 'Leave the squad',
   detached: 'Detached',
-  travelArrives: 'A unit with an order can reach it this turn: move it yourself, with its full movement',
   travelSet: 'Order given: it will advance on its own every turn (move it yourself to cancel)',
   travelUnreachable: 'It cannot get there',
 };
