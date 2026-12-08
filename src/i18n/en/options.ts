@@ -58,6 +58,7 @@ export const options: Translation<typeof es> = {
   key_threat: 'Enemy threat',
   key_intents: 'Show orders',
   key_minimap: 'Minimap',
+  key_pulsePause: 'Pause or go on (pulses)',
   key_zoomIn: 'Zoom in',
   key_zoomOut: 'Zoom out',
   key_stepBack: 'Remove the last tile of the path',

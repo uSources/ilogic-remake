@@ -8,6 +8,12 @@ Estado a 26 de noviembre de 2026, con la versión 0.18.0 publicada: el juego en 
 vista 3D tenga lo que tenía el 2D, con su forma por sistemas (`docs/ARQUITECTURA.md`, "Vista 3D"),
 y un núcleo PvE bueno.
 
+## En marcha
+
+- **La partida por pulsos** (cada ronda es un pulso que pasa solo, play y pausa con E, pausa
+  inteligente y órdenes con una rueda en la casilla; como Paradox o FTL): prototipo en
+  `/?seed=2013&pulsos`, plan en `docs/PLAN-PULSOS.md`.
+
 ## Plan escrito, sin empezar
 
 - **Una IA más humana** (planes que duran, mapas de influencia, memoria, personalidades y
@@ -276,6 +282,8 @@ Sin pagar para ganar, sobre todo con PvP: nada que afecte a la partida se vende 
   repetían lo que ya hacen las ciudades (pagaban lo mismo, 1000, y hay 8-11 ciudades neutrales por
   mapa), pero se tomaban sin capturar y con cualquier unidad, y se disputaban aparcando una unidad
   barata. No daban nada que un edificio no dé, así que no se leían en la partida aunque se marcaran.
+- **Reloj por turno** (`?reloj=N`, probado el 6-12-2026): mete prisa a movimientos que no se pueden
+  deshacer y no quita trabajo; lo que se buscaba son los pulsos (`docs/PLAN-PULSOS.md`).
 - **Piloto automático** (la IA juega tu turno entero): sería ver a la IA jugar contra sí misma.
 - **«Auto» sin destino y «defender aquí» suelto:** sustituidos por las órdenes con destino de #46;
   costaba entender qué hacían.

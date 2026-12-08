@@ -42,7 +42,8 @@ import { keepSaved } from '../systems/turn/saving';
 import { OnlinePlay } from '../systems/net/onlinePlay';
 import { TurnClock } from '../systems/net/turnClock';
 import { notifyTurn } from '../systems/net/turnNotice';
-import { backToMenu, type StartedGame } from './gameStart';
+import { backToMenu, pulsesOn, type StartedGame } from './gameStart';
+import { PulseRunner } from '../systems/turn/pulseRunner';
 import { battleLookupOf, battleScenesNow, startBattleScene } from './battleScene';
 import type { GroupMode } from '../../controls/inputCommands';
 import type { Point3 } from '../ports/camera';
@@ -166,7 +167,8 @@ export function playMatch(
     },
     incomeSpots: (team, source) => incomeSpotsOf(state, team, source),
     get battleScenes() {
-      return battleScenesNow();
+      // [EXPERIMENTO] Pulsos en marcha: sin la escena de combate de cerca (pararia cada turno con pelea).
+      return pulse?.isRunning ? 'never' : battleScenesNow();
     },
     battle: battleLookupOf(
       () => state,
@@ -217,6 +219,8 @@ export function playMatch(
     threat.toggle();
     publish();
   }
+  /** [EXPERIMENTO] `?pulsos`: cada ronda es un pulso que pasa solo; P pausa (docs/PLAN-PULSOS.md). Solo en esta pantalla. */
+  const pulses = !online && pulsesOn();
   const controls = new TurnControls({
     runner,
     get viewer() {
@@ -228,6 +232,8 @@ export function playMatch(
     events: { play: (events) => playEvents(events, stages) },
     sounds,
     touch: window.matchMedia('(pointer: coarse)').matches,
+    pulses,
+    quietTurns: (): boolean => pulse?.isRunning ?? false,
     refresh,
     publish,
     onOver: () => showEndSoon(),
@@ -296,6 +302,12 @@ export function playMatch(
     if (controls.isWatchingOthers || !controls.cancel()) pause.open();
   }
 
+  /** [EXPERIMENTO] Acabar el turno (E o el boton); por pulsos, los turnos pasan solos y es play o pausa. */
+  function pressEndTurn(): void {
+    if (pulse) pulse.togglePause();
+    else endGuard.press();
+  }
+
   /** Elige la unidad y lleva la camara hasta ella. */
   function focusUnit(uid: number): void {
     const unit = state.units.find((candidate) => candidate.uid === uid);
@@ -305,7 +317,7 @@ export function playMatch(
   }
 
   installHudActions({
-    endTurn: () => endGuard.press(),
+    endTurn: pressEndTurn,
     menuPick: (index) => (pause.isOpen ? pause.pick(index) : controls.pickMenu(index)),
     menuHover: (index) => (pause.isOpen ? pause.hover(index) : controls.hoverMenu(index)),
     menuClose: () => (pause.isOpen ? pause.close() : void controls.cancel()),
@@ -355,6 +367,7 @@ export function playMatch(
     tap: unlessOver((pos: Pos, mods: ClickMods) => void controls.tap(pos, mods)),
     context: unlessOver((pos: Pos) => controls.context(pos)),
     boxSelect: unlessOver((box: ScreenBox, add: boolean) => controls.selectBox(scene.tilesInBox(ownUnitsOnBoard(), box), add)),
+    holdWithMouse: pulses,
     onFrame: (listener) => scene.onFrame(listener),
   });
   /** Eligiendo a quien atacar (tras «Atacar» en el bocadillo), las teclas son suyas: ← → otro enemigo, Intro, Esc. */
@@ -365,6 +378,30 @@ export function playMatch(
     context: () => 'target',
     command: (command) => controls.targetCommand(command),
   };
+  /** Nada abierto que pare el pulso: el bocadillo de una unidad elegida no lo para; una rueda, la compra, elegir casilla o un panel, si. */
+  function isBoardFreeForPulse(): boolean {
+    const menuKind = controls.menu()?.kind;
+    if (menuKind && menuKind !== 'chips') return false;
+    return ![seat, matchEnd, helpPanel, options, pause].some((panel) => panel.isOpen);
+  }
+  const pulse: PulseRunner | null = pulses
+    ? new PulseRunner({
+        s: state,
+        get viewer() {
+          return seat.team;
+        },
+        now: () => performance.now(),
+        isMyTurn: () => controls.isMyTurn,
+        isBoardFree: isBoardFreeForPulse,
+        show: (clock) => ui.set({ turnClock: clock }),
+        endPulse: async () => {
+          await controls.arriveTravellers();
+          controls.endTurn();
+        },
+      })
+    : null;
+  if (pulse) scene.onFrame(() => pulse.tick());
+
   installKeys({
     camera,
     onFrame: (listener) => scene.onFrame(listener),
@@ -373,7 +410,8 @@ export function playMatch(
     // de la compra: van antes): mientras, las teclas son suyas. Elegir a quien atacar, tambien.
     panels: [seat, matchEnd, helpPanel, options, pause, buyKeys, targetKeys],
     sounds: audio.sounds,
-    endTurn: () => endGuard.press(),
+    endTurn: pressEndTurn,
+    pulsePause: () => pulse?.togglePause(),
     nextUnit: nextIdle,
     cancel: escape,
     accept: () => controls.acceptMenu(),
@@ -411,6 +449,7 @@ export function playMatch(
     online,
     board,
     controls,
+    pulse,
     camera,
     world: scene.world,
     weather: scene.weather,

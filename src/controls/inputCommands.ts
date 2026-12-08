@@ -17,6 +17,8 @@ export type InputCommand =
   /** Deshacer el ultimo movimiento. */
   | { kind: 'undo' }
   | { kind: 'endTurn' }
+  /** [EXPERIMENTO] Pausar o seguir la partida por pulsos (`?pulsos`, docs/PLAN-PULSOS.md). */
+  | { kind: 'pulsePause' }
   /** Ver u ocultar la zona de amenaza enemiga. */
   | { kind: 'threat' }
   /** [CAMBIO] Ver u ocultar lo que hara cada unidad con orden al terminar el turno. */

@@ -36,6 +36,8 @@ export interface PointerHost {
   /** Se ha soltado un recuadro; `add`: con Mayusculas o Ctrl, se suma a lo elegido. */
   boxSelect(box: ScreenBox, add: boolean): void;
   onFrame(listener: FrameListener): void;
+  /** [EXPERIMENTO] Pulsos: mantener quieto el boton izquierdo tambien hace el gesto de contexto (la rueda). */
+  holdWithMouse?: boolean;
 }
 
 type DragKind = 'box' | 'pan' | 'orbit';
@@ -74,7 +76,13 @@ interface LastTap {
   count: number;
 }
 
-const roleOf = (event: PointerEvent): ButtonRole | undefined => (event.pointerType === 'touch' ? TOUCH_ROLE : BUTTON_ROLES[event.button]);
+/** El boton izquierdo cuando mantenerlo abre la rueda (pulsos): arrastrar sigue siendo el recuadro. */
+const HOLDING_LEFT: ButtonRole = { ...BUTTON_ROLES[0]!, holds: true };
+
+function roleOf(event: PointerEvent, holdWithMouse: boolean): ButtonRole | undefined {
+  if (event.pointerType === 'touch') return TOUCH_ROLE;
+  return holdWithMouse && event.button === 0 ? HOLDING_LEFT : BUTTON_ROLES[event.button];
+}
 
 const boxOf = (press: Press, event: PointerEvent): ScreenBox => ({
   left: Math.min(press.x, event.clientX),
@@ -114,7 +122,7 @@ export function installPointer(canvas: HTMLCanvasElement, host: PointerHost): vo
     if (holdTimer) clearTimeout(holdTimer);
     holdTimer = null;
   };
-  /** Mantener quieto (con el dedo): al cabo de LONG_PRESS_MS, el gesto de contexto en esa casilla. */
+  /** Mantener quieto (con el dedo, o el raton en pulsos): al cabo de LONG_PRESS_MS, el gesto de contexto en esa casilla. */
   const startHold = (held: Press) => {
     holdTimer = setTimeout(() => {
       holdTimer = null;
@@ -127,7 +135,7 @@ export function installPointer(canvas: HTMLCanvasElement, host: PointerHost): vo
 
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   canvas.addEventListener('pointerdown', (event) => {
-    const role = roleOf(event);
+    const role = roleOf(event, !!host.holdWithMouse);
     if (!role) return;
     // Sin esto, el boton central abre el desplazamiento automatico del navegador.
     event.preventDefault();

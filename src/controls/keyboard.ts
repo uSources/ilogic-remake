@@ -35,6 +35,7 @@ export const FIXED_KEYS: readonly KeyBinding[] = [
 /** Las ordenes cuya tecla elige el jugador, en el orden en que salen en Opciones. */
 export const KEY_BINDING_IDS = [
   'endTurn',
+  'pulsePause',
   'nextUnit',
   'orderHere',
   'orderAttack',
@@ -56,6 +57,7 @@ export type KeyBindingId = (typeof KEY_BINDING_IDS)[number];
 /** Las teclas de serie de cada orden que se puede cambiar (sin Ctrl ni Mayusculas: una tecla sola). */
 export const REBINDABLE_KEYS: Readonly<Record<KeyBindingId, Pick<KeyBinding, 'codes' | 'command'>>> = {
   endTurn: { codes: ['KeyE'], command: { kind: 'endTurn' } },
+  pulsePause: { codes: ['KeyP'], command: { kind: 'pulsePause' } },
   nextUnit: { codes: ['Tab'], command: { kind: 'nextUnit' } },
   orderHere: { codes: ['KeyF'], command: { kind: 'orderHere' } },
   // [CAMBIO] Ordenes a lo elegido y luego la casilla (A, D y S ya mueven el cursor): Q atacar,
