@@ -1,10 +1,10 @@
 /**
  * Los modulos de reglas del juego y cuales lleva cada partida (`rulesetFor`). Un modulo nuevo es su
  * fichero en esta carpeta (lo que aporta a cada lista: `RuleHooks`) y su entrada en `RULE_MODULES`
- * (o en los `ruleModules` de un modo, si es solo de ese modo); las reglas que miran esas listas no
+ * (o en `MODE_RULE_MODULES`, si es solo de un modo del juego); las reglas que miran esas listas no
  * cambian. Las reglas no importan esto: preguntan a `GameState.ruleset` (ruleset.ts).
  */
-import type { MatchSettings, ModuleEventsAreNew } from '../model';
+import type { GameModeId, MatchSettings, ModuleEventsAreNew } from '../model';
 import type { GameMode } from '../modes';
 import { ABILITIES } from './abilities';
 import { AMBUSH } from './ambush';
@@ -23,6 +23,9 @@ import { NO_HEAL_UNDER_FIRE } from './noHealUnderFire';
 import { PASS_ALLIES } from './passAllies';
 import { RELIEF } from './relief';
 import { ROUT } from './rout';
+import { SECTOR_REINFORCEMENTS } from './sectorReinforcements';
+import { SECTOR_RESERVE } from './sectorReserve';
+import { SECTOR_SUPPLY } from './sectorSupply';
 import { TERRAIN_COST } from './terrainCost';
 import { UPKEEP } from './upkeep';
 import { VETERANCY } from './veterancy';
@@ -55,12 +58,23 @@ export const RULE_MODULES: readonly RuleModule[] = [
 ];
 
 /**
- * Los modulos de reglas de una partida de ese modo con esos ajustes: los del juego (RULE_MODULES) y
- * los que añade el modo (`GameMode.ruleModules`), los que se enchufen con esos ajustes. Se resuelve
- * una vez por partida (newGameState, readSave, changeSettings) y se guarda en `GameState.ruleset`.
+ * Los modulos que son solo de un modo del juego (GAME_MODES), detras de los de todos. Van aqui y no
+ * en el modo (`GameMode.ruleModules`, para los modos de fuera) porque los modulos tiran de las reglas
+ * y las reglas leen el modo: GAME_MODES no los puede importar sin un ciclo.
+ */
+export const MODE_RULE_MODULES: Partial<Record<GameModeId, readonly RuleModule[]>> = {
+  front: [SECTOR_RESERVE, SECTOR_SUPPLY, SECTOR_REINFORCEMENTS],
+};
+
+/**
+ * Los modulos de reglas de una partida de ese modo con esos ajustes: los del juego (RULE_MODULES), los
+ * de su modo (MODE_RULE_MODULES) y los que trae el modo (`GameMode.ruleModules`), los que se enchufen
+ * con esos ajustes. Se resuelve una vez por partida (newGameState, readSave, changeSettings) y se
+ * guarda en `GameState.ruleset`.
  */
 export function rulesetFor(mode: GameMode, settings: Readonly<MatchSettings>): Ruleset {
-  return resolveRuleset([...RULE_MODULES, ...(mode.ruleModules ?? [])], settings, mode);
+  const modules = [...RULE_MODULES, ...(MODE_RULE_MODULES[mode.id] ?? []), ...(mode.ruleModules ?? [])];
+  return resolveRuleset(modules, settings, mode);
 }
 
 /**

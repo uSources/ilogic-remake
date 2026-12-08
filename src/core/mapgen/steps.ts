@@ -14,13 +14,14 @@ import { newGameState } from '../gameState';
 import type { TeamSetup } from '../teams';
 import { blankMap, mapGrid } from '../mapGrid';
 import { pick, seedFromDraw, shuffleInPlace, type MatchSeeds } from '../util/random';
-import type { GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
+import type { BuildingLayoutId, GameModeId, GameState, Pos, Rng, MatchSettings, TeamId } from '../model';
 import type { GameModeRegistry } from '../modes';
 import { areaScale, MAX_ATTEMPTS_FOR_LAND, ORIGINAL_MAP_SIDE, settingsOf } from './common';
 import { raiseMountains } from './mountains';
 import { growTerrain, shapeWater } from './terrain';
 import { findMoreSpawns, findSpawn } from './spawns';
 import { placeNeutralBuildings, placeStartingBuildings, placeStartingUnits } from './buildings';
+import { homeBuildings, placeComplexes, recordHomeComplex } from './complexes';
 
 function emptyState(size: number, options: NewMapOptions, seeds: MatchSeeds): GameState {
   // El terreno de partida no importa: el generador pone todas las casillas.
@@ -29,7 +30,7 @@ function emptyState(size: number, options: NewMapOptions, seeds: MatchSeeds): Ga
     map: blankMap(size, plain),
     settings: options.settings,
     content: options.content,
-    mode: 'skirmish',
+    mode: options.mode ?? 'skirmish',
     teams: options.teams,
     firstTeam: options.firstTeam,
     seeds,
@@ -94,6 +95,32 @@ function findStartZones(draft: MapDraft): boolean {
   return true;
 }
 
+/** Como se ponen los edificios de un mapa segun la regla `buildingLayout`: los de cada salida y los neutrales. */
+interface BuildingLayout {
+  starting: (draft: MapDraft, spawn: Pos, team: TeamId) => boolean;
+  neutral: MapStep['run'];
+}
+
+const BUILDING_LAYOUTS: Record<BuildingLayoutId, BuildingLayout> = {
+  scattered: {
+    starting: (draft, spawn, team) => placeStartingBuildings(draft.s, spawn, team, draft.rng, settingsOf(draft.s).startingBuildings),
+    neutral: (draft) => {
+      placeNeutralBuildings(draft.s, draft.rng);
+      return true;
+    },
+  },
+  complexes: {
+    starting: (draft, spawn, team) => {
+      if (!placeStartingBuildings(draft.s, spawn, team, draft.rng, homeBuildings(draft.s))) return false;
+      recordHomeComplex(draft.s, team);
+      return true;
+    },
+    neutral: (draft) => placeComplexes(draft.s, draft.rng),
+  },
+};
+
+const layoutOf = (draft: MapDraft): BuildingLayout => BUILDING_LAYOUTS[draft.s.settings.buildingLayout];
+
 const MAP_STEPS: readonly MapStep[] = [
   { name: 'tema', run: chooseTheme },
   {
@@ -120,7 +147,7 @@ const MAP_STEPS: readonly MapStep[] = [
   { name: 'zonas de inicio', run: findStartZones },
   {
     name: 'edificios iniciales',
-    run: (draft) => startsOf(draft).every(({ spawn, team }) => placeStartingBuildings(draft.s, spawn, team, draft.rng)),
+    run: (draft) => startsOf(draft).every(({ spawn, team }) => layoutOf(draft).starting(draft, spawn, team)),
   },
   {
     name: 'unidades iniciales',
@@ -129,13 +156,7 @@ const MAP_STEPS: readonly MapStep[] = [
       return true;
     },
   },
-  {
-    name: 'edificios neutrales',
-    run: (draft) => {
-      placeNeutralBuildings(draft.s, draft.rng);
-      return true;
-    },
-  },
+  { name: 'edificios neutrales', run: (draft) => layoutOf(draft).neutral(draft) },
 ];
 
 /** Como se quiere el mapa al azar: lado, tema (null = al azar) y reglas de la partida. */
@@ -150,6 +171,8 @@ export interface NewMapOptions {
   teams: readonly TeamSetup[];
   /** El equipo que juega primero cada ronda (si no, el primero). */
   firstTeam?: TeamId;
+  /** El modo de la partida (si no, la escaramuza): el generador no lo mira, la partida lo guarda. */
+  mode?: GameModeId;
   /** Los modos que se conocen (si no, los del juego): ver MatchSetupContext.modes. */
   modes?: GameModeRegistry;
 }

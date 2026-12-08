@@ -20,7 +20,10 @@ export const SIDE_STEPS: Readonly<Record<TileSide, Pos>> = {
   north: { x: 0, y: -1 },
 };
 
-const SIDES = Object.keys(SIDE_STEPS) as TileSide[];
+/** Hacia donde va a lo largo un lado: los de norte y sur, por x; los de este y oeste, por y (z en el mundo). */
+export const alongSide = (side: TileSide): Pos => (SIDE_STEPS[side].y === 0 ? { x: 0, y: 1 } : { x: 1, y: 0 });
+
+export const SIDES = Object.keys(SIDE_STEPS) as TileSide[];
 const keyOf = (pos: Pos): string => `${pos.x},${pos.y}`;
 
 /** Los lados del borde de esas casillas (los que dan a una casilla que no es del grupo). */

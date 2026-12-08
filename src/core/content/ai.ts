@@ -21,6 +21,9 @@ export const AI_KEYS = [
   'hqCaptureHeadStart',
   'bigUnitCost',
   'minEvictionWeight',
+  'sectorHeartHeadStart',
+  'sectorLinkHeadStart',
+  'foreignSectorPenalty',
 ] as const;
 export type AiWeights = Record<(typeof AI_KEYS)[number], number>;
 

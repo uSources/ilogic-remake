@@ -29,6 +29,7 @@ const EVENT_REFERENCES: { readonly [K in GameEventKind]: ReferencesOf<K> } = {
   load: (event) => ({ uids: [event.uid, event.into], tiles: event.path }),
   unload: (event) => ({ uids: [event.uid, event.passenger], tiles: [event.to] }),
   spawn: (event) => ({ uids: [event.uid], tiles: [event.at] }),
+  reinforcement: (event) => ({ uids: [event.uid], tiles: [event.at] }),
   wait: (event) => ({ uids: [event.uid] }),
   supply: (event) => ({ uids: [event.uid, ...event.repairs.map((repair) => repair.uid)] }),
   remove: (event) => ({ uids: [event.uid] }),

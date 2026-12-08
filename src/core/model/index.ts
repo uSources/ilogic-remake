@@ -7,6 +7,7 @@ export type { ControllerKind, TeamId, TeamState } from './team';
 export type { DefeatReason, TeamFall } from './defeat';
 export type { Unit, UnitTurnState } from './unit';
 export type { Building } from './building';
+export type { MapComplex, SectorReinforcement } from './complex';
 export type {
   StandingOrder,
   StandingOrderKind,
@@ -40,8 +41,19 @@ export type {
   InterruptionKind,
   InterruptionKinds,
 } from './events';
-export type { ActionPlan, ActionRejection, ArmyLimit, ArmyLimits, ActionResult, GameAction, GameActionKind, GameActionOf } from './actions';
-export type { DamageModelId, MatchSettings } from './settings';
+export type {
+  ActionPlan,
+  ActionRejection,
+  ArmyLimit,
+  ArmyLimits,
+  ProductionBlock,
+  ProductionBlocks,
+  ActionResult,
+  GameAction,
+  GameActionKind,
+  GameActionOf,
+} from './actions';
+export type { BuildingLayoutId, DamageModelId, MatchSettings } from './settings';
 export type { TeamStats } from './stats';
 export type { GameSetup, GameState, MatchContent, MatchRuleset, SavedGameState } from './state';
 export type { Dice, Rng } from './random';

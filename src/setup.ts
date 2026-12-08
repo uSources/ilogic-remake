@@ -3,7 +3,7 @@
  */
 import { defaultContent } from './core/content/default';
 import { entryOf } from './core/content';
-import { skirmishConfig, type SkirmishConfig } from './core/match';
+import { skirmishConfig, type RandomMapConfig, type RandomMapMode } from './core/match';
 import type { ControllerKind, MatchSettings } from './core/model';
 import { CONTROLLER_KINDS } from './core/teams';
 import { fillIn, fmtNum, nameOf, settings, t } from './settings';
@@ -30,13 +30,25 @@ export interface NewGameOptions {
   preset: PresetId;
 }
 
-export type PresetId = 'normal' | 'quick' | 'custom';
-export const PRESET_IDS: PresetId[] = ['normal', 'quick', 'custom'];
+export type PresetId = 'normal' | 'quick' | 'front' | 'custom';
+export const PRESET_IDS: PresetId[] = ['normal', 'quick', 'front', 'custom'];
+
+/**
+ * [CAMBIO] El modo de cada ajuste: «Frente» es la escaramuza de frente (docs/PLAN-FRENTE.md), que
+ * fija el dinero, los ingresos, el mando y el mantenimiento por su cuenta (GAME_MODES.front).
+ */
+const PRESET_MODES: Record<PresetId, RandomMapMode> = { normal: 'skirmish', quick: 'skirmish', front: 'front', custom: 'skirmish' };
+
+/** Los ajustes que se ofrecen por la red: solo los de la escaramuza de siempre (el servidor no sabe de otros modos). */
+export const ONLINE_PRESET_IDS: PresetId[] = PRESET_IDS.filter((id) => PRESET_MODES[id] === 'skirmish');
+
+const NORMAL = { size: 32, fog: true, weather: true, funds: 5000, income: 1, dayLimit: null, command: 10, upkeep: 0.1 };
 
 /** Ajustes ya hechos (el tema del mapa no cambia: lo elige el jugador o la vista previa). */
 export const PRESETS: Record<Exclude<PresetId, 'custom'>, Omit<NewGameOptions, 'theme' | 'code' | 'preset' | 'rival'>> = {
-  normal: { size: 32, fog: true, weather: true, funds: 5000, income: 1, dayLimit: null, command: 10, upkeep: 0.1 },
+  normal: NORMAL,
   quick: { size: 20, fog: true, weather: true, funds: 5000, income: 1.5, dayLimit: 20, command: 10, upkeep: 0.1 },
+  front: NORMAL,
 };
 
 export function applyPreset(options: NewGameOptions, id: PresetId): NewGameOptions {
@@ -111,8 +123,9 @@ export function saveOptions(options: NewGameOptions): void {
  * en esta pantalla. Contra la IA, es la misma que da la misma semilla en `npm run play`
  * (skirmishConfig).
  */
-export function matchConfigFor(options: NewGameOptions, seed: number): SkirmishConfig {
+export function matchConfigFor(options: NewGameOptions, seed: number): RandomMapConfig {
   return skirmishConfig({
+    mode: PRESET_MODES[options.preset],
     seed,
     size: options.size,
     theme: options.theme,

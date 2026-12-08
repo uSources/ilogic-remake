@@ -15,6 +15,7 @@ import type { CueListener } from '../../ports/animationCues';
 import { tileToWorld } from '../core/space';
 import type { TerrainView } from '../terrain/terrain';
 import { boardScene, woundedUnits, type BuildingLook, type HitLook, type UnitLook } from '../../systems/board/boardScene';
+import { sectorsKey, type SectorView } from '../../systems/board/sectorBorders';
 import { chimneyOf, makeRoom, newBuildingPiece, type BuildingPiece } from './buildingPiece';
 import { growIn, startPopping } from './growIn';
 import { CAPTURE_COLOR } from './sidePaint';
@@ -42,6 +43,8 @@ export class BoardView {
   /** La chapa de vida de cada unidad (la del ultimo `sync`), para volver a ella al dejar de apuntar. */
   private readonly unitLooks = new Map<number, UnitLook>();
   private readonly cueListeners: CueListener[] = [];
+  /** La clave de los ultimos sectores que se pintaron en el suelo (para no repetirlos; null: ninguno aun). */
+  private sectorKey: string | null = null;
 
   constructor(
     private readonly s: GameState,
@@ -151,6 +154,15 @@ export class BoardView {
     this.terrain.showSeen(scene.seen);
     this.syncBuildings(scene.buildings);
     this.syncUnits(scene.units);
+    this.syncSectors(scene.sectors);
+  }
+
+  /** Las fronteras en el suelo, solo si han cambiado (una captura, otro que mira, la niebla). */
+  private syncSectors(sectors: SectorView | null): void {
+    const key = sectorsKey(sectors);
+    if (key === this.sectorKey) return;
+    this.sectorKey = key;
+    this.terrain.showSectors(sectors);
   }
 
   /** La barra del enemigo al que se apunta enseña lo que perderia; con null, todas vuelven a la suya. */

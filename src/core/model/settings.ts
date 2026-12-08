@@ -85,7 +85,16 @@ export interface MatchSettings {
   elevationVision: number;
   /** [CAMBIO] Con elevacion: lo que cuesta de mas subir un nivel (bajar no cuesta). */
   elevationClimb: number;
+  /**
+   * [CAMBIO] Como salen los edificios neutrales del mapa al azar: 'scattered' = sueltos, como en el
+   * original; 'complexes' = en complejos de edificios (mapgen.json, "complexes"), cada uno un sector
+   * de la escaramuza de frente (docs/PLAN-FRENTE.md).
+   */
+  buildingLayout: BuildingLayoutId;
 }
 
 /** Los modelos de daño que hay (cada uno es una entrada de DAMAGE_MODELS, damage.ts). */
 export type DamageModelId = 'shotByShot' | 'spread' | 'steady';
+
+/** Como se reparten los edificios neutrales del mapa al azar (cada uno es una entrada de NEUTRAL_LAYOUTS, mapgen/steps.ts). */
+export type BuildingLayoutId = 'scattered' | 'complexes';

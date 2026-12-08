@@ -9,6 +9,7 @@ import type { DeepReadonly } from '../util/freeze';
 import { buildAiWeights, type AiWeights } from './ai';
 import { buildBuildingTypes, type BuildingType } from './buildings';
 import { catalogOf, type Catalog } from './catalog';
+import { buildComplexTypes, type ComplexDef, type ComplexType } from './complexes';
 import type { MapgenDef, MapgenSettings } from './mapgen';
 import type { MissionDef } from './missions';
 import { buildMovementTypes, type MovementDef, type MovementType } from './movements';
@@ -23,6 +24,7 @@ import { buildWeatherTypes, type WeatherDef, type WeatherType } from './weather'
 export interface Content {
   units: UnitDef[];
   buildings: BuildingDef[];
+  complexes: ComplexDef[];
   terrain: TerrainDef[];
   themes: ThemeDef[];
   mapgen: MapgenDef;
@@ -44,6 +46,10 @@ export interface ResolvedContent {
   plainTerrain: TerrainType;
   themes: Catalog<Theme>;
   mapgen: MapgenSettings;
+  /** Los complejos de edificios (complexes.json), en su orden, con lo que no dicen ya puesto. */
+  complexes: Catalog<ComplexType>;
+  /** El complejo de salida de cada equipo (el de "home": true; hay exactamente uno). */
+  homeComplex: ComplexType;
   weather: Catalog<WeatherType>;
   /** El clima neutro (el de "clear": true en weather.json): con el empiezan las partidas. */
   clearWeather: WeatherType;
@@ -64,6 +70,7 @@ export function resolveContent(files: Content): ResolvedContent {
   const movementIds = files.movements.map((movement) => movement.id);
   const weather = catalogOf(buildWeatherTypes(files.weather, movementIds));
   const terrain = catalogOf(buildTerrainTypes(files.terrain));
+  const complexes = catalogOf(buildComplexTypes(files.complexes));
   return {
     units: catalogOf(buildUnitTypes(files.units, files.movements)),
     buildings,
@@ -72,6 +79,8 @@ export function resolveContent(files: Content): ResolvedContent {
     plainTerrain: terrain.list.find((type) => type.isPlain)!,
     themes: catalogOf(files.themes),
     mapgen: files.mapgen,
+    complexes,
+    homeComplex: complexes.list.find((complex) => complex.isHome)!,
     weather,
     clearWeather: weather.list.find((type) => type.isClear)!,
     missions: catalogOf(files.missions),

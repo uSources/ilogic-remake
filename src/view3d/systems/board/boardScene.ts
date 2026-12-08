@@ -23,6 +23,7 @@ import {
 } from '../../../core/rules';
 import type { Grid } from '../../../core/util/grid';
 import { isFriendly, ownerSideOf, sideOf, type OwnerSide } from '../../../ui/sides';
+import { sectorView, type SectorView } from './sectorBorders';
 import type { PuffKind } from '../../ports/stage';
 import { groundTrailOf, type GroundTrail } from './groundTrails';
 
@@ -86,6 +87,8 @@ export interface BoardScene {
   readonly seen: Grid<boolean>;
   readonly units: readonly UnitLook[];
   readonly buildings: readonly BuildingLook[];
+  /** Los sectores y como se ve cada uno, para pintar sus fronteras (con complejos en el mapa; si no, null). */
+  readonly sectors: SectorView | null;
 }
 
 export const buildingKey = (building: Pos): string => posKey(building);
@@ -94,11 +97,10 @@ export function boardScene(s: GameState, viewer: TeamId): BoardScene {
   const seen = visibility(s, viewer);
   const units = s.units.filter(isOnMap).map((unit) => unitLook(s, viewer, seen, unit));
   const shownUnitTiles = new Set(units.filter((look) => look.isVisible).map((look) => posKey(look.pos)));
-  return {
-    seen,
-    units,
-    buildings: s.buildings.map((building) => buildingLook(s, viewer, seen, building, shownUnitTiles)),
-  };
+  const buildings = s.buildings.map((building) => buildingLook(s, viewer, seen, building, shownUnitTiles));
+  const sideByTile = new Map(buildings.map((look) => [look.key, look.side]));
+  const heartSide = (heart: Pos): OwnerSide => sideByTile.get(buildingKey(heart)) ?? 'neutral';
+  return { seen, units, buildings, sectors: sectorView(s, heartSide) };
 }
 
 function unitLook(s: GameState, viewer: TeamId, seen: Grid<boolean>, unit: Unit): UnitLook {

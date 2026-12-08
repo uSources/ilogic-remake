@@ -1,7 +1,7 @@
 /** Desglose del dinero y la compra en una fabrica. */
 export const economy = {
   ecoIncome: 'Ingresos por día',
-  ecoNoBuildings: 'Sin edificios',
+  ecoNoBuildings: 'Sin ingresos',
   ecoScale: 'Regla de ingresos',
   ecoUpkeep: 'Mantenimiento',
   ecoUpkeepNote: 'del precio de tu ejército, redondeado a 100',
@@ -20,5 +20,6 @@ export const economy = {
   buyEmpties: 'te quedarías a 0',
   buyStrong: 'Fuerte contra {list}',
   buyWeak: 'Débil contra {list}',
+  cutOff: 'Sector sin suministro: no llega desde tu Base por sectores tuyos',
   buyHint: '↑ ↓ para elegir · Enter para comprar · Esc para salir sin comprar',
 };

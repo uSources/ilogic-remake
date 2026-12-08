@@ -267,12 +267,28 @@ function isValidUndoableMove(frame: SaveFrame, move: unknown): boolean {
   return move.capture === null || isCaptureProgress(frame, move.capture);
 }
 
+/** La ultima unidad que ha dado un sector: de un equipo de la partida, con su uid y su dia. */
+const isValidReinforcement = (frame: SaveFrame, given: unknown): boolean =>
+  isObject(given) && isTeam(frame, given.team) && isUid(given.uid) && isInt(given.day, 1, MAX_DAY);
+
+/** Un complejo de un tipo que existe, con su corazon en el mapa (y lo que ha dado su sector, si ha dado algo). */
+function isValidComplex(frame: SaveFrame, complex: unknown): boolean {
+  if (!isObject(complex) || !isEntryId(frame.content.complexes, complex.type) || !isPosOn(frame.board, complex.heart)) return false;
+  return complex.reinforcement === undefined || isValidReinforcement(frame, complex.reinforcement);
+}
+
 /** Lo opcional de la partida que este roto se quita, y la partida sigue sin ello. */
 export function cleanOptionalParts(frame: SaveFrame, saved: SavedGame): void {
   dropIfInvalid(saved, 'setup', (setup) => isValidSetup(frame, setup));
   dropIfInvalid(saved, 'weather', (weather) => isValidWeather(frame, weather));
   cleanSquads(frame, saved);
   dropIfInvalid(saved, 'elevation', (elevation) => isElevationGrid(frame.board, elevation));
+  // Sin complejos, el mapa se juega igual; solo no tiene sectores.
+  dropIfInvalid(
+    saved,
+    'complexes',
+    (complexes) => Array.isArray(complexes) && complexes.every((complex) => isValidComplex(frame, complex)),
+  );
   // Si esta roto, solo no se puede deshacer.
   dropIfInvalid(saved, 'undoableMoves', (moves) => Array.isArray(moves) && moves.every((move) => isValidUndoableMove(frame, move)));
 }

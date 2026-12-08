@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { Pos } from '../../../core/model';
 import { SUBCELLS } from '../terrain/reliefGrid';
 import { slabMatrix, SLAB_HEIGHT, STRIP, stripMatrix, type StripSize } from './markParts';
-import { SIDE_STEPS, type TileSide } from './tileOutline';
+import { alongSide, SIDE_STEPS, type TileSide } from '../../systems/board/tileOutline';
 
 /** El suelo en el que se apoyan las marcas (lo da el tablero, con el terreno). */
 export interface MarkGround {
@@ -96,15 +96,16 @@ export function slabsOn(ground: MarkGround, pos: Pos, size: number, lift: number
   return pieces.map((piece) => slabMatrix(new THREE.Vector3(piece.x, piece.top + lift, piece.z), pieceSize, pieceHeight));
 }
 
-/** Donde va una tira dentro de su casilla: a `inset` del centro (0,5: el borde), su largo y lo que se levanta del suelo. */
+/**
+ * Donde va una tira dentro de su casilla: a `inset` del centro (0,5: el borde), su largo, lo que se
+ * levanta del suelo y, si no va centrada a lo largo del lado, lo que se corre (`shift`).
+ */
 export interface StripPlacement {
   readonly inset: number;
   readonly length: number;
   readonly lift: number;
+  readonly shift?: number;
 }
-
-/** Hacia donde va a lo largo una tira de ese lado: las de norte y sur, por x; las de este y oeste, por z. */
-const alongSide = (side: TileSide): Pos => (SIDE_STEPS[side].y === 0 ? { x: 0, y: 1 } : { x: 1, y: 0 });
 
 /** Lo que pisa un trozo de tira: `offset` es su centro a lo largo del lado, desde el centro de la casilla. */
 function stripPieceArea(pos: Pos, side: TileSide, offset: number, pieceLength: number, inset: number, strip: StripSize): GroundArea {
@@ -124,7 +125,9 @@ function stripPieceArea(pos: Pos, side: TileSide, offset: number, pieceLength: n
  * mas alto de su suelo: entera en llano y en las dunas, y en una ladera en trozos, cada uno sobre lo suyo.
  */
 export function stripsOn(ground: MarkGround, pos: Pos, side: TileSide, placement: StripPlacement, strip = STRIP): THREE.Matrix4[] {
-  const { offsets, size } = piecesOf(placement.length);
+  const { offsets: centered, size } = piecesOf(placement.length);
+  const shift = placement.shift ?? 0;
+  const offsets = centered.map((offset) => offset + shift);
   const pieces = offsets.map((offset) => ({
     offset,
     top: highestIn(ground, stripPieceArea(pos, side, offset, size, placement.inset, strip)),
@@ -136,6 +139,6 @@ export function stripsOn(ground: MarkGround, pos: Pos, side: TileSide, placement
     return stripMatrix(from, side, placement.inset, length, strip);
   };
   const whole = wholeHeight(pieces.map((piece) => piece.top));
-  if (whole !== null) return [pieceAt(0, whole, placement.length)];
+  if (whole !== null) return [pieceAt(shift, whole, placement.length)];
   return pieces.map((piece) => pieceAt(piece.offset, piece.top, size));
 }

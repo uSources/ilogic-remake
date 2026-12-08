@@ -19,6 +19,9 @@ y un núcleo PvE bueno.
 - **Una IA más humana** (planes que duran, mapas de influencia, memoria, personalidades y
   dificultad): plan por fases en `docs/PLAN-IA.md`, para revisar antes de tocar código. Recoge
   también las ideas 1 (partidas que acaben) y 3 (dificultad).
+- **La escaramuza de frente:** sin dinero, con una reserva que casi no se repone, y el mapa
+  hecho de sectores (complejos de edificios) que dan reserva, suministro y por dónde desplegar. Como
+  la Conquista (35) en pequeño. Plan por fases en `docs/PLAN-FRENTE.md`.
 
 ## Vista 3D (lo que tenía el 2D y aún falta)
 

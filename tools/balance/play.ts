@@ -1,7 +1,7 @@
 /** Una partida IA contra IA con todo lo que pasa apuntado (sin vista). */
 import type { GameContent } from '@core/content';
 import { seededRng } from '@core/util/random';
-import { buildMatch, skirmishConfig } from '@core/match';
+import { buildMatch, skirmishConfig, type RandomMapMode } from '@core/match';
 import { isTurnBoundary } from '@core/actions';
 import { isMatchOver, isWinner, matchResult, buildingsOf, teamUnits } from '@core/rules';
 import { aiController } from '@core/controllers';
@@ -34,6 +34,8 @@ export interface PlayOptions {
   rotateStarts?: number;
   /** Lado del mapa (si no, el de una escaramuza del juego: DEFAULT_MAP_SIZE). */
   size?: number;
+  /** El modo (si no, la escaramuza de siempre). */
+  mode?: RandomMapMode;
   /** Reglas de la partida. */
   settings: MatchSettings;
   /** Contenido con el que se juega (el de una variante, o el del juego). */
@@ -176,6 +178,7 @@ function policyOf(policies: PlayOptions['policies'], team: TeamId): Policy {
 /** La partida de equilibrio de estas opciones (mapa al azar con su semilla, quiza con las salidas cambiadas): un equipo por politica, todos de la IA. */
 function balanceMatch(options: PlayOptions, mapRng: Rng): GameState {
   const config = skirmishConfig({
+    mode: options.mode,
     seed: options.seed,
     size: options.size,
     settingChanges: options.settings,

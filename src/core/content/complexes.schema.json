@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Complejos de Ilogic",
+  "description": "Grupos de edificios que pone el generador con la regla buildingLayout = complexes; cada uno es un sector de la escaramuza de frente. Un complejo nuevo es una entrada mas. Ver docs/CONTENIDO.md, «Complejos».",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["complexes"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "complexes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "heart", "buildings", "gives"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Nombre interno (en ingles, sin espacios); lo guardan las partidas."
+          },
+          "name": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["es", "en"],
+            "properties": {
+              "es": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            }
+          },
+          "home": {
+            "type": "boolean",
+            "description": "El de salida de cada equipo (exactamente uno): su corazon es la Base y va en la zona de salida."
+          },
+          "heart": {
+            "type": "string",
+            "description": "El edificio que decide de quien es el sector (buildings.json)."
+          },
+          "buildings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Los demas edificios del complejo (buildings.json)."
+          },
+          "shape": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "radius"],
+                "description": "Cada edificio en una casilla libre al azar a radius casillas o menos del corazon.",
+                "properties": {
+                  "kind": {
+                    "const": "around"
+                  },
+                  "radius": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 4
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["kind", "offsets"],
+                "description": "Cada edificio en su sitio respecto al corazon: offsets[i] = [dx, dy] del edificio i de buildings.",
+                "properties": {
+                  "kind": {
+                    "const": "fixed"
+                  },
+                  "offsets": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  }
+                }
+              }
+            ],
+            "description": "Como van alrededor del corazon (si no esta, around a 2 casillas)."
+          },
+          "placement": {
+            "enum": ["fair", "middle"],
+            "description": "fair = una copia por equipo, a lo mismo de cada Base; middle = uno solo, a igual distancia de todas (si no esta, fair)."
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Cuanto sale respecto a los demas (si no esta, 1)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Veces que puede salir como mucho en un mapa (una tanda justa cuenta como una)."
+          },
+          "themes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Temas de mapa en los que sale (themes.json); si no esta, en todos."
+          },
+          "gives": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "amount"],
+                  "properties": {
+                    "kind": {
+                      "const": "reserve"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Reserva que da cada dia a quien tiene el sector."
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "unit", "every"],
+                  "properties": {
+                    "kind": {
+                      "const": "unit"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "description": "Tipo de unidad (units.json) que da gratis, en cuanto se toma el sector y luego cada `every` dias si no sigue viva la anterior."
+                    },
+                    "every": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Dias entre una unidad y la siguiente."
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Lo que da su sector a quien lo tiene."
+          },
+          "comment": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

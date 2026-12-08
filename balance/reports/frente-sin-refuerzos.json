@@ -1,0 +1,460 @@
+{
+  "name": "frente-sin-refuerzos",
+  "date": "2026-12-08T19:33:31.725Z",
+  "variant": {
+    "name": "frente-sin-refuerzos",
+    "set": {}
+  },
+  "changes": [],
+  "games": 40,
+  "maxDays": 60,
+  "seeds": [1, 40],
+  "policies": "ai vs ai",
+  "outcome": {
+    "wins": [2, 3],
+    "adjudicated": [14, 18],
+    "even": 3,
+    "winRate": [0.05, 0.075],
+    "unfinished": 35,
+    "reasons": {
+      "hq": 3,
+      "wipeout": 0,
+      "routed": 2,
+      "days": 0,
+      "timeout": 35
+    },
+    "days": {
+      "median": 42,
+      "p10": 40,
+      "p90": 53,
+      "mean": 44.6
+    }
+  },
+  "snowball": [
+    {
+      "day": 5,
+      "leaderWins": 0.46875,
+      "games": 32
+    },
+    {
+      "day": 10,
+      "leaderWins": 0.6216216216216216,
+      "games": 37
+    },
+    {
+      "day": 20,
+      "leaderWins": 0.7567567567567568,
+      "games": 37
+    }
+  ],
+  "economy": {
+    "day10Buildings": [9.95, 9.9],
+    "day10Army": [38582.875, 39959.625],
+    "unitsOnMap": {
+      "day10": 14.8375,
+      "day20": 25.8
+    }
+  },
+  "units": [
+    {
+      "type": "Soldier",
+      "label": "Soldado",
+      "cost": 1500,
+      "bought": 1223,
+      "share": 0.15272227772227773,
+      "spent": 1834500,
+      "valueDealt": 2417080,
+      "valueLost": 1832250,
+      "efficiency": 1.3175688198419189,
+      "survival": 0.1839738348323794,
+      "kills": 770,
+      "captures": 1590
+    },
+    {
+      "type": "Tank",
+      "label": "Tanque",
+      "cost": 12000,
+      "bought": 119,
+      "share": 0.01486013986013986,
+      "spent": 1428000,
+      "valueDealt": 641770,
+      "valueLost": 821880,
+      "efficiency": 0.4494187675070028,
+      "survival": 0.5042016806722689,
+      "kills": 152,
+      "captures": 0
+    },
+    {
+      "type": "Artillery",
+      "label": "Artillería",
+      "cost": 8000,
+      "bought": 197,
+      "share": 0.0246003996003996,
+      "spent": 1576000,
+      "valueDealt": 2796570,
+      "valueLost": 1368320,
+      "efficiency": 1.774473350253807,
+      "survival": 0.3299492385786802,
+      "kills": 322,
+      "captures": 0
+    },
+    {
+      "type": "Car",
+      "label": "Jeep",
+      "cost": 4000,
+      "bought": 1162,
+      "share": 0.1451048951048951,
+      "spent": 4648000,
+      "valueDealt": 2513525,
+      "valueLost": 4091400,
+      "efficiency": 0.5407756024096385,
+      "survival": 0.30550774526678137,
+      "kills": 880,
+      "captures": 0
+    },
+    {
+      "type": "LTank",
+      "label": "Tanque ligero",
+      "cost": 7000,
+      "bought": 283,
+      "share": 0.035339660339660336,
+      "spent": 1981000,
+      "valueDealt": 1148640,
+      "valueLost": 1647730,
+      "efficiency": 0.5798283695103483,
+      "survival": 0.31095406360424027,
+      "kills": 308,
+      "captures": 0
+    },
+    {
+      "type": "Blocker",
+      "label": "Barricada",
+      "cost": 5000,
+      "bought": 121,
+      "share": 0.01510989010989011,
+      "spent": 605000,
+      "valueDealt": 0,
+      "valueLost": 301600,
+      "efficiency": null,
+      "survival": 0.5619834710743802,
+      "kills": 0,
+      "captures": 0
+    },
+    {
+      "type": "BSoldier",
+      "label": "Bazuca",
+      "cost": 2500,
+      "bought": 922,
+      "share": 0.11513486513486514,
+      "spent": 2305000,
+      "valueDealt": 2271840,
+      "valueLost": 1928975,
+      "efficiency": 0.9856138828633406,
+      "survival": 0.28199566160520606,
+      "kills": 519,
+      "captures": 536
+    },
+    {
+      "type": "Transport",
+      "label": "Transporte",
+      "cost": 8000,
+      "bought": 119,
+      "share": 0.01486013986013986,
+      "spent": 952000,
+      "valueDealt": 0,
+      "valueLost": 772560,
+      "efficiency": null,
+      "survival": 0.26050420168067223,
+      "kills": 0,
+      "captures": 0
+    },
+    {
+      "type": "SSoldier",
+      "label": "Escudero",
+      "cost": 2500,
+      "bought": 1028,
+      "share": 0.12837162837162838,
+      "spent": 2570000,
+      "valueDealt": 3083230,
+      "valueLost": 2059650,
+      "efficiency": 1.1997003891050584,
+      "survival": 0.41342412451361865,
+      "kills": 825,
+      "captures": 789
+    },
+    {
+      "type": "Missile_truck",
+      "label": "Lanzamisiles",
+      "cost": 11000,
+      "bought": 121,
+      "share": 0.01510989010989011,
+      "spent": 1331000,
+      "valueDealt": 1067550,
+      "valueLost": 352990,
+      "efficiency": 0.8020661157024793,
+      "survival": 0.7851239669421488,
+      "kills": 128,
+      "captures": 0
+    },
+    {
+      "type": "LFighter",
+      "label": "Caza ligero",
+      "cost": 15000,
+      "bought": 56,
+      "share": 0.006993006993006993,
+      "spent": 840000,
+      "valueDealt": 958305,
+      "valueLost": 558000,
+      "efficiency": 1.1408392857142857,
+      "survival": 0.5,
+      "kills": 239,
+      "captures": 0
+    },
+    {
+      "type": "Fighter",
+      "label": "Caza",
+      "cost": 20000,
+      "bought": 54,
+      "share": 0.006743256743256743,
+      "spent": 1080000,
+      "valueDealt": 537960,
+      "valueLost": 705200,
+      "efficiency": 0.4981111111111111,
+      "survival": 0.5740740740740741,
+      "kills": 41,
+      "captures": 0
+    },
+    {
+      "type": "Bomber",
+      "label": "Bombardero",
+      "cost": 13000,
+      "bought": 78,
+      "share": 0.00974025974025974,
+      "spent": 1014000,
+      "valueDealt": 1157340,
+      "valueLost": 680290,
+      "efficiency": 1.141360946745562,
+      "survival": 0.5256410256410257,
+      "kills": 258,
+      "captures": 0
+    },
+    {
+      "type": "Supplier",
+      "label": "Suministros",
+      "cost": 6000,
+      "bought": 175,
+      "share": 0.021853146853146852,
+      "spent": 1050000,
+      "valueDealt": 0,
+      "valueLost": 845640,
+      "efficiency": null,
+      "survival": 0.24571428571428566,
+      "kills": 0,
+      "captures": 0
+    },
+    {
+      "type": "Antiair",
+      "label": "Antiaéreo",
+      "cost": 8000,
+      "bought": 193,
+      "share": 0.0241008991008991,
+      "spent": 1544000,
+      "valueDealt": 1538990,
+      "valueLost": 1122400,
+      "efficiency": 0.9967551813471502,
+      "survival": 0.3523316062176166,
+      "kills": 69,
+      "captures": 0
+    },
+    {
+      "type": "THelicopter",
+      "label": "Helicóptero",
+      "cost": 10000,
+      "bought": 69,
+      "share": 0.008616383616383616,
+      "spent": 690000,
+      "valueDealt": 0,
+      "valueLost": 553700,
+      "efficiency": null,
+      "survival": 0.28985507246376807,
+      "kills": 0,
+      "captures": 0
+    },
+    {
+      "type": "MSoldier",
+      "label": "Mortero",
+      "cost": 2500,
+      "bought": 980,
+      "share": 0.12237762237762238,
+      "spent": 2450000,
+      "valueDealt": 2760535,
+      "valueLost": 1973225,
+      "efficiency": 1.1267489795918368,
+      "survival": 0.34795918367346934,
+      "kills": 377,
+      "captures": 382
+    },
+    {
+      "type": "FSoldier",
+      "label": "Motorizado",
+      "cost": 2500,
+      "bought": 983,
+      "share": 0.12275224775224776,
+      "spent": 2457500,
+      "valueDealt": 1408300,
+      "valueLost": 1845000,
+      "efficiency": 0.5730620549338759,
+      "survival": 0.36622583926754837,
+      "kills": 369,
+      "captures": 437
+    },
+    {
+      "type": "WTank",
+      "label": "Tanque anfibio",
+      "cost": 11000,
+      "bought": 125,
+      "share": 0.01560939060939061,
+      "spent": 1375000,
+      "valueDealt": 318245,
+      "valueLost": 1159070,
+      "efficiency": 0.2314509090909091,
+      "survival": 0.29600000000000004,
+      "kills": 110,
+      "captures": 0
+    }
+  ],
+  "duel": {
+    "terrain": "Grass",
+    "firstStrikeMean": 0.9765384615384616,
+    "exchangeRatio": 2.189042745334136,
+    "worst": [
+      {
+        "attacker": "BSoldier",
+        "defender": "Missile_truck",
+        "damage": 64.4,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2833.6000000000004,
+        "firstStrikeWins": null
+      },
+      {
+        "attacker": "MSoldier",
+        "defender": "Missile_truck",
+        "damage": 64.135,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2821.94,
+        "firstStrikeWins": null
+      },
+      {
+        "attacker": "MSoldier",
+        "defender": "WTank",
+        "damage": 54.59,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2401.96,
+        "firstStrikeWins": null
+      },
+      {
+        "attacker": "BSoldier",
+        "defender": "WTank",
+        "damage": 54.365,
+        "counter": 20.175,
+        "killChance": 0,
+        "valuePer1000": 2392.06,
+        "firstStrikeWins": 1
+      },
+      {
+        "attacker": "BSoldier",
+        "defender": "Tank",
+        "damage": 44.275,
+        "counter": 27.545,
+        "killChance": 0,
+        "valuePer1000": 2125.2,
+        "firstStrikeWins": 0.98
+      },
+      {
+        "attacker": "Antiair",
+        "defender": "Fighter",
+        "damage": 84.63,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2115.75,
+        "firstStrikeWins": null
+      },
+      {
+        "attacker": "BSoldier",
+        "defender": "Transport",
+        "damage": 64.89,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2076.48,
+        "firstStrikeWins": null
+      },
+      {
+        "attacker": "MSoldier",
+        "defender": "Transport",
+        "damage": 64.465,
+        "counter": 0,
+        "killChance": 0,
+        "valuePer1000": 2062.8799999999997,
+        "firstStrikeWins": null
+      }
+    ]
+  },
+  "flags": [
+    "Duracion mediana 42 dias (objetivo 15-25).",
+    "88 % de partidas sin terminar en 60 dias.",
+    "Tanque: rinde 0.46x la mediana (destruye 0.45 por cada 1 que cuesta).",
+    "Artillería: rinde 1.80x la mediana (destruye 1.77 por cada 1 que cuesta).",
+    "Jeep: rinde 0.55x la mediana (destruye 0.54 por cada 1 que cuesta).",
+    "Tanque ligero: rinde 0.59x la mediana (destruye 0.58 por cada 1 que cuesta).",
+    "Caza: rinde 0.51x la mediana (destruye 0.50 por cada 1 que cuesta).",
+    "Motorizado: rinde 0.58x la mediana (destruye 0.57 por cada 1 que cuesta).",
+    "Tanque anfibio: rinde 0.23x la mediana (destruye 0.23 por cada 1 que cuesta)."
+  ],
+  "suggestions": [
+    {
+      "path": "UNIT.cost.Tank",
+      "from": 12000,
+      "to": 9500,
+      "why": "rinde poco para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.Artillery",
+      "from": 8000,
+      "to": 10000,
+      "why": "rinde demasiado para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.Car",
+      "from": 4000,
+      "to": 3000,
+      "why": "rinde poco para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.LTank",
+      "from": 7000,
+      "to": 5500,
+      "why": "rinde poco para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.Fighter",
+      "from": 20000,
+      "to": 16000,
+      "why": "rinde poco para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.FSoldier",
+      "from": 2500,
+      "to": 2000,
+      "why": "rinde poco para lo que cuesta"
+    },
+    {
+      "path": "UNIT.cost.WTank",
+      "from": 11000,
+      "to": 9000,
+      "why": "rinde poco para lo que cuesta"
+    }
+  ]
+}

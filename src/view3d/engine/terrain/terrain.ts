@@ -14,6 +14,7 @@ import { terrainAt } from '../../../core/gameContent';
 import { mapGrid } from '../../../core/mapGrid';
 import type { GameState, Pos } from '../../../core/model';
 import type { Grid } from '../../../core/util/grid';
+import type { SectorView } from '../../systems/board/sectorBorders';
 import { BiomeLife } from '../life/biomeLife';
 import { groupBy } from '../core/groupBy';
 import { tileToWorld } from '../core/space';
@@ -22,6 +23,7 @@ import { cutPartBelow } from './cutBelow';
 import { bankOf, pieceAt, type TileModel, tileTop, variantFiles, WATER_LOOKS } from './pieces';
 import { fogged, instanced, instancedParts, shade, terrainParts, tileNoise, type PlacedMesh } from './placed';
 import { buildRelief, type ReliefView } from './relief';
+import { SectorPaint } from './sectorPaint';
 import { edgeSides, shoreSides, waterClock, waterMaterial, type WaterLook } from './water';
 
 export { TERRAIN_MODEL_FILES } from './pieces';
@@ -47,6 +49,8 @@ export interface TerrainView {
   surfaceAt(x: number, z: number): number;
   /** Oscurece lo que no se ve (la niebla) y aclara lo que si. */
   showSeen(seen: Grid<boolean>): void;
+  /** Pinta en el suelo las fronteras de estos sectores (null: ninguna; sectorPaint.ts). */
+  showSectors(view: SectorView | null): void;
   /** El agua, que se mueve sola. */
   update(seconds: number): void;
   /** Lo que vive en el (las motas y los animalitos): se mueve con lo que mira la camara. */
@@ -119,15 +123,20 @@ function decorPlace(pos: Pos, top: number): THREE.Matrix4 {
   return new THREE.Matrix4().compose(at, quarterTurn(pos, 3), DECOR_SIZE);
 }
 
-/** Las casillas de cada clase de modelo; las de agua, con el agua que se mueve (water.ts). */
-function tileMeshes(library: GlbLibrary, s: GameState, byFile: ReadonlyMap<string, Pos[]>): PlacedMesh[] {
+/**
+ * Las casillas de cada clase de modelo: las de agua, con el agua que se mueve (water.ts); las demas,
+ * con las fronteras de los sectores pintadas (`paint`, si las hay).
+ */
+function tileMeshes(library: GlbLibrary, s: GameState, byFile: ReadonlyMap<string, Pos[]>, paint: SectorPaint | null): PlacedMesh[] {
   return [...byFile].flatMap(([file, tilePositions]) => {
     const tile = pieceAt(s, tilePositions[0]!).tile;
     const { whole, slices } = stackedPlaces(s, tilePositions);
     const parts = terrainParts(library, file);
     const placed = [...instancedParts(parts, whole.positions, whole.places), ...levelSlices(parts, tile, slices)];
     const water = WATER_LOOKS[tile];
-    if (water) for (const copies of placed) makeWater(copies.mesh, s, copies.positions, water);
+    for (const copies of placed)
+      if (water) makeWater(copies.mesh, s, copies.positions, water);
+      else if (paint) copies.mesh.material = paint.paintedOf(copies.mesh.material as THREE.Material);
     return placed;
   });
 }
@@ -209,13 +218,18 @@ function tileUnder(x: number, z: number): Pos {
 }
 
 export function buildTerrain(s: GameState, library: GlbLibrary): TerrainView {
-  const positions = [...mapGrid(s).cells()].map((cell) => cell.pos);
+  const grid = mapGrid(s);
+  const positions = [...grid.cells()].map((cell) => cell.pos);
+  // Sin complejos no hay sectores: el suelo, sin el shader de las fronteras.
+  const paint = s.complexes?.length ? new SectorPaint(grid.width, grid.height) : null;
   const relief = reliefOf(s, positions);
+  if (paint) relief.mesh.material = paint.paintedOf(relief.mesh.material as THREE.Material);
   const flat = positions.filter((pos) => !pieceAt(s, pos).relief);
   const tiles = tileMeshes(
     library,
     s,
     groupBy(flat, (pos) => tileFile(s, pos)),
+    paint,
   );
   const heights = heightsOf(s, relief);
   const heightOf = (pos: Pos) => heights.at(pos);
@@ -248,6 +262,7 @@ export function buildTerrain(s: GameState, library: GlbLibrary): TerrainView {
       shadeRelief(relief, seen);
       life.showSeen(seen);
     },
+    showSectors: (view) => paint?.show(view),
     update: (seconds) => {
       waterClock.value += seconds;
     },

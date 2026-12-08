@@ -10,6 +10,7 @@ Los numeros del juego estan en ficheros JSON, sin tocar codigo:
 | `src/core/content/terrain.json` | Los 15 terrenos: nombre, defensa, si esconde, por donde pasa y cuanto cuesta a cada tipo de movimiento, y su letra en los mapas en texto |
 | `src/core/content/themes.json` | Los 5 temas de mapa (llanura, desierto...): que terreno es cada letra de los mapas en texto y con que probabilidad sale cada terreno en los mapas al azar |
 | `src/core/content/mapgen.json` | El generador de mapas al azar: unidades y edificios de salida, edificios neutrales y lo que tiene que tener cada salida |
+| `src/core/content/complexes.json` | Los complejos de edificios de la escaramuza de frente (regla `buildingLayout` = `complexes`): su corazon, sus edificios, su forma, donde salen y lo que da su sector (ver "Complejos") |
 | `src/core/content/weather.json` | Los climas: cuanto quitan de movimiento, vision y punteria, cuantos dias duran y en que terreno salen |
 | `src/core/content/settings.json` | Reglas por defecto de una partida (dinero inicial, contraataque, niebla, captura...) |
 | `src/core/content/ai.json` | Pesos de la IA (cuanto valora matar, capturar, defender la Base...) |
@@ -201,6 +202,46 @@ que estan dos, `minSpawnDistance`) y un mapa (`minLandTiles`, medido con el movi
 `landMovement`), el movimiento que tiene que poder cruzar entre sierras (`passMovement`: donde una cordillera corta su camino se abre un paso por lo mas bajo de la cresta). Reglas en `src/core/mapgen/` (un modulo por paso: terreno, montañas, salidas, edificios; los pasos en orden, `steps.ts`); un mapa sale siempre igual con la misma semilla (el
 codigo de mapa) y el mismo contenido.
 
+Con la regla `buildingLayout` = `complexes` (la escaramuza de frente, `docs/PLAN-FRENTE.md`) los
+edificios no salen sueltos sino en los complejos de `complexes.json` (ver "Complejos"). Lo que es del
+mapa va en `mapgen.json`, `complexes`: cuantos neutrales (`count`, en un mapa de 32x32), `spacing`
+(entre corazones y de una Base) y `fairness` (los pasos de diferencia que se admiten entre las
+copias de una tanda).
+
+## Complejos
+
+`complexes.json` son los grupos de edificios que el generador pone juntos con la regla
+`buildingLayout` = `complexes`. Cada uno es un sector: es de quien tiene su **corazon**. La partida
+apunta los suyos (`GameState.complexes`: tipo y casilla del corazon).
+
+| Campo | Que es |
+|---|---|
+| `id`, `name` | Nombre interno (lo guardan las partidas) y el de pantalla |
+| `home` | El de salida de cada equipo (exactamente uno): su corazon es la Base y va en la zona de salida, en vez de `startingBuildings` |
+| `heart` | El edificio que decide de quien es el sector |
+| `buildings` | Los demas edificios del complejo |
+| `shape` | Como van alrededor del corazon: `{ "kind": "around", "radius": 2 }` (al azar, a esa distancia o menos; si no esta, este) o `{ "kind": "fixed", "offsets": [[1, 0], [0, 1]] }` (cada edificio de `buildings` en su sitio, [dx, dy] desde el corazon) |
+| `placement` | `fair` (si no esta): una copia por equipo, a lo mismo de cada Base; si ya no cabe una tanda entera, uno en el medio. `middle`: siempre uno solo, a igual distancia de todas |
+| `weight` | Cuanto sale respecto a los demas (si no esta, 1) |
+| `limit` | Veces que puede salir como mucho en un mapa (una tanda cuenta como una) |
+| `themes` | Los temas de mapa en los que sale; si no esta, en todos |
+| `gives` | Lo que da su sector, si esta conectado: `{ "kind": "reserve", "amount": 500 }` (reserva al dia en la escaramuza de frente; las cantidades estan sin equilibrar) o `{ "kind": "unit", "unit": "LTank", "every": 4 }` (esa unidad gratis en cuanto se toma y luego cada `every` dias, si ya no vive la anterior; sale junto al corazon defendiendolo) |
+
+**Complejo nuevo:** una entrada mas en `complexes.json`, sin tocar codigo. El editor la autocompleta
+con `complexes.schema.json`, `npm run check` dice lo que este mal y `tests/complexes.test.ts`
+comprueba que cada complejo cabe en un mapa. Para verlo: `/?seed=2013&layout=complexes`.
+
+**Una clase nueva** (otra forma, otro sitio donde ponerlo u otro efecto) si es codigo, una entrada
+por lista; el compilador obliga a tenerlas todas:
+
+- **Forma:** su tipo en `ComplexShapeDef` y su validacion en `COMPLEX_SHAPES`
+  (`src/core/content/complexes.ts`), y donde van los edificios en `SHAPE_SPOTS`
+  (`src/core/mapgen/complexes.ts`).
+- **Donde se pone:** su nombre en `ComplexPlacement` y su entrada en `COMPLEX_PLACEMENTS`
+  (`src/core/mapgen/complexes.ts`).
+- **Efecto:** su tipo en `ComplexEffectDef`, su validacion en `COMPLEX_EFFECTS` y lo que da de
+  reserva al dia en `EFFECT_RESERVE` (`src/core/ruleModules/sectorReserve.ts`; 0 si no es reserva).
+
 ## Clima
 
 `weather.json` tiene los climas de la regla `weather` (la clase `Climate` de 2013, que no se usaba).
@@ -244,7 +285,10 @@ Para probar sin el: `--set SETTINGS.weather=false`.
   ordenes de la partida, `autopilotProfileOf(contenido)`), nunca de un sitio comun: otros perfiles juegan
   sin tocar el fichero. Ningun numero de la IA va suelto en el codigo: `hqCaptureHeadStart` (la
   Base enemiga, al elegir que capturar), `bigUnitCost` (desde que precio un edificio fabrica lo
-  grande) y `minEvictionWeight` (lo minimo que pesa echar a quien defiende o captura) tambien son pesos.
+  grande) y `minEvictionWeight` (lo minimo que pesa echar a quien defiende o captura) tambien son pesos,
+  como los de la escaramuza de frente al elegir que capturar (`src/core/ai/sectors.ts`):
+  `sectorHeartHeadStart` y `sectorLinkHeadStart` (el corazon de un sector, y mas si lo deja
+  conectado) y `foreignSectorPenalty` (un edificio de un sector ajeno o cortado, que no le serviria).
   `guardRadius` es de las ordenes con destino del jugador: a que distancia de su destino ataca una
   unidad con la orden defender (y cuando da por limpia la zona una con la orden atacar).
   `squadSpread` tambien: cuantas casillas puede adelantarse una unidad de una escuadra en formacion
@@ -265,7 +309,7 @@ ruta (`tools/balance/variant.ts`): `--set UNIT.move.Car=7 --set HIT_CHANCE.Tank.
 `src/core/content/` tiene un modulo por parte, cada uno con su `validate*` y, si da un tipo
 resuelto, su `build*` y ese tipo: `units.ts` (`UnitType`), `buildings.ts` (`BuildingType`),
 `terrain.ts` (`TerrainType`), `weather.ts` (`WeatherType`), `themes.ts` (`Theme`), `mapgen.ts`
-(`MapgenSettings`), `rules.ts`, `ai.ts`, `abilities.ts` (la validacion de cada clase de habilidad,
+(`MapgenSettings`), `complexes.ts` (`ComplexType`, y la validacion de cada forma y efecto), `rules.ts`, `ai.ts`, `abilities.ts` (la validacion de cada clase de habilidad,
 `ABILITY_SHAPES`). Comparten `check.ts` (mensajes de error) y `types.ts`
 (`UnitDef`, `MoveType`...). El resto:
 

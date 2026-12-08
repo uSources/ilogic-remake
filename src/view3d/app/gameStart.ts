@@ -9,8 +9,8 @@
 import { screenControllers } from '../../core/controllers';
 import { createMatch, loadGame } from '../../core/defaultGames';
 import { cloneState } from '../../core/gameContent';
-import { skirmishConfig, type MatchConfig } from '../../core/match';
-import type { TeamId } from '../../core/model';
+import { skirmishConfig, type MatchConfig, type RandomMapMode } from '../../core/match';
+import type { BuildingLayoutId, TeamId } from '../../core/model';
 import { GameSession } from '../../core/session';
 import { duel, playerTeam } from '../../core/teams';
 import { closeText } from '../../menu/online/shared';
@@ -37,13 +37,19 @@ export function backToMenu(): void {
   location.assign(location.pathname);
 }
 
+/** El reparto de edificios de `?layout=` (`complexes`, los complejos de la escaramuza de frente); si no, el de siempre. */
+const layoutIn = (address: URLSearchParams): BuildingLayoutId => (address.get('layout') === 'complexes' ? 'complexes' : 'scattered');
+
+/** El modo de `?mode=` (`front`, la escaramuza de frente); si no, la escaramuza de siempre. */
+const modeIn = (address: URLSearchParams): RandomMapMode => (address.get('mode') === 'front' ? 'front' : 'skirmish');
+
 /** La partida que toca en esta carga, si hay: la de `?seed=` o la que dejo apuntada el menu (se gasta, salvo la de la red). */
 export function pendingStart(): GameStart | null {
   const address = new URLSearchParams(location.search);
   const seed = Number(address.get('seed'));
   if (Number.isInteger(seed) && seed > 0) {
-    const settingChanges = { elevation: address.get('elevation') !== '0' };
-    return { start: 'new', match: skirmishConfig({ seed, teams: duel('human', 'ai'), settingChanges }) };
+    const settingChanges = { elevation: address.get('elevation') !== '0', buildingLayout: layoutIn(address) };
+    return { start: 'new', match: skirmishConfig({ seed, mode: modeIn(address), teams: duel('human', 'ai'), settingChanges }) };
   }
   const queued = sessionStorage.getItem(QUEUE_KEY);
   const parsed: unknown = queued ? JSON.parse(queued) : null;

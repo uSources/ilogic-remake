@@ -81,6 +81,8 @@ const MATCH_SHAPE: ShapeOf<SkirmishChoices> = {
   settingChanges: optional(isSettingChanges),
   teams: isTeamList,
   firstTeam: optional((value) => isInt(value, 0, MAX_ROOM_TEAMS - 1)),
+  // Por la red, solo la escaramuza de siempre: la de frente aun no se ha probado aqui.
+  mode: optional((value) => value === 'skirmish'),
 };
 
 const isMatch = hasShape(MATCH_SHAPE);

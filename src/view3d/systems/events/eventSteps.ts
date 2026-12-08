@@ -7,10 +7,9 @@
  */
 import type { SoundName } from '../../../audio/sounds';
 import type { MovementMotion } from '../../../core/content';
-import { buildingTypeOf, unitTypeOf } from '../../../core/gameContent';
-import { posOf } from '../../../core/geom';
+import { unitTypeOf } from '../../../core/gameContent';
 import type { GameEvent, GameState, IncomeSource, Pos, TeamId } from '../../../core/model';
-import { buildingIncome, visibility } from '../../../core/rules';
+import { hooksOf, visibility } from '../../../core/rules';
 import { t, type BattleScenes } from '../../../settings';
 import { battleScriptOf, wantsBattle, type BattleLookup } from '../battle/battleScript';
 import type { BattleScript } from '../../ports/battle';
@@ -70,21 +69,14 @@ export interface IncomeSpot {
   readonly amount: number;
 }
 
-/** Los edificios de un equipo que cobran, con lo que paga cada uno. */
-function buildingSpots(s: GameState, team: TeamId): IncomeSpot[] {
-  return s.buildings
-    .filter((building) => building.owner === team)
-    .map((building) => ({ pos: posOf(building), amount: buildingIncome(s, buildingTypeOf(s, building)) }))
-    .filter((spot) => spot.amount > 0);
+/** Los sitios de un equipo que cobran por esa fuente (sus `incomes`: el edificio, el corazon del sector), con lo que paga cada uno. */
+export function incomeSpotsOf(s: GameState, team: TeamId, source: IncomeSource): IncomeSpot[] {
+  return hooksOf(s, 'incomes')
+    .filter((rule) => rule.source === source)
+    .flatMap((rule) => rule.parts(s, team))
+    .filter((part) => part.amount > 0)
+    .map((part) => ({ pos: part.at, amount: part.amount }));
 }
-
-/** De donde sale lo que cobra un equipo, por cada fuente de ingresos del fin de ronda. */
-const INCOME_SPOTS: Readonly<Record<IncomeSource, (s: GameState, team: TeamId) => IncomeSpot[]>> = {
-  buildings: buildingSpots,
-};
-
-/** Los sitios de un equipo que cobran por esa fuente, con lo que paga cada uno. */
-export const incomeSpotsOf = (s: GameState, team: TeamId, source: IncomeSource): IncomeSpot[] => INCOME_SPOTS[source](s, team);
 
 /** El tablero de la partida tal como lo ve `viewer`. */
 export function boardLookupOf(s: GameState, viewer: TeamId): BoardLookup {
@@ -303,8 +295,8 @@ function atSeenTile(name: SoundName, pos: Pos, board: BoardLookup | null): Anima
 /** Un sonido sin sitio, solo si el suceso es de quien mira (lo de los demas no se oye: sus esperas, su dinero). */
 const forViewer = (name: SoundName, team: TeamId, day: DayLookup | null): AnimationStep[] => (day?.viewer === team ? [sound(name)] : []);
 
-/** Aparece una unidad comprada (la de cualquiera, si se ve su casilla): el sonido de lo que la hace. */
-function spawnSteps(event: EventOf<'spawn'>, { board }: StepContext): AnimationStep[] {
+/** Aparece una unidad comprada o que da un sector (la de cualquiera, si se ve su casilla): el sonido de lo que la hace. */
+function spawnSteps(event: Pick<EventOf<'spawn'>, 'unitType' | 'at'>, { board }: StepContext): AnimationStep[] {
   const motion = board?.motionOf(event.unitType) ?? 'march';
   return atSeenTile(spawnSound(motion), event.at, board);
 }
@@ -312,6 +304,7 @@ function spawnSteps(event: EventOf<'spawn'>, { board }: StepContext): AnimationS
 /** Lo que solo suena (sin animacion): cada suceso con su sonido y su sitio. */
 const SOUND_ONLY_STEPS: EventStepBuilders = {
   spawn: spawnSteps,
+  reinforcement: spawnSteps,
   load: (event, { pieces }) => atVisiblePiece('load', event.into, pieces),
   unload: (event, { board }) => atSeenTile('unload', event.to, board),
   merge: (event, { pieces }) => atVisiblePiece('merge', event.into, pieces),
