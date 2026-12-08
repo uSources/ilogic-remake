@@ -14,13 +14,14 @@ import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import * as buildings from './models/buildings.mjs';
 import * as shots from './models/shots.mjs';
+import * as props from './models/props.mjs';
 import * as terrain from './models/terrain.mjs';
 import * as units from './models/units.mjs';
 
 const ROOT = new URL('../../../', import.meta.url).pathname;
 /** Cada grupo: sus modelos y la carpeta de sus fuentes (tools/art/ashfox/<grupo>) y de sus GLB. */
-const GROUPS = { terrain: terrain.MODELS, buildings: buildings.MODELS, units: units.MODELS, shots: shots.MODELS };
-const PAINTS = mergePaints([terrain.PAINTS, buildings.PAINTS, units.PAINTS, shots.PAINTS]);
+const GROUPS = { terrain: terrain.MODELS, buildings: buildings.MODELS, units: units.MODELS, shots: shots.MODELS, props: props.MODELS };
+const PAINTS = mergePaints([terrain.PAINTS, buildings.PAINTS, units.PAINTS, shots.PAINTS, props.PAINTS]);
 /** Las pinturas de todos los grupos juntas: un nombre repetido con otros colores taparia al otro sin avisar. */
 function mergePaints(groups) {
   const merged = {};

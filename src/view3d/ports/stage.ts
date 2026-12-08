@@ -76,6 +76,8 @@ export interface EffectStage {
   explosion(at: Spot, ground: Spot, size: number): Promise<void>;
   /** Una mancha quemada en el suelo. */
   scorch(at: Spot): void;
+  /** La caja de suministros cae en paracaidas en esa casilla y se abre (sale de ella el refuerzo de un sector). */
+  supplyDrop(at: Pos): Promise<void>;
 }
 
 /**

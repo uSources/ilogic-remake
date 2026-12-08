@@ -20,6 +20,7 @@ import { ThreeCameraView } from './camera/cameraView';
 import { World } from './core/world';
 import { ScreenBoxView } from './core/screenBox';
 import { FxEffectStage } from './fx/effectStage';
+import { SUPPLY_DROP_FILE } from './fx/supplyDrop';
 import { Highlights } from './fx/highlights';
 import { UnitOutline, type OutlinedUnits } from './fx/unitOutline';
 import { ThreatLinesView } from './fx/threatLines';
@@ -89,7 +90,7 @@ export class MatchScene implements ScreenView {
     container: HTMLElement,
     private readonly state: GameState,
     viewer: TeamId,
-    glbModels: GlbLibrary,
+    private readonly glbModels: GlbLibrary,
     images: GameImages,
   ) {
     this.world = new World(container);
@@ -136,7 +137,14 @@ export class MatchScene implements ScreenView {
       mark: (at, heading, trail) => this.marks.leave(at, heading, trail),
       wreck: (model) => this.wrecks.leave(model),
     });
-    const effectStage = new FxEffectStage({ board: this.board, layer: this.effects, animate, puff, scorch: (at) => this.marks.scorch(at) });
+    const effectStage = new FxEffectStage({
+      board: this.board,
+      layer: this.effects,
+      animate,
+      puff,
+      scorch: (at) => this.marks.scorch(at),
+      supplyDropModel: () => this.glbModels.copy(SUPPLY_DROP_FILE),
+    });
     return { lookup: pieceStage, pieces: pieceStage, effects: effectStage };
   }
 

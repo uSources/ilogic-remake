@@ -28,6 +28,9 @@ una PR (o dos), se mide con `npm run balance` antes y después y se puede parar 
     caza ligero; Pueblo, soldado) en cuanto lo tomas y luego cada pocos días, si está conectado y ya
     no vive la anterior. Sale junto al corazón defendiéndolo. Así no hay que acordarse de sacar
     unidades (lo que se le hacía bola al usuario) sin llenar el mapa ni gastar la reserva.
+    Encima del corazón de cada sector pone qué unidad da y, en los tuyos, en cuántos días (o «en
+    juego», o «cortado»); de uno enemigo no se dice cuándo. La unidad llega en una caja de
+    suministros con paracaídas (lo pidió el usuario: «me hace gracia»).
 
 ## Decidido
 

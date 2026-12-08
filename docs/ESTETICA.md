@@ -504,6 +504,20 @@ Decidido con el usuario el 2-12-2026 (escaramuza de frente, `docs/PLAN-FRENTE.md
 - **Sector cortado** (sin suministro): sus líneas, del mismo color pero apagadas (al 45 %). Provisional,
   sin hablar aún con el usuario: se distingue, pero poco; si no basta, probar líneas discontinuas.
 
+## Refuerzos de los sectores
+
+Pedido por el usuario el 8-12-2026 (la caja «me hace gracia»); lo demás, provisional:
+
+- **Lo que da cada sector**, en una etiqueta oscura translúcida con letras blancas (Silkscreen)
+  encima del edificio de su corazón, por encima de la chapa de captura: «Soldado en 2 d», «Soldado en
+  juego», «Soldado · cortado» en los propios; solo «Soldado» en los demás.
+- **La caja de suministros con paracaídas** (`props/supply_drop`, `tools/art/ashfox/models/props.mjs`):
+  la misma caja que lleva el camión de suministros (madera con su marco y la cruz amarilla), de algo
+  más de media casilla, con dos cinchas verdes encima; cuatro cuerdas finas hasta un paracaídas de
+  una casilla en capas (un domo de bloques) con gajos verde oliva y crema, las costuras pintadas y un
+  faldón colgando del borde. Cae meciéndose desde cuatro casillas, frena al llegar, levanta polvo, el
+  paracaídas se pliega y la caja encoge hasta desaparecer: la unidad aparece en su sitio.
+
 ## Montañas
 
 Decidido con el usuario (16-11-2026): ya no hay acantilados sueltos, casilla a casilla. Las montañas

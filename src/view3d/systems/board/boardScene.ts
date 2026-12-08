@@ -24,6 +24,7 @@ import {
 import type { Grid } from '../../../core/util/grid';
 import { isFriendly, ownerSideOf, sideOf, type OwnerSide } from '../../../ui/sides';
 import { sectorView, type SectorView } from './sectorBorders';
+import { reinforcementLabels } from './sectorReinforcementLabels';
 import type { PuffKind } from '../../ports/stage';
 import { groundTrailOf, type GroundTrail } from './groundTrails';
 
@@ -79,6 +80,8 @@ export interface BuildingLook {
   readonly capture: CaptureLook | null;
   /** Hay una unidad encima que se ve: el edificio le deja sitio (si no, se atravesarian). */
   readonly isOccupied: boolean;
+  /** El corazon de un sector que da unidades: cual y cuando (sectorReinforcementLabels.ts); null si no. */
+  readonly reinforcement: string | null;
 }
 
 /** El tablero tal como lo ve `viewer`. */
@@ -97,10 +100,12 @@ export function boardScene(s: GameState, viewer: TeamId): BoardScene {
   const seen = visibility(s, viewer);
   const units = s.units.filter(isOnMap).map((unit) => unitLook(s, viewer, seen, unit));
   const shownUnitTiles = new Set(units.filter((look) => look.isVisible).map((look) => posKey(look.pos)));
-  const buildings = s.buildings.map((building) => buildingLook(s, viewer, seen, building, shownUnitTiles));
-  const sideByTile = new Map(buildings.map((look) => [look.key, look.side]));
-  const heartSide = (heart: Pos): OwnerSide => sideByTile.get(buildingKey(heart)) ?? 'neutral';
-  return { seen, units, buildings, sectors: sectorView(s, heartSide) };
+  const shownSide = (building: Building): OwnerSide => shownOwner(s, viewer, seen, building);
+  const sideByTile = new Map(s.buildings.map((building) => [buildingKey(building), shownSide(building)]));
+  const sectors = sectorView(s, (heart) => sideByTile.get(buildingKey(heart)) ?? 'neutral');
+  const labels = reinforcementLabels(s, sectors);
+  const buildings = s.buildings.map((building) => buildingLook(s, viewer, seen, building, shownUnitTiles, labels));
+  return { seen, units, buildings, sectors };
 }
 
 function unitLook(s: GameState, viewer: TeamId, seen: Grid<boolean>, unit: Unit): UnitLook {
@@ -128,13 +133,14 @@ function orderLetterOf(s: GameState, unit: Unit): string | null {
   return gotoDestination(unit) ? GOTO_LETTER : null;
 }
 
-/** Como se ve un edificio; `shownUnitTiles`: las casillas (`posKey`) con una unidad que se ve. */
+/** Como se ve un edificio; `shownUnitTiles`: las casillas (`posKey`) con una unidad que se ve; `labels`, lo que da cada sector. */
 function buildingLook(
   s: GameState,
   viewer: TeamId,
   seen: Grid<boolean>,
   building: Building,
   shownUnitTiles: ReadonlySet<string>,
+  labels: ReadonlyMap<string, string>,
 ): BuildingLook {
   return {
     key: buildingKey(building),
@@ -143,6 +149,7 @@ function buildingLook(
     side: shownOwner(s, viewer, seen, building),
     capture: seen.at(building) ? captureLook(s, viewer, building) : null,
     isOccupied: shownUnitTiles.has(posKey(building)),
+    reinforcement: labels.get(buildingKey(building)) ?? null,
   };
 }
 

@@ -36,6 +36,7 @@ const STEP_RUNNERS: StepRunners = {
   text: (step, { effects }) => effects.text(step.at, step.text, step.color),
   puff: (step, { effects }) => effects.puff(step.puff, step.at, step.count),
   scorch: (step, { effects }) => effects.scorch(step.at),
+  supplyDrop: (step, { effects }) => effects.supplyDrop(step.at),
   battle: (step, { battle }) => battle?.play(step.script),
   together: async (step, stages) => void (await Promise.all(step.steps.map((inner) => runStep(inner, stages)))),
 };

@@ -8,12 +8,13 @@
  * - Sale junto al corazon con la orden de defenderlo, hasta que le den otra.
  * Un sector cortado (`suppliedSectors`) no da nada: cortar al rival le quita refuerzos.
  */
-import { entryOf, type ComplexEffectDef, type ComplexType, type UnitType } from '../content';
+import { entryOf, type UnitType } from '../content';
 import { terrainAt } from '../gameContent';
 import { manhattan, posOf } from '../geom';
 import type { GameEvent, GameState, MapComplex, Pos, TeamId } from '../model';
 import { newUnit } from '../rules/lifecycle';
-import { canMoveOn, sectorOwner, unitAt, unitById } from '../rules/queries';
+import { canMoveOn, sectorOwner, unitAt } from '../rules/queries';
+import { reinforcementDay, sectorUnitOf, type SectorUnit } from '../rules/reinforcements';
 import { sectorGrid, suppliedSectors } from '../rules/sectors';
 import { giveStandingOrder } from '../squads/standingOrderSteps';
 import { holdingKind } from '../squads/standingOrderTypes';
@@ -33,18 +34,10 @@ declare module '../model/events' {
   }
 }
 
-type UnitEffect = Extract<ComplexEffectDef, { kind: 'unit' }>;
-
-/** La unidad que da el sector de ese complejo (null si no da ninguna). */
-const unitEffectOf = (type: ComplexType): Readonly<UnitEffect> | null =>
-  type.gives.find((effect): effect is UnitEffect => effect.kind === 'unit') ?? null;
-
-/** Le toca dar otra a `team`: la anterior era de otro (lo acaba de tomar) o ya no vive y han pasado sus dias. */
-function isDue(s: GameState, complex: MapComplex, team: TeamId, effect: Readonly<UnitEffect>): boolean {
-  const last = complex.reinforcement;
-  if (!last || last.team !== team) return true;
-  if (unitById(s, last.uid)?.team === team) return false;
-  return s.day - last.day >= effect.every;
+/** Le toca dar otra a `team` (reinforcementDay): la anterior era de otro, o ya no vive y han pasado sus dias. */
+function isDue(s: GameState, complex: MapComplex, team: TeamId, effect: Readonly<SectorUnit>): boolean {
+  const day = reinforcementDay(s, complex, team, effect.every);
+  return day !== null && s.day >= day;
 }
 
 /** La casilla libre de su sector mas cerca del corazon en la que esa unidad puede estar (null si no hay). */
@@ -58,7 +51,7 @@ function freeSpotNearHeart(s: GameState, sector: number, heart: Pos, unitType: U
 }
 
 /** El sector da su unidad a `team`, si cabe en algun sitio: la saca, le manda defenderlo y lo apunta. */
-function reinforce(s: GameState, complex: MapComplex, sector: number, team: TeamId, effect: Readonly<UnitEffect>): GameEvent[] {
+function reinforce(s: GameState, complex: MapComplex, sector: number, team: TeamId, effect: Readonly<SectorUnit>): GameEvent[] {
   const unitType = entryOf(s.content.units, effect.unit, 'unidad');
   const spot = freeSpotNearHeart(s, sector, complex.heart, unitType);
   if (!spot) return [];
@@ -72,7 +65,7 @@ function reinforce(s: GameState, complex: MapComplex, sector: number, team: Team
 function sectorReinforcement(s: GameState, complex: MapComplex, sector: number): GameEvent[] {
   const team = sectorOwner(s, complex);
   if (team === null || !suppliedSectors(s, team).has(sector)) return [];
-  const effect = unitEffectOf(entryOf(s.content.complexes, complex.type, 'complejo'));
+  const effect = sectorUnitOf(s, complex);
   if (!effect || !isDue(s, complex, team, effect)) return [];
   return reinforce(s, complex, sector, team, effect);
 }

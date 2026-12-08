@@ -1,0 +1,12 @@
+ashfox-model 1
+asset supply_drop {
+  import "./supply_drop/rig.ashfox" as rig;
+  import "./supply_drop/paint.ashfox" as paint;
+  import "./supply_drop/body.ashfox" as body;
+  export asset supply_drop {
+    settings { density = 16; forward = north; }
+    skeleton = rig.ModelSkeleton;
+
+    use body.Body as model { bind skeleton = rig.ModelRig; bind skin = paint.look; };
+  }
+}

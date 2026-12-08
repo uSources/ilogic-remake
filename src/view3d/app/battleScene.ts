@@ -94,7 +94,7 @@ function settingOf(state: GameState, viewer: TeamId, pos: Pos): BattleSetting {
 
 function buildingLookOf(state: GameState, viewer: TeamId, building: Building): BuildingLook {
   const side = building.owner === null ? 'neutral' : sideOf(state, viewer, building.owner);
-  return { key: posKey(building), type: building.type, pos: building, side, capture: null, isOccupied: false };
+  return { key: posKey(building), type: building.type, pos: building, side, capture: null, isOccupied: false, reinforcement: null };
 }
 
 /** El bosque del tema de la partida. */

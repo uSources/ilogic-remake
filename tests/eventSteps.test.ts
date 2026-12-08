@@ -228,6 +228,9 @@ class FakeStages implements PieceStage, EffectStage, SoundStage {
   scorch(): void {
     this.calls.push('scorch');
   }
+  supplyDrop(at: Pos): Promise<void> {
+    return this.takes(`supplyDrop:${at.x},${at.y}`);
+  }
   finishAll(): void {
     for (const finish of this.waiting.splice(0)) finish();
   }
@@ -349,6 +352,15 @@ describe('lo que suena con sitio, sin delatar lo que tapa la niebla', () => {
     const steps = stepsOf(spawn, new FakeLookup({}), null, board(true));
     expect(steps).toEqual([{ kind: 'sound', sound: 'spawn_vehicle', at: { kind: 'tile', pos: { x: 2, y: 2 }, lift: 0.3 } }]);
     expect(stepsOf(spawn, new FakeLookup({}), null, board(false))).toEqual([]);
+  });
+
+  it('el refuerzo de un sector cae en su caja con paracaidas y despues suena, si se ve su casilla', () => {
+    const reinforcement: GameEvent = { kind: 'reinforcement', actor: null, uid: 9, unitType: 'Tank', team: ENEMY, at: { x: 2, y: 2 } };
+    expect(stepsOf(reinforcement, new FakeLookup({}), null, board(true))).toEqual([
+      { kind: 'supplyDrop', at: { x: 2, y: 2 } },
+      { kind: 'sound', sound: 'spawn_vehicle', at: { kind: 'tile', pos: { x: 2, y: 2 }, lift: 0.3 } },
+    ]);
+    expect(stepsOf(reinforcement, new FakeLookup({}), null, board(false))).toEqual([]);
   });
 
   it('los pasos suenan segun el suelo de cada casilla', () => {
