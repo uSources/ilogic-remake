@@ -21,7 +21,8 @@ para dar órdenes. Aquí **cada ronda es un pulso**:
   movimientos definitivos.
 - **Pausa inteligente:** el juego se pausa solo cuando pasa algo que pide una decisión.
 - **Órdenes con el ratón:** mantener pulsado (o clic derecho) en una casilla con unidades elegidas abre
-  una **rueda** con lo que se puede mandar allí: ir, atacar, capturar, defender.
+  una **rueda** con lo que se puede mandar allí: ir, perseguir (sobre un enemigo a la vista: va a por esa unidad
+  hasta acabar con ella o perderla), atacar, capturar, defender.
 
 Por dentro siguen siendo turnos: las reglas, la IA, el equilibrio, la red y las herramientas no
 cambian. Lo nuevo es cómo los vive quien juega.
@@ -46,7 +47,8 @@ sigue igual (llega el dinero, se acerca el enemigo) hasta que pase algo que pida
 
 - ¿Se juega dando órdenes y mirando, sin tener que mover unidad por unidad?
 - ¿Se pausa cuando hace falta? ¿Demasiado o demasiado poco?
-- ¿Las órdenes que hay (ir, atacar, capturar, defender) bastan para todo, o falta alguna?
+- ¿Las órdenes que hay (ir, perseguir, atacar, capturar, defender) bastan para todo, o falta alguna? «Atacar allí» se
+  entendía como atacar a la unidad: por eso está «Perseguir».
 - Unidad a unidad y sin cortes entre turnos: ¿se sigue bien o se hace lento con muchas unidades?
 
 ## Fases si sigue adelante

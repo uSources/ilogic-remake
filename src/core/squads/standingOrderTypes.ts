@@ -8,6 +8,7 @@
 import { buildingAt } from '../rules/queries';
 import { canFight, isCapturer, isOnMap } from '../util/predicates';
 import { travelProblem, type TravelProblem } from '../rules/travel';
+import { sightOf, visibleFoeAt } from '../rules/visibility';
 import { areAllied } from '../teams';
 import type {
   ActionRejection,
@@ -31,9 +32,10 @@ export function isOwnedOrMissing(s: GameState, team: TeamId, at: Pos): boolean {
 }
 
 /** Por que no se puede dar una orden permanente (los mismos nombres que da `dispatch` al rechazarla). */
-export type StandingOrderBlock = Extract<ActionRejection, 'noBuilding' | 'noCapturer' | 'noFighter' | 'transported'> | TravelProblem;
+export type StandingOrderBlock =
+  Extract<ActionRejection, 'noBuilding' | 'noCapturer' | 'noFighter' | 'notTarget' | 'transported'> | TravelProblem;
 
-type BlockCheck = (s: GameState, team: TeamId, at: Pos, units: readonly Unit[]) => StandingOrderBlock | null;
+type BlockCheck = (s: GameState, team: TeamId, order: StandingOrder, units: readonly Unit[]) => StandingOrderBlock | null;
 
 /** Como la cumple quien no puede cumplirla (con capturar, las que no capturan: escoltan atacando al mismo sitio). */
 interface Escort {
@@ -75,7 +77,14 @@ interface StandingOrderType<Kind extends StandingOrderKind> {
 }
 
 /** Atacar y defender: alguna tiene que poder luchar. */
-const needsFighter: BlockCheck = (s, _team, _at, units) => (units.some((unit) => canFight(s, unit)) ? null : 'noFighter');
+const needsFighter: BlockCheck = (s, _team, _order, units) => (units.some((unit) => canFight(s, unit)) ? null : 'noFighter');
+
+/** Perseguir: a un enemigo que se ve en `at` (y alguna que luche). */
+const needsVisibleTarget: BlockCheck = (s, team, order, units) => {
+  const foe = visibleFoeAt(s, team, order.at, sightOf(s, team));
+  if (!foe || foe.uid !== order.target) return 'notTarget';
+  return needsFighter(s, team, order, units);
+};
 
 /** Cumplida para la escuadra cuando han llegado todas las que la siguen. */
 const whenAllArrive: StandingOrderType<StandingOrderKind>['squadDone'] = (_s, _squad, _at, followersArrived) => followersArrived();
@@ -104,7 +113,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     name: 'capturar',
     moment: 'turnEnd',
     unitOnly: false,
-    block: (s, team, at, units) => {
+    block: (s, team, { at }, units) => {
       if (isOwnedOrMissing(s, team, at)) return 'noBuilding';
       return units.some((unit) => isCapturer(s, unit)) ? null : 'noCapturer';
     },
@@ -126,6 +135,17 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     travels: false,
     squadDone: whenAllArrive,
   },
+  hunt: {
+    name: 'perseguir',
+    moment: 'turnEnd',
+    unitOnly: true,
+    block: needsVisibleTarget,
+    holdsPosition: false,
+    takesBuilding: false,
+    leadsSquad: false,
+    travels: false,
+    squadDone: neverForSquads,
+  },
   goto: {
     name: 'ir',
     moment: 'turnStart',
@@ -136,7 +156,7 @@ export const STANDING_ORDER_TYPES: { readonly [Kind in StandingOrderKind]: Stand
     travels: true,
     squadDone: neverForSquads,
     // Cada una tiene que poder ir (en el mapa, a donde no llegue ya este turno: travelProblem).
-    block: (s, _team, at, units) => {
+    block: (s, _team, { at }, units) => {
       for (const unit of units) {
         const problem = isOnMap(unit) ? travelProblem(s, unit, at) : 'transported';
         if (problem) return problem;

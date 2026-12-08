@@ -32,3 +32,10 @@ export const guardZone = (zone: (foe: Unit) => boolean, firesFrom: FiringPositio
 
 /** Avanzar disparando: a lo que tenga a tiro por el camino, sin desviarse a perseguir a nadie. */
 export const fireOnTheWay = (firesFrom: FiringPositions): EngagementPolicy => ({ firesFrom, whenNoShot: 'hold' });
+
+/** Perseguir a una unidad: solo a ella, disparandole desde donde sea o yendo a por ella si no llega. */
+export const pursue = (target: number): EngagementPolicy => ({
+  engages: (foe) => foe.uid === target,
+  firesFrom: 'anywhere',
+  whenNoShot: 'chase',
+});

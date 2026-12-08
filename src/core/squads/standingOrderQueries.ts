@@ -6,12 +6,12 @@
  */
 import { manhattan, samePos, posOf } from '../geom';
 import { isAlive } from '../util/predicates';
-import type { GameState, Pos, Squad, StandingOrder, StandingOrderKind, StandingOrderMoment, TeamId, TurnEndOrder, Unit } from '../model';
+import type { GameState, Pos, Squad, StandingOrder, StandingOrderMoment, TeamId, TurnEndOrder, Unit } from '../model';
 import { squadById, squadUnits } from './queries';
 import { isTurnEndOrder, momentOf, STANDING_ORDER_TYPES, type StandingOrderBlock } from './standingOrderTypes';
 
 export const sameStandingOrder = (first: StandingOrder, second: StandingOrder): boolean =>
-  first.kind === second.kind && samePos(first.at, second.at);
+  first.kind === second.kind && samePos(first.at, second.at) && first.target === second.target;
 
 export const copyStandingOrder = <Order extends StandingOrder>(standingOrder: Order): Order => ({
   ...standingOrder,
@@ -82,14 +82,8 @@ export const followersArrived = (s: GameState, squad: Squad): boolean =>
  * que poder cumplirla (atacar y defender, alguna que luche; capturar, alguna que capture y un
  * edificio que no sea ya de la alianza); ir alli, todas tienen que poder ir.
  */
-export function standingOrderBlock(
-  s: GameState,
-  team: TeamId,
-  kind: StandingOrderKind,
-  at: Pos,
-  units: readonly Unit[],
-): StandingOrderBlock | null {
-  return STANDING_ORDER_TYPES[kind].block(s, team, at, units);
+export function standingOrderBlock(s: GameState, team: TeamId, order: StandingOrder, units: readonly Unit[]): StandingOrderBlock | null {
+  return STANDING_ORDER_TYPES[order.kind].block(s, team, order, units);
 }
 
 /** Ya ha llegado a la zona de su orden (a 1 casilla o menos). */

@@ -12,7 +12,8 @@ import { unloadTiles } from '../rules/transport';
 import { posOf } from '../geom';
 import { exactSquad } from '../squads/queries';
 import { isAlliedOwner } from '../teams';
-import type { GameAction, GameState, Pos, Squad, TurnEndOrderKind, TeamId, Unit } from '../model';
+import { sightOf, visibleFoeAt, visibleFoes } from '../rules/visibility';
+import type { GameAction, GameState, Pos, Squad, StandingOrder, TurnEndOrderKind, TeamId, Unit } from '../model';
 import { isValidAction } from './dispatch';
 import { groupMoveOrder, groupMoveStep } from './groupMove';
 
@@ -26,10 +27,21 @@ interface UnitMenuEntry {
   candidates(s: GameState, unit: Unit): GameAction[];
 }
 
-/** Casillas en las que tendria sentido una orden de ese tipo: un edificio que no sea ya de la alianza, o donde esta. */
+/**
+ * Casillas en las que tendria sentido una orden de ese tipo: un edificio que no sea ya de la alianza,
+ * un enemigo a la vista (perseguir) o donde esta.
+ */
 function orderTargets(s: GameState, team: TeamId, kind: TurnEndOrderKind, unit: Unit): Pos[] {
+  if (kind === 'hunt') return visibleFoes(s, team).map((foe) => posOf(foe));
   if (kind !== 'capture') return [posOf(unit)];
   return s.buildings.filter((building) => !isAlliedOwner(s, building.owner, team)).map((building) => posOf(building));
+}
+
+/** La orden de ese tipo en `at` (la de perseguir, a quien se ve alli; sin nadie, la deja sin presa y no vale). */
+function orderAt(s: GameState, team: TeamId, kind: TurnEndOrderKind, at: Pos): StandingOrder {
+  if (kind !== 'hunt') return { kind, at: posOf(at) };
+  const prey = visibleFoeAt(s, team, at, sightOf(s, team));
+  return prey ? { kind, at: posOf(at), target: prey.uid } : { kind, at: posOf(at) };
 }
 
 const uidsOf = (units: readonly Unit[]): number[] => units.map((unit) => unit.uid);
@@ -39,7 +51,7 @@ function orderCandidates(s: GameState, team: TeamId, units: readonly Unit[], kin
   const first = units[0];
   if (!first) return [];
   const targets = at ? [at] : orderTargets(s, team, kind, first);
-  return targets.map((target) => ({ kind: 'giveStandingOrder', uids: uidsOf(units), order: { kind, at: posOf(target) } }));
+  return targets.map((target) => ({ kind: 'giveStandingOrder', uids: uidsOf(units), order: orderAt(s, team, kind, target) }));
 }
 
 /** Cada pasajero a cada casilla de al lado donde se le puede bajar. */
@@ -57,6 +69,7 @@ export type SelectionOption =
   | 'orderToAttack'
   | 'orderToCapture'
   | 'orderToDefend'
+  | 'orderToHunt'
   | 'cancelOrder'
   | 'squadForm'
   | 'squadLeave'
@@ -64,7 +77,12 @@ export type SelectionOption =
   | 'squadDisband';
 
 /** La opcion de menu de cada orden con destino (la misma en el de una unidad y en el de un grupo). */
-export const ORDER_OPTIONS = { attack: 'orderToAttack', capture: 'orderToCapture', defend: 'orderToDefend' } as const satisfies {
+export const ORDER_OPTIONS = {
+  attack: 'orderToAttack',
+  capture: 'orderToCapture',
+  defend: 'orderToDefend',
+  hunt: 'orderToHunt',
+} as const satisfies {
   readonly [Kind in TurnEndOrderKind]: SelectionOption;
 };
 
@@ -93,6 +111,7 @@ export const SELECTION_MENU: { readonly [Option in SelectionOption]: SelectionCa
   [ORDER_OPTIONS.attack]: orderOption('attack'),
   [ORDER_OPTIONS.capture]: orderOption('capture'),
   [ORDER_OPTIONS.defend]: orderOption('defend'),
+  [ORDER_OPTIONS.hunt]: orderOption('hunt'),
   cancelOrder: (_s, _team, units) => [{ kind: 'cancelStandingOrder', uids: uidsOf(units) }],
   squadForm: (_s, _team, units) => [{ kind: 'formSquad', uids: uidsOf(units) }],
   squadLeave: (_s, _team, units) => [{ kind: 'leaveSquad', uids: uidsOf(units) }],
@@ -102,7 +121,18 @@ export const SELECTION_MENU: { readonly [Option in SelectionOption]: SelectionCa
 
 /** El equipo `team` puede mandar ahora esa opcion a estas unidades (en `at`, o sin casilla). */
 export function canDoWithSelection(s: GameState, team: TeamId, units: readonly Unit[], option: SelectionOption, at: Pos | null): boolean {
-  return SELECTION_MENU[option](s, team, units, at).some((action) => isValidAction(s, team, action));
+  return selectionAction(s, team, units, option, at) !== null;
+}
+
+/** La accion con la que se cumple ahora esa opcion con estas unidades (en `at`, o sin casilla); null si no vale ninguna. */
+export function selectionAction(
+  s: GameState,
+  team: TeamId,
+  units: readonly Unit[],
+  option: SelectionOption,
+  at: Pos | null,
+): GameAction | null {
+  return SELECTION_MENU[option](s, team, units, at).find((action) => isValidAction(s, team, action)) ?? null;
 }
 
 /** Una opcion del menu de una unidad que es la misma que con unas elegidas: SELECTION_MENU con ella sola y sin casilla. */

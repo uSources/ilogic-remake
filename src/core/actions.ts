@@ -32,6 +32,7 @@ export { ACTIONS } from './actions/registry';
 export {
   availableActions,
   canDoWithSelection,
+  selectionAction,
   ORDER_OPTIONS,
   SELECTION_MENU,
   UNIT_MENU,

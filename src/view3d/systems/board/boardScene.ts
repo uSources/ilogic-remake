@@ -27,8 +27,8 @@ import { sectorView, type SectorView } from './sectorBorders';
 import type { PuffKind } from '../../ports/stage';
 import { groundTrailOf, type GroundTrail } from './groundTrails';
 
-/** La letra de cada orden sobre la unidad que la lleva (como en 2D); «I», ir alli en varios turnos. */
-const ORDER_LETTERS: Readonly<Record<TurnEndOrderKind, string>> = { attack: 'A', capture: 'C', defend: 'D' };
+/** La letra de cada orden sobre la unidad que la lleva (como en 2D; «P», perseguir); «I», ir alli en varios turnos. */
+const ORDER_LETTERS: Readonly<Record<TurnEndOrderKind, string>> = { attack: 'A', capture: 'C', defend: 'D', hunt: 'P' };
 const GOTO_LETTER = 'I';
 
 /** Debajo de esta vida (de MAX_LIFE) una unidad echa humo gris; debajo de la otra, negro. */

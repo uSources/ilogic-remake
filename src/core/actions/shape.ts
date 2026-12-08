@@ -22,7 +22,8 @@ const optional =
   (value) =>
     value === undefined || check(value);
 const isPath: FieldCheck = (value) => Array.isArray(value) && value.every(isPos);
-const isStandingOrder: FieldCheck = (value) => isObject(value) && isStandingOrderKind(value.kind) && isPos(value.at);
+const isStandingOrder: FieldCheck = (value) =>
+  isObject(value) && isStandingOrderKind(value.kind) && isPos(value.at) && optional(isUid)(value.target);
 /** Teclas de grupo: un entero (cuales valen, de 1 a SQUAD_KEYS, lo dice la accion, con 'badKey'). */
 const isKey: FieldCheck = (value) => Number.isInteger(value);
 
