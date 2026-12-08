@@ -1,5 +1,6 @@
 /** Ordenes, grupos, escuadras y seleccion de varias unidades. */
 export const orders = {
+  goHere: 'Ir aquí',
   orderToAttack: 'Orden: atacar allí',
   orderToCapture: 'Orden: capturar allí',
   orderToDefend: 'Orden: defender allí',

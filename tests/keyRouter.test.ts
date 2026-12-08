@@ -58,6 +58,7 @@ function fakeMatch(panels: readonly KeyPanel[]) {
     panels,
     sounds: { play: (sound) => void sounds.push(sound) },
     endTurn: order('endTurn'),
+    pulsePause: order('pulsePause'),
     nextUnit: order('nextUnit'),
     cancel: order('cancel'),
     accept: order('accept'),
@@ -319,14 +320,14 @@ describe('KeyRouter con la pausa de verdad', () => {
   it('enseña y atiende las teclas del jugador, no las de serie', () => {
     const { press, pause, asked } = pausedMatch();
     expect([hintOf(pause, 'resume'), hintOf(pause, 'threat'), hintOf(pause, 'help')]).toEqual(['Esc', 'T', 'H']);
-    settings.keys = { threat: 'KeyP', cancel: 'KeyK' };
-    expect([hintOf(pause, 'resume'), hintOf(pause, 'threat')]).toEqual(['K', 'P']);
+    settings.keys = { threat: 'KeyB', cancel: 'KeyK' };
+    expect([hintOf(pause, 'resume'), hintOf(pause, 'threat')]).toEqual(['K', 'B']);
     press('KeyT');
     expect(asked).toEqual([]);
     press('KeyK');
     expect(pause.isOpen).toBe(false);
     pause.open();
-    press('KeyP');
+    press('KeyB');
     expect(asked).toEqual(['threat']);
   });
 });

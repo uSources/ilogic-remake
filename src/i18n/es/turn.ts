@@ -57,4 +57,11 @@ export const turn = {
   minimap: 'Minimapa (M) · clic para ir',
   loading: 'Cargando',
   nextUnit: 'Tab: siguiente unidad',
+  pulseRunning: 'En marcha · E para pausar',
+  pulseResume: 'E para seguir',
+  pulsePaused: 'En pausa',
+  pulseCombat: 'Empieza un combate',
+  pulseBuildingLost: 'Has perdido un edificio',
+  pulseArrived: 'Una unidad ha llegado',
+  pulseNoOrders: 'Da órdenes: clic derecho o mantén pulsado',
 };

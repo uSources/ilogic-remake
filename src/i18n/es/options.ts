@@ -56,6 +56,7 @@ export const options = {
   key_threat: 'Amenaza enemiga',
   key_intents: 'Ver órdenes',
   key_minimap: 'Minimapa',
+  key_pulsePause: 'Pausar o seguir (pulsos)',
   key_zoomIn: 'Acercar',
   key_zoomOut: 'Alejar',
   key_stepBack: 'Quitar la última casilla del camino',

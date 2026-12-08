@@ -2,6 +2,7 @@ import type { orders as es } from '../es/orders';
 import type { Translation } from '../translation';
 
 export const orders: Translation<typeof es> = {
+  goHere: 'Go here',
   orderToAttack: 'Order: attack there',
   orderToCapture: 'Order: capture there',
   orderToDefend: 'Order: hold there',

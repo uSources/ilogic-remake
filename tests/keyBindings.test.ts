@@ -33,8 +33,8 @@ describe('teclas que el jugador puede cambiar', () => {
   });
 
   it('un cambio manda: la tecla nueva da la orden y la de serie deja de hacerlo', () => {
-    const overrides = { endTurn: 'KeyP' };
-    expect(keyCommand(key('KeyP'), overrides)).toEqual({ kind: 'endTurn' });
+    const overrides = { endTurn: 'KeyB' };
+    expect(keyCommand(key('KeyB'), overrides)).toEqual({ kind: 'endTurn' });
     expect(keyCommand(key('KeyE'), overrides)).toBeNull();
     // Las demas siguen igual.
     expect(keyCommand(key('KeyT'), overrides)).toEqual({ kind: 'threat' });
@@ -61,16 +61,16 @@ describe('teclas que el jugador puede cambiar', () => {
 
 describe('conflictos al cambiar una tecla', () => {
   it('una tecla libre vale, y la suya propia tambien', () => {
-    expect(keyConflict('endTurn', 'KeyP', {})).toBeNull();
+    expect(keyConflict('endTurn', 'KeyB', {})).toBeNull();
     expect(keyConflict('endTurn', 'KeyE', {})).toBeNull();
-    expect(keyConflict('endTurn', 'KeyP', { endTurn: 'KeyP' })).toBeNull();
+    expect(keyConflict('endTurn', 'KeyB', { endTurn: 'KeyB' })).toBeNull();
   });
 
   it('una tecla de otra orden dice de cual es (con los cambios puestos)', () => {
     expect(keyConflict('endTurn', 'KeyT', {})).toEqual({ kind: 'binding', id: 'threat' });
-    expect(keyConflict('endTurn', 'KeyP', { threat: 'KeyP' })).toEqual({ kind: 'binding', id: 'threat' });
+    expect(keyConflict('endTurn', 'KeyB', { threat: 'KeyB' })).toEqual({ kind: 'binding', id: 'threat' });
     // La tecla de serie de una orden que ya se ha cambiado queda libre.
-    expect(keyConflict('endTurn', 'KeyT', { threat: 'KeyP' })).toBeNull();
+    expect(keyConflict('endTurn', 'KeyT', { threat: 'KeyB' })).toBeNull();
   });
 
   it('las fijas (cursor, aceptar, deshacer, grupos) y las de modificar no valen', () => {
@@ -81,9 +81,9 @@ describe('conflictos al cambiar una tecla', () => {
   });
 
   it('poner una tecla guarda solo el cambio; volver a la de serie lo quita', () => {
-    const bound = withKeyBound({}, 'endTurn', 'KeyP');
-    expect(bound).toEqual({ endTurn: 'KeyP' });
-    expect(withKeyBound(bound, 'threat', 'KeyY')).toEqual({ endTurn: 'KeyP', threat: 'KeyY' });
+    const bound = withKeyBound({}, 'endTurn', 'KeyB');
+    expect(bound).toEqual({ endTurn: 'KeyB' });
+    expect(withKeyBound(bound, 'threat', 'KeyY')).toEqual({ endTurn: 'KeyB', threat: 'KeyY' });
     expect(withKeyBound(bound, 'endTurn', 'KeyE')).toEqual({});
     expect(withKeyBound(bound, 'zoomIn', 'NumpadAdd')).toEqual(bound);
   });
@@ -108,7 +108,7 @@ describe('nombres de las teclas', () => {
   it('la tecla de una orden es la principal, con los cambios puestos', () => {
     expect(keyLabel('zoomIn', {}, KEY_NAMES.es)).toBe('+');
     expect(keyLabel('stepBack', {}, KEY_NAMES.es)).toBe('Retroceso');
-    expect(keyLabel('endTurn', { endTurn: 'KeyP' }, KEY_NAMES.es)).toBe('P');
+    expect(keyLabel('endTurn', { endTurn: 'KeyB' }, KEY_NAMES.es)).toBe('B');
     expect(keyLabels({ nextUnit: 'KeyN' }, KEY_NAMES.en)).toMatchObject({ endTurn: 'E', nextUnit: 'N', cancel: 'Esc' });
   });
 });
@@ -125,9 +125,9 @@ describe('la ayuda enseña las teclas del jugador', () => {
   });
 
   it('con cambios, las teclas nuevas (tambien en el objetivo)', () => {
-    const keys = keyLabels({ endTurn: 'KeyP', nextUnit: 'KeyY', orderAttack: 'KeyJ' }, KEY_NAMES.en);
+    const keys = keyLabels({ endTurn: 'KeyB', nextUnit: 'KeyY', orderAttack: 'KeyJ' }, KEY_NAMES.en);
     const controls = HELP_TEXTS.en.controls(keys);
-    expect(column(controls, 'End turn')).toBe('P');
+    expect(column(controls, 'End turn')).toBe('B');
     expect(column(controls, 'Next unit that has not moved')).toBe('Y');
     expect(HELP_TEXTS.en.goalBasics(keys).join(' ')).toContain('keyboard: J,');
   });
@@ -135,27 +135,27 @@ describe('la ayuda enseña las teclas del jugador', () => {
 
 describe('cambios de teclas guardados', () => {
   it('solo entran las ordenes que existen con una tecla de texto', () => {
-    expect(parseKeyOverrides({ endTurn: 'KeyP', fly: 'KeyX', threat: 3, minimap: '' })).toEqual({ endTurn: 'KeyP' });
+    expect(parseKeyOverrides({ endTurn: 'KeyB', fly: 'KeyX', threat: 3, minimap: '' })).toEqual({ endTurn: 'KeyB' });
     expect(parseKeyOverrides(undefined)).toEqual({});
-    expect(parseKeyOverrides('KeyP')).toEqual({});
+    expect(parseKeyOverrides('KeyB')).toEqual({});
     expect(parseKeyOverrides(null)).toEqual({});
   });
 
   it('al cargar las opciones, lo que no vale se ignora y sin nada guardado no hay cambios', () => {
     expect(parseSaved({}).keys).toEqual({});
-    expect(parseSaved({ keys: { endTurn: 'KeyP', nothing: true } as never }).keys).toEqual({ endTurn: 'KeyP' });
-    expect(parseSaved({ keys: 'KeyP' as never }).keys).toEqual({});
+    expect(parseSaved({ keys: { endTurn: 'KeyB', nothing: true } as never }).keys).toEqual({ endTurn: 'KeyB' });
+    expect(parseSaved({ keys: 'KeyB' as never }).keys).toEqual({});
   });
 });
 
 describe('esperando la tecla nueva en Opciones', () => {
   it('cualquier tecla llega como `key`, menos Esc, que lo deja', () => {
-    expect(menuKeyCommand({ code: 'KeyP', repeat: false }, 'keyCapture')).toEqual({ kind: 'key', code: 'KeyP' });
+    expect(menuKeyCommand({ code: 'KeyB', repeat: false }, 'keyCapture')).toEqual({ kind: 'key', code: 'KeyB' });
     expect(menuKeyCommand({ code: 'Tab', repeat: false }, 'keyCapture')).toEqual({ kind: 'key', code: 'Tab' });
     expect(menuKeyCommand({ code: 'Enter', repeat: false }, 'keyCapture')).toEqual({ kind: 'key', code: 'Enter' });
     expect(menuKeyCommand({ code: 'Escape', repeat: false }, 'keyCapture')).toEqual({ kind: 'back' });
     // En las opciones normales, una letra suelta no hace nada.
-    expect(menuKeyCommand({ code: 'KeyP', repeat: false }, 'options')).toBeNull();
+    expect(menuKeyCommand({ code: 'KeyB', repeat: false }, 'options')).toBeNull();
   });
 
   it('en Opciones, Q y E cambian de pestaña (izquierda y derecha siguen cambiando el valor)', () => {
