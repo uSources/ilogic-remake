@@ -9,9 +9,11 @@
  * de la partida (ambiencePlayer.ts).
  */
 import type { SoundName, SoundTone } from '../../../audio/sounds';
+import { variedRate } from '../../../audio/toneSpread';
 import type { Point3 } from '../../ports/camera';
 import type { AnimalAct, AnimalMoment } from '../../ports/life';
 import { animalLevelOf } from './ambience';
+import { closenessOf, groundDistance } from './hearing';
 
 /** Lo que dice un animal al hacer algo, y que parte de las veces (0 a 1): la rana no croa en cada salto. */
 interface AnimalCall {
@@ -62,14 +64,12 @@ export interface HeardCall {
   readonly tone: SoundTone;
 }
 
-const groundDistance = (a: Readonly<Point3>, b: Readonly<Point3>): number => Math.hypot(a.x - b.x, a.z - b.z);
-
 /**
  * Lo fuerte que suena un animal a `distance` del oyente con la camara a `zoomLevel`: va al cuadrado de
  * lo cerca que esta, asi en el borde casi no se oye y solo destaca el que tienes al lado.
  */
 export function callVolumeOf(distance: number, zoomLevel: number): number {
-  const closeness = Math.max(0, 1 - distance / HEAR_RADIUS);
+  const closeness = closenessOf(distance, HEAR_RADIUS);
   return NEAR_VOLUME * closeness * closeness * zoomLevel;
 }
 
@@ -92,6 +92,6 @@ export class AnimalCalls {
 
   /** Una velocidad al azar alrededor de 1: el tono de esta vez. */
   private randomPitch(): number {
-    return 1 + (this.random() * 2 - 1) * PITCH_SPREAD;
+    return variedRate(1, PITCH_SPREAD, this.random());
   }
 }

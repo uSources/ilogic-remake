@@ -15,7 +15,6 @@ export const ZONE_AMBIENTS = [
   'amb_snowfield',
   'amb_marsh',
   'amb_factory',
-  'amb_oil_pump',
 ] as const;
 export const BED_AMBIENTS = ['amb_plains', 'amb_desert', 'amb_forest', 'amb_swamp', 'amb_snowy'] as const;
 export const WEATHER_AMBIENTS = ['amb_rain', 'amb_storm', 'amb_snowfall', 'amb_sandstorm'] as const;

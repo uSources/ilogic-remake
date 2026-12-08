@@ -46,7 +46,8 @@ export const SOUND_FALLBACKS = {
   step_concrete: 'step_march',
   step_mud: null,
   step_splash: null,
-  // Destruccion y combate
+  // Destruccion y combate (la explosion ya esta: la hace la IA)
+  explosion: null,
   unit_down_infantry: 'explosion',
   explosion_small: 'explosion',
   plane_crash: 'explosion',
@@ -70,6 +71,7 @@ export const SOUND_FALLBACKS = {
   bounty: 'income',
   heal: null,
   supply: null,
+  machine_oil_pump: null,
   // Sucesos de la partida
   load: null,
   unload: 'load',

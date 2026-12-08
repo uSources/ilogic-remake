@@ -1,7 +1,9 @@
 /**
  * Un servidor minimo para la pagina de candidatos (tools/audio/out/): abierta como fichero (doble clic,
  * o desde la app de Claude) el navegador no carga los audios de al lado y no suena nada. Contesta a los
- * rangos de bytes (`Range`), que Safari pide siempre para un <audio>.
+ * rangos de bytes (`Range`), que Safari pide siempre para un <audio>. Y hace lo que piden los botones de
+ * la pagina: `POST /accion/<nombre>` con un JSON llama a la accion de ese nombre (las da quien lo arranca,
+ * cli.ts; el servidor no sabe de sonidos), de una en una.
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
@@ -52,9 +54,43 @@ function serveFile(request: IncomingMessage, response: ServerResponse, file: str
   createReadStream(file, range).pipe(response);
 }
 
-/** Sirve `root` en `port` (solo en este equipo). */
-export function serveFolder(root: string, port: number): Promise<Server> {
+/** Lo que hace un boton de la pagina: recibe el JSON que manda y contesta con un texto para enseñarlo. */
+export type ServerAction = (body: unknown) => Promise<string>;
+
+const ACTION_PATH = /^\/accion\/([a-z]+)$/;
+/** Las acciones van de una en una: dos a la vez pisarian los mismos ficheros. */
+let actionsDone: Promise<unknown> = Promise.resolve();
+
+async function readBody(request: IncomingMessage): Promise<unknown> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return JSON.parse(Buffer.concat(chunks).toString('utf8') || 'null') as unknown;
+}
+
+function runAction(request: IncomingMessage, response: ServerResponse, action: ServerAction): void {
+  const run = actionsDone.then(async () => action(await readBody(request)));
+  actionsDone = run.catch(() => undefined);
+  run.then(
+    (message) => response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(message),
+    (error: unknown) =>
+      response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' }).end(error instanceof Error ? error.message : String(error)),
+  );
+}
+
+/** Que el POST venga de la propia pagina: otra web abierta en el navegador no puede pulsar los botones. */
+const isFromPage = (request: IncomingMessage): boolean => request.headers.origin === `http://${request.headers.host}`;
+
+/** La accion que pide `request` (un POST de la pagina a /accion/<nombre> que este en `actions`), o null si no es una. */
+function actionFor(request: IncomingMessage, actions: Readonly<Record<string, ServerAction>>): ServerAction | null {
+  const name = request.method === 'POST' && isFromPage(request) ? ACTION_PATH.exec(request.url ?? '')?.[1] : undefined;
+  return (name && actions[name]) || null;
+}
+
+/** Sirve `root` en `port` (solo en este equipo), con las `actions` de sus botones. */
+export function serveFolder(root: string, port: number, actions: Readonly<Record<string, ServerAction>> = {}): Promise<Server> {
   const server = createServer((request, response) => {
+    const action = actionFor(request, actions);
+    if (action) return runAction(request, response, action);
     const file = fileFor(root, request.url ?? '/');
     if (!file) {
       response.writeHead(404).end('No esta');

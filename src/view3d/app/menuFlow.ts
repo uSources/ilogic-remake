@@ -115,7 +115,7 @@ export class MenuFlow {
     this.home.open();
     this.openRoomFromHash();
     window.addEventListener('keydown', (event) => this.onKey(event));
-    playMusic('menu');
+    playMusic({ kind: 'menu' });
     // Notas de parche nuevas en GitHub (marca en "Novedades"); sin conexion no pasa nada.
     void checkNotes();
   }

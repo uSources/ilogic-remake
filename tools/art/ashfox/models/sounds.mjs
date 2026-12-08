@@ -297,7 +297,7 @@ export const SOUNDS = {
     variants: 3,
   },
 
-  // Recibir un golpe (chapa y polvo) y caer (la explosion).
+  // Recibir un golpe (chapa y polvo). La explosion la hace la IA (tools/audio/catalog/units.ts).
   hit: {
     voices: {
       thud: { source: noise(), gain: pluck(1, 0.02), highpass: 80, lowpass: 3000 },
@@ -316,40 +316,6 @@ export const SOUNDS = {
       { voice: 'clank', duration: 0.2 },
     ],
     gainDb: -3,
-    variants: 3,
-  },
-  explosion: {
-    voices: {
-      blast: {
-        source: noise(),
-        gain: envelope([0.02, 1], [0.15, 0.7], [0.5, 0.3]),
-        highpass: 40,
-        lowpass: curve([
-          [0, 6000],
-          [0.3, 1500],
-          [1, 250],
-        ]),
-      },
-      rumble: {
-        source: fm(
-          curve([
-            [0, 80],
-            [0.4, 52],
-            [1, 44],
-          ]),
-          { ratio: 1.4, index: 1 },
-        ),
-        gain: envelope([0.03, 1], [0.5, 0.4]),
-        lowpass: 400,
-      },
-      debris: { source: noise(), gain: envelope([0.2, 0.25], [0.6, 0.1]), highpass: 2500, lowpass: 8000 },
-    },
-    notes: [
-      { voice: 'blast', duration: 1.1 },
-      { voice: 'rumble', duration: 1.1 },
-      { voice: 'debris', at: 0.1, duration: 0.8 },
-    ],
-    gainDb: -9,
     variants: 3,
   },
 

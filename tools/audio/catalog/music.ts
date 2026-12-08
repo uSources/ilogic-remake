@@ -1,7 +1,12 @@
-/** La musica nueva: las dos pistas de 2013 (`menu`, `game`) se quedan; esto es lo que se añade. */
+/**
+ * La musica nueva. Las dos pistas de 2013 (`menu`, `game`) se quedan y rotan con estas (src/audio/musicPlaylists.ts):
+ * en el menu, las `menu_*`; en la partida, primero la del tema y luego las demas.
+ */
 import { jingle, music, type SoundSpec } from './spec';
 
 const TRACKS: SoundSpec[] = [
+  music('menu_camp', 60, 'Relaxed and cheerful barracks theme with a gentle snare, light brass and pizzicato strings'),
+  music('menu_parade', 60, 'Proud and warm parade theme in a major key, glockenspiel and soft brass, mid tempo'),
   music('game_plains', 90, 'Bright and confident march in a major key'),
   music('game_desert', 90, 'Hot and dusty march with hand drums and a hint of middle eastern scales'),
   music('game_forest', 90, 'Adventurous march with woodwinds and light strings'),

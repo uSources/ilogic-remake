@@ -175,10 +175,9 @@ export class BattleView implements Stage {
     await this.time.animate(seconds, (progress) => (this.opening = 1 - smoothStep(progress)));
   }
 
-  /** Llega el golpe: suena, sale el daño y la camara de esa mitad lo recibe. */
+  /** Ha llegado el golpe (cada bala ya ha sonado al llegar, shotPlayer.ts): sale el daño y la camara de esa mitad lo recibe. */
   private landHit({ half, blow }: BattleStepOf<'hit'>): void {
     const side = this.side(half);
-    this.host.sounds.play(blow.hitSound);
     side.framing.takeHit(!!blow.critical);
     this.hit = { half, damage: blow.damage, critical: blow.critical, id: ++this.hits };
     this.showHud();

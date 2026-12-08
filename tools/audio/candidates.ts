@@ -16,6 +16,10 @@ export interface Candidate {
   readonly batchIndex: number;
   readonly prompt: string;
   readonly seconds: number;
+  /** Si es otro candidato vuelto a tocar con ACE-Step (`rehacer`): su numero. */
+  readonly remadeFrom?: number;
+  /** Y cuanto se aparto de el (el `denoise` de ACE-Step: menos, mas parecido). */
+  readonly remakeDenoise?: number;
 }
 
 export const candidateFolder = (id: string): string => join(OUT_FOLDER, id);
@@ -33,6 +37,20 @@ export const nextCandidateNumber = (id: string): number => Math.max(0, ...candid
 export function addCandidate(id: string, candidate: Candidate): void {
   mkdirSync(join(candidateFolder(id), 'raw'), { recursive: true });
   writeFileSync(listFile(id), `${JSON.stringify([...candidatesOf(id), candidate], null, 2)}\n`);
+}
+
+const pickedFile = (id: string): string => join(candidateFolder(id), 'picked.json');
+
+/** Los candidatos de `id` que estan en el juego (los de la ultima vez que se eligio; vacio si nunca). */
+export function pickedOf(id: string): number[] {
+  const file = pickedFile(id);
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as number[]) : [];
+}
+
+/** Apunta que `numbers` son los de `id` que estan ahora en el juego (`elegir`). */
+export function markPicked(id: string, numbers: readonly number[]): void {
+  mkdirSync(candidateFolder(id), { recursive: true });
+  writeFileSync(pickedFile(id), `${JSON.stringify(numbers)}\n`);
 }
 
 /** El candidato `number` de `id`, o un error que dice cuales hay. */
