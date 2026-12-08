@@ -154,6 +154,13 @@ export interface TurnHost {
   onOver(): void;
 }
 
+/** La accion de dar a esas unidades la orden de pelear `order` en `at`. */
+const standingOrderAt = (units: readonly Unit[], order: TurnEndOrderKind, at: Pos): GameAction => ({
+  kind: 'giveStandingOrder',
+  uids: units.map((unit) => unit.uid),
+  order: { kind: order, at: posOf(at) },
+});
+
 export class TurnControls {
   private mode: Mode = { kind: 'idle' };
   /** Mientras se anima algo (o juega otro) no se atiende la entrada. */
@@ -422,8 +429,10 @@ export class TurnControls {
 
   /** La orden en la casilla tocada; despues siguen elegidas. */
   private async giveOrderAt(units: readonly Unit[], order: TurnEndOrderKind, at: Pos): Promise<void> {
-    const uids = units.map((unit) => unit.uid);
-    await this.performThenChoose({ kind: 'giveStandingOrder', uids, order: { kind: order, at: { x: at.x, y: at.y } } }, uids);
+    await this.performThenChoose(
+      standingOrderAt(units, order, at),
+      units.map((unit) => unit.uid),
+    );
   }
 
   /** Hace la accion y deja elegidas esas unidades (las que aun se puedan elegir). */
@@ -979,12 +988,18 @@ export class TurnControls {
     this.setMode({ kind: 'orderWheel', units: [...units], at: posOf(at), options, selected: 0 });
   }
 
+  /**
+   * Dada la orden de la rueda, las unidades se sueltan: se manda y se sigue con otras, como en un juego
+   * de estrategia en tiempo real (si se quedaran elegidas, el siguiente clic seria para ellas).
+   */
   private async pickWheel({ units, at }: WheelMode, option: WheelOption | undefined): Promise<void> {
     if (!option) return;
-    if (option !== 'goHere') return this.giveOrderAt(units, orderKindOf(option), at);
     this.setMode({ kind: 'idle' });
-    for (const unit of units) await this.sendTo(unit, at);
-    this.choose(new Set(units.map((unit) => unit.uid)));
+    if (option === 'goHere') {
+      for (const unit of units) await this.sendTo(unit, at);
+    } else {
+      await this.perform(standingOrderAt(units, orderKindOf(option), at));
+    }
   }
 
   /** «Ir aqui»: moverse si ya llega; si no, la orden de ir alli (llega sola) y su primer paso, si aun se mueve. */
